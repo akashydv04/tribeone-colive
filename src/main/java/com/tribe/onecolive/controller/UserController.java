@@ -1,0 +1,68 @@
+package com.tribe.onecolive.controller;
+
+import com.tribe.onecolive.exception.UserNotFoundException;
+import com.tribe.onecolive.model.LoginRequest;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<String> registerUser(@RequestBody User user) {
+        if (userService.isEmailOrMobileTaken(user.getEmail(), user.getMobileNumber())) {
+            String userIdentity = !user.getEmail().isEmpty() ? user.getEmail() : user.getMobileNumber();
+
+            return new ResponseEntity<>(userIdentity + " already registered", HttpStatus.BAD_REQUEST);
+        }
+        User savedUser = userService.saveUser(user);
+        return new ResponseEntity<>(savedUser.getName() + " registered successfully", HttpStatus.CREATED);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<String> loginUser(@RequestBody LoginRequest loginRequest) {
+        Optional<User> user = userService.authenticate(loginRequest.getEmailOrMobile(), loginRequest.getPassword());
+        if (user.isPresent()) {
+            return new ResponseEntity<>("Login successful", HttpStatus.OK);
+        }
+        return new ResponseEntity<>("Invalid credentials", HttpStatus.UNAUTHORIZED);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<User>> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return new ResponseEntity<>(users, HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+        Optional<User> user = userService.getUserById(id);
+        return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
+        userService.getUserById(id).orElseThrow(() -> new UserNotFoundException("User not found with id " + id));
+        user.setId(id);
+        User updatedUser = userService.saveUser(user);
+        return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        userService.getUserById(id).orElseThrow(() -> new UserNotFoundException("User not found with id " + id));
+        userService.deleteUser(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+}
