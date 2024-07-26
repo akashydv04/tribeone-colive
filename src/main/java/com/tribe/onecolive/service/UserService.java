@@ -41,8 +41,17 @@ public class UserService {
     }
 
     public boolean isEmailOrMobileTaken(String email, String mobileNumber) {
-        return userRepository.findByEmail(email).isPresent()
-                || userRepository.findByMobileNumber(mobileNumber).isPresent();
+        if (email != null) {
+            if (userRepository.findByEmail(email).isPresent()) {
+                return true;
+            }
+        }
+        if (mobileNumber != null) {
+            if (userRepository.findByMobileNumber(mobileNumber).isPresent()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Optional<User> authenticate(String emailOrMobile, String password) {

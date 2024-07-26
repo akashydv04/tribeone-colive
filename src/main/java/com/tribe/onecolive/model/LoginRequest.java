@@ -6,6 +6,8 @@ public class LoginRequest {
     
     @NotBlank(message = "Email or Mobile cannot be blank")
     private String emailOrMobile;
+
+    @NotBlank(message = "Password cannot be blank")
     private String password;
 
     public String getEmailOrMobile() {
@@ -23,5 +25,4 @@ public class LoginRequest {
     public void setPassword(String password) {
         this.password = password;
     }
-
 }

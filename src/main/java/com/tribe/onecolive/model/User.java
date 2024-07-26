@@ -1,6 +1,8 @@
 package com.tribe.onecolive.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 public class User {
@@ -8,14 +10,17 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Name is mandatory")
     private String name;
 
+    @Email(message = "Email should be valid")
     @Column(unique = true, nullable = true)
     private String email;
 
     @Column(unique = true, nullable = true)
     private String mobileNumber;
 
+    @NotBlank(message = "Password is mandatory")
     private String password;
 
     // Getters and Setters
@@ -58,4 +63,5 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+
 }
