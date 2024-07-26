@@ -1,6 +1,10 @@
 package com.tribe.onecolive.model;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class LoginRequest {
+    
+    @NotBlank(message = "Email or Mobile cannot be blank")
     private String emailOrMobile;
     private String password;
 

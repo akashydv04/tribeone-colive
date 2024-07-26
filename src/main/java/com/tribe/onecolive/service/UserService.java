@@ -5,6 +5,7 @@ import com.tribe.onecolive.exception.UserAlreadyExistsException;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,7 +17,14 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
+    }
+
     public User saveUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
@@ -42,7 +50,10 @@ public class UserService {
         if (!user.isPresent()) {
             user = userRepository.findByMobileNumber(emailOrMobile);
         }
-        return user.filter(u -> u.getPassword().equals(password));
+        if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
+            return user;
+        }
+        return Optional.empty();
     }
 
     public void checkIfUserAlreadyExists(String email, String mobileNumber) {
@@ -59,5 +70,4 @@ public class UserService {
             throw new InvalidCredentialsException("Invalid credentials");
         }
     }
-
 }

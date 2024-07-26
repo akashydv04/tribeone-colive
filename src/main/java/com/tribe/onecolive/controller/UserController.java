@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/auth")
 public class UserController {
 
     @Autowired
@@ -21,14 +21,20 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody User user) {
+        if(user.getName() == null || user.getName().isEmpty()){
+            return new ResponseEntity<>("Username should not be null or empty.", HttpStatus.BAD_REQUEST);
+        }
+        if((user.getEmail() == null || user.getEmail().isEmpty()) && (user.getMobileNumber() == null || user.getMobileNumber().isEmpty())){
+            return new ResponseEntity<>("Email or Mobile number should not be null or empty.", HttpStatus.BAD_REQUEST);
+        }
         if (userService.isEmailOrMobileTaken(user.getEmail(), user.getMobileNumber())) {
-            String userIdentity = !user.getEmail().isEmpty() ? user.getEmail() : user.getMobileNumber();
-
+            String userIdentity = (user.getEmail() != null && !user.getEmail().isEmpty()) ? user.getEmail() : user.getMobileNumber();
             return new ResponseEntity<>(userIdentity + " already registered", HttpStatus.BAD_REQUEST);
         }
         User savedUser = userService.saveUser(user);
         return new ResponseEntity<>(savedUser.getName() + " registered successfully", HttpStatus.CREATED);
     }
+
 
     @PostMapping("/login")
     public ResponseEntity<String> loginUser(@RequestBody LoginRequest loginRequest) {
