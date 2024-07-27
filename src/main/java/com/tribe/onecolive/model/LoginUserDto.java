@@ -1,16 +1,16 @@
 package com.tribe.onecolive.model;
 
 public class LoginUserDto {
-    private String email;
+    private String emailOrMobile;
     
     private String password;
 
-    public String getEmail() {
-        return email;
+    public String getEmailOrMobile() {
+        return emailOrMobile;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setEmailOrMobile(String emailOrMobile) {
+        this.emailOrMobile = emailOrMobile;
     }
 
     public String getPassword() {
@@ -20,5 +20,5 @@ public class LoginUserDto {
     public void setPassword(String password) {
         this.password = password;
     }
-    
+
 }
