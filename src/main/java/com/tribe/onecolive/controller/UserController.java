@@ -1,7 +1,7 @@
+// UserController.java
 package com.tribe.onecolive.controller;
 
 import com.tribe.onecolive.exception.UserNotFoundException;
-import com.tribe.onecolive.model.LoginRequest;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/users")
 public class UserController {
 
     @Autowired
@@ -45,15 +45,6 @@ public class UserController {
         }
         User savedUser = userService.saveUser(user);
         return new ResponseEntity<>(savedUser.getName() + " registered successfully", HttpStatus.CREATED);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<String> loginUser(@RequestBody LoginRequest loginRequest) {
-        Optional<User> user = userService.authenticate(loginRequest.getEmailOrMobile(), loginRequest.getPassword());
-        if (user.isPresent()) {
-            return new ResponseEntity<>("Login successful", HttpStatus.OK);
-        }
-        return new ResponseEntity<>("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
 
     @GetMapping

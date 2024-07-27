@@ -1,11 +1,17 @@
 package com.tribe.onecolive.model;
 
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
+import java.util.Collection;
+import java.util.Collections; // Use Collections to return an empty list
+
 @Entity
-public class User {
+public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -64,4 +70,34 @@ public class User {
         this.password = password;
     }
 
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // Return an empty list as there are no roles/authorities defined
+        return Collections.emptyList();
+    }
+
+    @Override
+    public String getUsername() {
+        return (email != null && !email.isEmpty()) ? email : mobileNumber;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true; // Assume account is non-expired
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true; // Assume account is non-locked
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true; // Assume credentials are non-expired
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // Assume account is enabled
+    }
 }

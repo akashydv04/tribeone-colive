@@ -59,11 +59,14 @@ public class UserService {
         if (!user.isPresent()) {
             user = userRepository.findByMobileNumber(emailOrMobile);
         }
-        if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
+        // if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {
+            if (user.isPresent() && password.equalsIgnoreCase(user.get().getPassword())) {
+
             return user;
         }
         return Optional.empty();
     }
+    
 
     public void checkIfUserAlreadyExists(String email, String mobileNumber) {
         if (isEmailOrMobileTaken(email, mobileNumber)) {
