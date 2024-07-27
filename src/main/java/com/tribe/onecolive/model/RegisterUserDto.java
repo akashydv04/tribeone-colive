@@ -2,6 +2,7 @@ package com.tribe.onecolive.model;
 
 public class RegisterUserDto {
     private String email;
+    private String mobileNumber;
     
     private String password;
     
@@ -30,5 +31,13 @@ public class RegisterUserDto {
     public void setFullName(String fullName) {
         this.fullName = fullName;
     }
-    
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
+    }
+
 }

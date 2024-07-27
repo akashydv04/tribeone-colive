@@ -5,6 +5,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.tribe.onecolive.exception.InvalidCredentialsException;
+import com.tribe.onecolive.exception.UserAlreadyExistsException;
 import com.tribe.onecolive.model.LoginUserDto;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.User;
@@ -13,9 +15,7 @@ import com.tribe.onecolive.repository.UserRepository;
 @Service
 public class AuthenticationService {
     private final UserRepository userRepository;
-    
     private final PasswordEncoder passwordEncoder;
-    
     private final AuthenticationManager authenticationManager;
 
     public AuthenticationService(
@@ -29,23 +29,32 @@ public class AuthenticationService {
     }
 
     public User signup(RegisterUserDto input) {
+        if (userRepository.findByEmail(input.getEmail()).isPresent() || 
+            userRepository.findByMobileNumber(input.getMobileNumber()).isPresent()) {
+            throw new UserAlreadyExistsException("Email or mobile number already registered");
+        }
+        
         User user = new User();
         user.setName(input.getFullName());
         user.setEmail(input.getEmail());
+        user.setMobileNumber(input.getMobileNumber()); // Set mobile number
         user.setPassword(passwordEncoder.encode(input.getPassword()));
 
         return userRepository.save(user);
     }
 
     public User authenticate(LoginUserDto input) {
+        String emailOrMobile = input.getEmailOrMobile();
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        input.getEmail(),
-                        input.getPassword()
-                )
+            new UsernamePasswordAuthenticationToken(
+                emailOrMobile,
+                input.getPassword()
+            )
         );
 
-        return userRepository.findByEmail(input.getEmail())
-                .orElseThrow();
+        return userRepository.findByEmail(emailOrMobile)
+                .or(() -> userRepository.findByMobileNumber(emailOrMobile))
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
     }
 }
+
