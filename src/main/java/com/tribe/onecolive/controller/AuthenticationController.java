@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tribe.onecolive.model.LoginResponse;
 import com.tribe.onecolive.model.LoginUserDto;
+import com.tribe.onecolive.model.PasswordChangeDto;
 import com.tribe.onecolive.model.PasswordResetDto;
 import com.tribe.onecolive.model.PasswordResetRequestDto;
 import com.tribe.onecolive.model.RegisterUserDto;
@@ -60,13 +61,19 @@ public class AuthenticationController {
 
     @PostMapping("/reset-password/request")
     public ResponseEntity<String> requestPasswordReset(@RequestBody PasswordResetRequestDto requestDto) {
-        passwordResetService.sendResetToken(requestDto);
-        return ResponseEntity.ok("Password reset token sent if the email is associated with an account.");
+        passwordResetService.requestPasswordReset(requestDto.getEmail());
+        return ResponseEntity.ok("Password reset OTP sent to your email.");
     }
 
     @PostMapping("/reset-password")
     public ResponseEntity<String> resetPassword(@RequestBody PasswordResetDto resetDto) {
-        passwordResetService.resetPassword(resetDto.getToken(), resetDto.getNewPassword());
-        return ResponseEntity.ok("Password successfully reset.");
+        passwordResetService.resetPassword(resetDto.getEmail(), resetDto.getOtp(), resetDto.getNewPassword());
+        return ResponseEntity.ok("Password reset successful.");
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<String> changePassword(@RequestBody PasswordChangeDto passwordChangeDto) {
+        authenticationService.changePassword(passwordChangeDto);
+        return ResponseEntity.ok("Password changed successfully.");
     }
 }

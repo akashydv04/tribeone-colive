@@ -1,59 +1,59 @@
 package com.tribe.onecolive.service;
 
-import com.tribe.onecolive.model.PasswordResetRequestDto;
-import com.tribe.onecolive.model.PasswordResetToken;
+import com.tribe.onecolive.exception.UserNotFoundException;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.PasswordResetTokenRepository;
 import com.tribe.onecolive.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 
 @Service
 public class PasswordResetService {
 
     private final UserRepository userRepository;
-    private final PasswordResetTokenRepository tokenRepository;
-    private final EmailService emailService; // Assume you have an email service for sending emails
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
-    public PasswordResetService(UserRepository userRepository, PasswordResetTokenRepository tokenRepository,
-                                EmailService emailService, PasswordEncoder passwordEncoder) {
+    private final Map<String, String> otpStorage = new HashMap<>();
+
+    public PasswordResetService(UserRepository userRepository, PasswordResetTokenRepository tokenRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userRepository = userRepository;
-        this.tokenRepository = tokenRepository;
-        this.emailService = emailService;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
-    public void sendResetToken(PasswordResetRequestDto requestDto) {
-        User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public void requestPasswordReset(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        PasswordResetToken token = new PasswordResetToken();
-        token.setToken(UUID.randomUUID().toString());
-        token.setUser(user);
-        token.setExpiryDate(LocalDateTime.now().plusHours(1)); // Token valid for 1 hour
+        String otp = generateOtp();
+        otpStorage.put(email, otp);
 
-        tokenRepository.save(token);
-
-        // Send email with reset token link
-        emailService.sendPasswordResetEmail(user.getEmail(), token.getToken());
+        emailService.sendPasswordResetOtp(user.getEmail(), otp);
     }
 
-    public void resetPassword(String token, String newPassword) {
-        PasswordResetToken resetToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Invalid token"));
+    public void resetPassword(String email, String otp, String newPassword) {
+        String storedOtp = otpStorage.get(email);
 
-        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("Token expired");
+        if (storedOtp == null || !storedOtp.equals(otp)) {
+            throw new RuntimeException("Invalid OTP");
         }
 
-        User user = resetToken.getUser();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
-        tokenRepository.delete(resetToken);
+        otpStorage.remove(email);
+    }
+
+    private String generateOtp() {
+        Random random = new Random();
+        return String.format("%06d", random.nextInt(1000000));
     }
 }
