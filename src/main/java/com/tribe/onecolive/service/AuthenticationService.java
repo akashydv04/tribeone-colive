@@ -38,6 +38,7 @@ public class AuthenticationService {
         user.setName(input.getFullName());
         user.setEmail(input.getEmail());
         user.setMobileNumber(input.getMobileNumber()); // Set mobile number
+        user.setRoles(input.getRoles()); // Set roles, if any
         user.setPassword(passwordEncoder.encode(input.getPassword()));
 
         return userRepository.save(user);
