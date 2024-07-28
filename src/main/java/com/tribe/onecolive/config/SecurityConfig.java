@@ -22,19 +22,13 @@ public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
-    private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
     public SecurityConfig(
         JwtAuthenticationFilter jwtAuthenticationFilter,
-        AuthenticationProvider authenticationProvider,
-        CustomAuthenticationEntryPoint customAuthenticationEntryPoint,
-        CustomAccessDeniedHandler customAccessDeniedHandler
+        AuthenticationProvider authenticationProvider
     ) {
         this.authenticationProvider = authenticationProvider;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.customAuthenticationEntryPoint = customAuthenticationEntryPoint;
-        this.customAccessDeniedHandler = customAccessDeniedHandler;
     }
 
     @Bean
@@ -42,13 +36,16 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf
                 .disable())
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers("/api/auth/**", "/api/logout")
+                .requestMatchers("/api/auth/**")
                 .permitAll()
+                .requestMatchers("/api/admin/**")
+                .hasRole("APP_ADMIN")
+                .requestMatchers("/api/manager/**")
+                .hasRole("APP_MANAGER")
+                .requestMatchers("/api/owner/**")
+                .hasRole("PROPERTY_OWNER")
                 .anyRequest()
                 .authenticated())
-            .exceptionHandling(exceptionHandling -> exceptionHandling
-                .authenticationEntryPoint(customAuthenticationEntryPoint)
-                .accessDeniedHandler(customAccessDeniedHandler))
             .sessionManagement(management -> management
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider)
@@ -70,4 +67,3 @@ public class SecurityConfig {
         return source;
     }
 }
-
