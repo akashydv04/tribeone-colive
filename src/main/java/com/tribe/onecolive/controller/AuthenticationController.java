@@ -8,10 +8,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tribe.onecolive.model.LoginResponse;
 import com.tribe.onecolive.model.LoginUserDto;
+import com.tribe.onecolive.model.PasswordResetDto;
+import com.tribe.onecolive.model.PasswordResetRequestDto;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.AuthenticationService;
 import com.tribe.onecolive.service.JwtService;
+import com.tribe.onecolive.service.PasswordResetService;
 
 @RequestMapping("api/auth")
 @RestController
@@ -20,9 +23,10 @@ public class AuthenticationController {
     
     private final AuthenticationService authenticationService;
 
-    public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService) {
+    public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService, PasswordResetService passwordResetService) {
         this.jwtService = jwtService;
         this.authenticationService = authenticationService;
+        this.passwordResetService = passwordResetService; // not needed for this controller method
     }
 
     @PostMapping("/signup")
@@ -48,5 +52,21 @@ public class AuthenticationController {
     @PostMapping("/logout")
     public ResponseEntity<String> logout() {
         return ResponseEntity.ok("Logout successful. Please discard the token.");
+    }
+
+    //reset password
+    private final PasswordResetService passwordResetService;
+
+
+    @PostMapping("/reset-password/request")
+    public ResponseEntity<String> requestPasswordReset(@RequestBody PasswordResetRequestDto requestDto) {
+        passwordResetService.sendResetToken(requestDto);
+        return ResponseEntity.ok("Password reset token sent if the email is associated with an account.");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestBody PasswordResetDto resetDto) {
+        passwordResetService.resetPassword(resetDto.getToken(), resetDto.getNewPassword());
+        return ResponseEntity.ok("Password successfully reset.");
     }
 }
