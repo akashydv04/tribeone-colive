@@ -1,5 +1,8 @@
 package com.tribe.onecolive.model;
 
+
+import java.util.Set;
+
 public class RegisterUserDto {
     private String email;
     private String mobileNumber;
@@ -7,6 +10,8 @@ public class RegisterUserDto {
     private String password;
     
     private String fullName;
+
+    private Set<Role> roles;
 
     public String getEmail() {
         return email;
@@ -38,6 +43,14 @@ public class RegisterUserDto {
 
     public void setMobileNumber(String mobileNumber) {
         this.mobileNumber = mobileNumber;
+    }
+
+    public Set<Role> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
     }
 
 }
