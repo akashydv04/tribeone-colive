@@ -13,14 +13,21 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
-    public void sendPasswordResetEmail(String to, String token) {
-        String resetLink = "http://localhost:8005/api/auth/reset-password?token=" + token;
+    public void sendPasswordResetOtp(String to, String otp) {
+        String subject = "Password Reset Request";
+        String content = "Hello,\n\n"
+                + "You have requested to reset your password. Your OTP is: " + otp + "\n\n"
+                + "If you did not request a password reset, please ignore this email.\n\n"
+                + "Thank you,\nThe OneCoLive Team";
 
+        sendEmail(to, subject, content);
+    }
+
+    private void sendEmail(String to, String subject, String content) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
-        message.setSubject("Password Reset Request");
-        message.setText("To reset your password, click the following link: " + resetLink);
-
+        message.setSubject(subject);
+        message.setText(content);
         mailSender.send(message);
     }
 }
