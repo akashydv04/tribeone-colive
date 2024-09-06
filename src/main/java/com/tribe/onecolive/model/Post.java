@@ -13,6 +13,7 @@ public class Post {
     private User user;
 
     private String content;
+    private String title;
 
     // Getters and Setters
     public Long getId() {
@@ -37,5 +38,12 @@ public class Post {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+    public void setTitle(String title) {
+        this.title = title;
     }
 }
