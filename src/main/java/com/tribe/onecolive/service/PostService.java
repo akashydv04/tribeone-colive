@@ -1,8 +1,12 @@
 package com.tribe.onecolive.service;
 
 import com.tribe.onecolive.model.Post;
+import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.PostRepository;
+import com.tribe.onecolive.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,7 +18,18 @@ public class PostService {
     @Autowired
     private PostRepository postRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
     public Post savePost(Post post) {
+        // Get the currently authenticated user
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName(); // Assuming username is used for identifying the user
+        
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        post.setAuthor(user);
         return postRepository.save(post);
     }
 
