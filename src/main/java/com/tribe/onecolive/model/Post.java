@@ -9,8 +9,8 @@ public class Post {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User user;
+    @JoinColumn(name = "name")
+    private User author;
 
     private String content;
     private String title;
@@ -24,12 +24,11 @@ public class Post {
         this.id = id;
     }
 
-    public User getUser() {
-        return user;
+    public User getAuthor() {
+        return author;
     }
-
-    public void setUser(User user) {
-        this.user = user;
+    public void setAuthor(User author) {
+        this.author = author;
     }
 
     public String getContent() {
