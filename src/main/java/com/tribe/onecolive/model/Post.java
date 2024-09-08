@@ -7,15 +7,15 @@ public class Post {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private String propertyName;
+    private String propertyDescription;
+    private String propertyAddress;
+    private double propertyPrice;
 
     @ManyToOne
-    @JoinColumn(name = "name")
-    private User author;
+    private User user;
 
-    private String content;
-    private String title;
-
-    // Getters and Setters
+    // Getters and setters
     public Long getId() {
         return id;
     }
@@ -23,26 +23,36 @@ public class Post {
     public void setId(Long id) {
         this.id = id;
     }
+    public String getPropertyName() {
+        return propertyName;
+    }
+    public void setPropertyName(String propertyName) {
+        this.propertyName = propertyName;
+    }
+    public String getPropertyDescription() {
+        return propertyDescription;
+    }
+    public void setPropertyDescription(String propertyDescription) {
+        this.propertyDescription = propertyDescription;
+    }
+    public double getPropertyPrice() {
+        return propertyPrice;
+    }
+    public void setPropertyPrice(double propertyPrice) {
+        this.propertyPrice = propertyPrice;
+    }
+    public User getUser() {
+        return user;
+    }
+    public void setUser(User user) {
+        this.user = user;
+    }
 
-    public User getAuthor() {
-        return author;
+    public String getPropertyAddress() {
+        return propertyAddress;
     }
-    public void setAuthor(User author) {
-        this.author = author;
-    }
-
-    public String getContent() {
-        return content;
+    public void setPropertyAddress(String propertyAddress) {
+        this.propertyAddress = propertyAddress;
     }
 
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-    public void setTitle(String title) {
-        this.title = title;
-    }
 }

@@ -1,6 +1,7 @@
 package com.tribe.onecolive.controller;
 
 import com.tribe.onecolive.model.Post;
+import com.tribe.onecolive.model.PostPropertyRequest;
 import com.tribe.onecolive.service.PostService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,7 +19,7 @@ public class PostController {
     private PostService postService;
 
     @PostMapping
-    public ResponseEntity<Post> createPost(@RequestBody Post post) {
+    public ResponseEntity<Post> createPost(@RequestBody PostPropertyRequest post) {
         Post savedPost = postService.savePost(post);
         return new ResponseEntity<>(savedPost, HttpStatus.CREATED);
     }
