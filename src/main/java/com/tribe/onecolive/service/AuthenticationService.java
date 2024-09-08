@@ -11,6 +11,7 @@ import com.tribe.onecolive.exception.UserNotFoundException;
 import com.tribe.onecolive.model.LoginUserDto;
 import com.tribe.onecolive.model.PasswordChangeDto;
 import com.tribe.onecolive.model.RegisterUserDto;
+import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.UserRepository;
 
@@ -48,17 +49,42 @@ public class AuthenticationService {
 
     public User authenticate(LoginUserDto input) {
         String emailOrMobile = input.getEmailOrMobile();
+        
+        // Authenticate the user with the provided credentials
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
                 emailOrMobile,
                 input.getPassword()
             )
         );
-
-        return userRepository.findByEmail(emailOrMobile)
-                .or(() -> userRepository.findByMobileNumber(emailOrMobile))
-                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
+    
+        // Find user by either email or mobile number
+        User user = userRepository.findByEmail(emailOrMobile)
+                .orElseGet(() -> userRepository.findByMobileNumber(emailOrMobile)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials")));
+    
+        // Check if the provided password matches the stored password
+        if (passwordEncoder.matches(input.getPassword(), user.getPassword())) {
+            boolean isRoleMatches = false;
+            if(user.getRoles() != null){
+                for(Role role : user.getRoles()){
+                    if(role.name().equals(input.getRole())){
+                        isRoleMatches = true;
+                    }
+                }
+            }
+            if(!isRoleMatches){
+                throw new InvalidCredentialsException("Invalid role");
+            }
+            // Update user role and save if authentication is successful
+            user.setLoggedInRole(input.getRole()); // Save the role
+            userRepository.save(user); // Save user with updated role
+            return user;
+        } else {
+            throw new InvalidCredentialsException("Invalid credentials");
+        }
     }
+    
 
     public void changePassword(PasswordChangeDto passwordChangeDto) {
         User user = userRepository.findByEmail(passwordChangeDto.getEmail())

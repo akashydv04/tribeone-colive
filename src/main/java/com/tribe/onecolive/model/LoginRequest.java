@@ -10,6 +10,9 @@ public class LoginRequest {
     @NotBlank(message = "Password cannot be blank")
     private String password;
 
+    @NotBlank(message = "Role cannot be blank")
+    private String role;
+
     public String getEmailOrMobile() {
         return emailOrMobile;
     }
@@ -24,5 +27,13 @@ public class LoginRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

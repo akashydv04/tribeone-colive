@@ -3,6 +3,8 @@ package com.tribe.onecolive.model;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +30,7 @@ public class User implements UserDetails {
     @Column(unique = true, nullable = true)
     private String mobileNumber;
 
+    @JsonIgnore
     @NotBlank(message = "Password is mandatory")
     private String password;
 
@@ -36,6 +39,8 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private Set<Role> roles = new HashSet<>();
+    @JsonIgnore
+    private String role;
 
     // Getters and Setters
 
@@ -87,6 +92,7 @@ public class User implements UserDetails {
         this.password = password;
     }
 
+    @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // Return an empty list as there are no roles/authorities defined
@@ -98,23 +104,35 @@ public class User implements UserDetails {
         return (email != null && !email.isEmpty()) ? email : mobileNumber;
     }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonExpired() {
         return true; // Assume account is non-expired
     }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonLocked() {
         return true; // Assume account is non-locked
     }
 
+    @JsonIgnore
     @Override
     public boolean isCredentialsNonExpired() {
         return true; // Assume credentials are non-expired
     }
 
+    @JsonIgnore
     @Override
     public boolean isEnabled() {
         return true; // Assume account is enabled
+    }
+
+    public String getLoggedInRole() {
+        return role;
+    }
+
+    public void setLoggedInRole(String loggedInRole) {
+        this.role = loggedInRole;
     }
 }
