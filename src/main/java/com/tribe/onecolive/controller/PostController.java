@@ -47,4 +47,10 @@ public class PostController {
         postService.deletePost(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+    @GetMapping("/my-posts")
+    public ResponseEntity<List<Post>> getPostsByCurrentUser() {
+        List<Post> posts = postService.getPostsByCurrentUser();
+        return new ResponseEntity<>(posts, HttpStatus.OK);
+    }
 }
