@@ -73,6 +73,15 @@ public class PostService {
         return postRepository.save(post);
     }
 
+    public List<Post> getPostsByCurrentUser() {
+        // Get the currently authenticated user
+        User user = getCurrentAuthenticatedUser();
+        
+        // Return posts created by the current user
+        return postRepository.findByUserId(user.getId());
+    }
+    
+
     private User getCurrentAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName(); // Assuming username is used for identifying the user
