@@ -4,6 +4,7 @@ public class LoginResponse {
     private String token;
 
     private long expiresIn;
+    private String role;
 
     public String getToken() {
         return token;
@@ -19,6 +20,14 @@ public class LoginResponse {
 
     public void setExpiresIn(long expiresIn) {
         this.expiresIn = expiresIn;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
     
 }

@@ -30,6 +30,11 @@ public class PostService {
 
         // Validate property request
         validatePostPropertyRequest(postPropertyRequest);
+        if(user != null){
+            if(user.getLoggedInRole().equalsIgnoreCase("TENANT")){
+                throw new InvalidPostDataException("User is tenant");
+            }
+        }
 
         Post post = new Post();
         post.setPropertyName(postPropertyRequest.getPropertyName());
