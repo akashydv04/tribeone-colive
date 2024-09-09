@@ -32,7 +32,6 @@ public class User implements UserDetails {
     private String mobileNumber;
 
     @JsonIgnore
-    @NotBlank(message = "Password is mandatory")
     private String password;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -45,9 +44,16 @@ public class User implements UserDetails {
     private String nickname;
     private Date dateOfBirth;
     private String gender;
+    private String firebaseUid;
 
     // Getters and Setters
 
+    public String getFirebaseUid() {
+        return firebaseUid;
+    }
+    public void setFirebaseUid(String firebaseUid) {
+        this.firebaseUid = firebaseUid;
+    }
 
     public String getNickname() {
         return nickname;

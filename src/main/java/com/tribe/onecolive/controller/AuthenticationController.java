@@ -1,11 +1,13 @@
 package com.tribe.onecolive.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tribe.onecolive.model.GoogleLoginDto;
 import com.tribe.onecolive.model.LoginResponse;
 import com.tribe.onecolive.model.LoginUserDto;
 import com.tribe.onecolive.model.PasswordChangeDto;
@@ -14,6 +16,7 @@ import com.tribe.onecolive.model.PasswordResetRequestDto;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.AuthenticationService;
+import com.tribe.onecolive.service.FirebaseAuthService;
 import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.PasswordResetService;
 
@@ -23,6 +26,8 @@ public class AuthenticationController {
     private final JwtService jwtService;
     
     private final AuthenticationService authenticationService;
+    @Autowired
+    private FirebaseAuthService firebaseAuthService;
 
     public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService, PasswordResetService passwordResetService) {
         this.jwtService = jwtService;
@@ -76,5 +81,16 @@ public class AuthenticationController {
     public ResponseEntity<String> changePassword(@RequestBody PasswordChangeDto passwordChangeDto) {
         authenticationService.changePassword(passwordChangeDto);
         return ResponseEntity.ok("Password changed successfully.");
+    }
+
+    @PostMapping("/google-signup")
+    public ResponseEntity<User> googleSignup(@RequestBody GoogleLoginDto googleLoginDto) {
+        try {
+            // Authenticate user using Google token and sign them up
+            User user = firebaseAuthService.signUpWithGoogle(googleLoginDto);
+            return ResponseEntity.ok(user);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null); // Return bad request on error
+        }
     }
 }

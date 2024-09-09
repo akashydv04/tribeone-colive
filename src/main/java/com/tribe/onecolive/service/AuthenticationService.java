@@ -36,6 +36,9 @@ public class AuthenticationService {
             userRepository.findByMobileNumber(input.getMobileNumber()).isPresent()) {
             throw new UserAlreadyExistsException("Email or mobile number already registered");
         }
+        if(input.getPassword() != null && input.getPassword().isBlank()){
+            throw new IllegalArgumentException("Password should not be null or empty.");
+        }
         
         User user = new User();
         user.setName(input.getFullName());
@@ -49,7 +52,6 @@ public class AuthenticationService {
 
     public User authenticate(LoginUserDto input) {
         String emailOrMobile = input.getEmailOrMobile();
-        
         // Authenticate the user with the provided credentials
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
@@ -63,6 +65,9 @@ public class AuthenticationService {
                 .orElseGet(() -> userRepository.findByMobileNumber(emailOrMobile)
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials")));
     
+                if(input.getPassword() != null && input.getPassword().isBlank()){
+                    throw new IllegalArgumentException("Password should not be null or empty.");
+                }
         // Check if the provided password matches the stored password
         if (passwordEncoder.matches(input.getPassword(), user.getPassword())) {
             boolean isRoleMatches = false;
