@@ -1,5 +1,6 @@
 package com.tribe.onecolive.model;
 
+import java.util.Date;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -41,8 +42,31 @@ public class User implements UserDetails {
     private Set<Role> roles = new HashSet<>();
     @JsonIgnore
     private String role;
+    private String nickname;
+    private Date dateOfBirth;
+    private String gender;
 
     // Getters and Setters
+
+
+    public String getNickname() {
+        return nickname;
+    }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+    public Date getDateOfBirth() {
+        return dateOfBirth;
+    }
+    public void setDateOfBirth(Date dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+    public String getGender() {
+        return gender;
+    }
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 
     public Set<Role> getRoles() {
         return roles;

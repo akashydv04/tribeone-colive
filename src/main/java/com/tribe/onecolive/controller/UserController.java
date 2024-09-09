@@ -2,6 +2,7 @@
 package com.tribe.onecolive.controller;
 
 import com.tribe.onecolive.exception.UserNotFoundException;
+import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,5 +73,11 @@ public class UserController {
         userService.getUserById(id).orElseThrow(() -> new UserNotFoundException("User not found with id " + id));
         userService.deleteUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<User> updateUserProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) {
+        User updatedUser = userService.updateUserProfile(updateUserProfileDto);
+        return new ResponseEntity<>(updatedUser, HttpStatus.OK);
     }
 }
