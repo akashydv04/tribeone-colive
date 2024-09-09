@@ -2,9 +2,12 @@ package com.tribe.onecolive.service;
 
 import com.tribe.onecolive.exception.InvalidCredentialsException;
 import com.tribe.onecolive.exception.UserAlreadyExistsException;
+import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -81,5 +84,46 @@ public class UserService {
         } else {
             throw new InvalidCredentialsException("Invalid credentials");
         }
+    }
+
+    public User updateUserProfile(UpdateUserProfileDto updateUserProfileDto) {
+        // Get the currently authenticated user
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName(); // Assuming email is used for username
+        
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Update the user's profile fields
+        if (updateUserProfileDto.getFullName() != null) {
+            user.setName(updateUserProfileDto.getFullName());
+        }
+        if (updateUserProfileDto.getNickname() != null) {
+            user.setNickname(updateUserProfileDto.getNickname());
+        }
+        if (updateUserProfileDto.getDateOfBirth() != null) {
+            user.setDateOfBirth(updateUserProfileDto.getDateOfBirth());
+        }
+        if (updateUserProfileDto.getEmail() != null && !updateUserProfileDto.getEmail().equals(user.getEmail())) {
+            if (userRepository.findByEmail(updateUserProfileDto.getEmail()).isPresent()) {
+                throw new RuntimeException("Email already exists");
+            }
+            user.setEmail(updateUserProfileDto.getEmail());
+        }
+        if (updateUserProfileDto.getMobileNumber() != null && !updateUserProfileDto.getMobileNumber().equals(user.getMobileNumber())) {
+            if (userRepository.findByMobileNumber(updateUserProfileDto.getMobileNumber()).isPresent()) {
+                throw new RuntimeException("Mobile number already exists");
+            }
+            user.setMobileNumber(updateUserProfileDto.getMobileNumber());
+        }
+        if (updateUserProfileDto.getGender() != null) {
+            user.setGender(updateUserProfileDto.getGender());
+        }
+        if (updateUserProfileDto.getRole() != null) {
+            user.setRoles(updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field
+        }
+
+        // Save updated user
+        return userRepository.save(user);
     }
 }
