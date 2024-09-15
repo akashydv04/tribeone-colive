@@ -51,7 +51,8 @@ public class AuthenticationController {
         LoginResponse loginResponse = new LoginResponse();
         loginResponse.setToken(jwtToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
-        loginResponse.setRole(authenticatedUser.getLoggedInRole()); // not needed for this controller method, but included for example purposes.
+        loginResponse.setRole(authenticatedUser.getLoggedInRole()); 
+        loginResponse.setNewUser(authenticatedUser.isNewUser()); 
 
         return ResponseEntity.ok(loginResponse);
     }
@@ -92,5 +93,20 @@ public class AuthenticationController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null); // Return bad request on error
         }
+    }
+
+    @PostMapping("/google-login")
+    public ResponseEntity<LoginResponse> googleLogin(@RequestBody GoogleLoginDto googleLoginDto) {
+        // Authenticate and sign up with Google
+        User user = firebaseAuthService.signInWithGoogle(googleLoginDto);
+        String jwtToken = jwtService.generateToken(user);
+        // Create the response
+        LoginResponse loginResponse = new LoginResponse();
+        loginResponse.setToken(jwtToken);
+        loginResponse.setExpiresIn(jwtService.getExpirationTime());
+        loginResponse.setRole(user.getLoggedInRole());
+        loginResponse.setNewUser(user.isNewUser());
+
+        return ResponseEntity.ok(loginResponse);
     }
 }

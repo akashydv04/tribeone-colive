@@ -45,6 +45,7 @@ public class User implements UserDetails {
     private Date dateOfBirth;
     private String gender;
     private String firebaseUid;
+    private boolean isNewUser;
 
     // Getters and Setters
 
@@ -164,5 +165,12 @@ public class User implements UserDetails {
 
     public void setLoggedInRole(String loggedInRole) {
         this.role = loggedInRole;
+    }
+
+    public boolean isNewUser() {
+        return isNewUser;
+    }
+    public void setNewUser(boolean isNewUser) {
+        this.isNewUser = isNewUser;
     }
 }

@@ -44,6 +44,7 @@ public class UserController {
                 user.setMobileNumber(null);
             }
         }
+        user.setNewUser(true);
         User savedUser = userService.saveUser(user);
         return new ResponseEntity<>(savedUser.getName() + " registered successfully", HttpStatus.CREATED);
     }

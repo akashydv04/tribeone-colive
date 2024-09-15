@@ -122,6 +122,7 @@ public class UserService {
         if (updateUserProfileDto.getRole() != null) {
             user.setRoles(updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field
         }
+        user.setNewUser(false);
 
         // Save updated user
         return userRepository.save(user);
