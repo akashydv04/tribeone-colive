@@ -5,6 +5,7 @@ public class LoginResponse {
 
     private long expiresIn;
     private String role;
+    private boolean isNewUser;
 
     public String getToken() {
         return token;
@@ -28,6 +29,13 @@ public class LoginResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public boolean isNewUser() {
+        return isNewUser;
+    }
+    public void setNewUser(boolean isNewUser) {
+        this.isNewUser = isNewUser;
     }
     
 }

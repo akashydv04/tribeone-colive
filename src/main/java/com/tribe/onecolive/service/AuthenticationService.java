@@ -71,10 +71,15 @@ public class AuthenticationService {
         // Check if the provided password matches the stored password
         if (passwordEncoder.matches(input.getPassword(), user.getPassword())) {
             boolean isRoleMatches = false;
-            if(user.getRoles() != null){
-                for(Role role : user.getRoles()){
-                    if(role.name().equals(input.getRole())){
-                        isRoleMatches = true;
+            if(input.getRole() == null ){
+                isRoleMatches = true; // If role is not provided, consider it as valid authentication
+            }
+            else{
+                if(user.getRoles() != null){
+                    for(Role role : user.getRoles()){
+                        if(role.name().equals(input.getRole())){
+                            isRoleMatches = true;
+                        }
                     }
                 }
             }
@@ -82,7 +87,7 @@ public class AuthenticationService {
                 throw new InvalidCredentialsException("Invalid role");
             }
             // Update user role and save if authentication is successful
-            user.setLoggedInRole(input.getRole()); // Save the role
+            user.setLoggedInRole(user.getLoggedInRole()); // Save the role
             userRepository.save(user); // Save user with updated role
             return user;
         } else {
