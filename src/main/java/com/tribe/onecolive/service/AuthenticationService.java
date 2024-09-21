@@ -1,7 +1,11 @@
 package com.tribe.onecolive.service;
 
+import java.util.Optional;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -111,5 +115,36 @@ public class AuthenticationService {
         user.setPassword(passwordEncoder.encode(passwordChangeDto.getNewPassword()));
         userRepository.save(user);
     }
+
+    // Load user by email or mobile number
+    public UserDetails loadUserByUsername(String username) {
+        Optional<User> user = userRepository.findByEmail(username);
+
+        if (user.isEmpty()) {
+            user = userRepository.findByMobileNumber(username);
+        }
+
+        if (user.isEmpty()) {
+            throw new UsernameNotFoundException("User not found with email or mobile number: " + username);
+        }
+
+        return user.get(); // Return user details
+    }
+
+    // Get logged-in role based on email or mobile number
+    public String getLoggedInRole(String username) {
+        Optional<User> user = userRepository.findByEmail(username);
+
+        if (user.isEmpty()) {
+            user = userRepository.findByMobileNumber(username);
+        }
+
+        if (user.isEmpty()) {
+            throw new UsernameNotFoundException("User not found with email or mobile number: " + username);
+        }
+
+        return user.get().getLoggedInRole(); // Return the role for the user
+    }
+
 }
 

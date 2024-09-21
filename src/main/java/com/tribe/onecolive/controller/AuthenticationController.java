@@ -2,57 +2,53 @@ package com.tribe.onecolive.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tribe.onecolive.model.GoogleLoginDto;
-import com.tribe.onecolive.model.LoginResponse;
-import com.tribe.onecolive.model.LoginUserDto;
-import com.tribe.onecolive.model.PasswordChangeDto;
-import com.tribe.onecolive.model.PasswordResetDto;
-import com.tribe.onecolive.model.PasswordResetRequestDto;
-import com.tribe.onecolive.model.RegisterUserDto;
-import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.service.AuthenticationService;
-import com.tribe.onecolive.service.FirebaseAuthService;
-import com.tribe.onecolive.service.JwtService;
-import com.tribe.onecolive.service.PasswordResetService;
+import com.tribe.onecolive.model.*;
+import com.tribe.onecolive.service.*;
 
 @RequestMapping("api/auth")
 @RestController
 public class AuthenticationController {
     private final JwtService jwtService;
-    
     private final AuthenticationService authenticationService;
     @Autowired
     private FirebaseAuthService firebaseAuthService;
+    private final PasswordResetService passwordResetService;
 
     public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService, PasswordResetService passwordResetService) {
         this.jwtService = jwtService;
         this.authenticationService = authenticationService;
-        this.passwordResetService = passwordResetService; // not needed for this controller method
+        this.passwordResetService = passwordResetService;
     }
 
+    // User Signup
     @PostMapping("/signup")
     public ResponseEntity<User> register(@RequestBody RegisterUserDto registerUserDto) {
         User registeredUser = authenticationService.signup(registerUserDto);
-
         return ResponseEntity.ok(registeredUser);
     }
 
+    // User Login - Generate both Access and Refresh Tokens
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody LoginUserDto loginUserDto) {
         User authenticatedUser = authenticationService.authenticate(loginUserDto);
 
-        String jwtToken = jwtService.generateToken(authenticatedUser);
+        // Generate both access and refresh tokens
+        String accessToken = jwtService.generateToken(authenticatedUser);
+        String refreshToken = jwtService.generateRefreshToken(authenticatedUser);
 
+        // Return both tokens in the response
         LoginResponse loginResponse = new LoginResponse();
-        loginResponse.setToken(jwtToken);
+        loginResponse.setToken(accessToken);
+        loginResponse.setRefreshToken(refreshToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
-        loginResponse.setRole(authenticatedUser.getLoggedInRole()); 
-        loginResponse.setNewUser(authenticatedUser.isNewUser()); 
+        loginResponse.setRole(authenticatedUser.getLoggedInRole());
+        loginResponse.setNewUser(authenticatedUser.isNewUser());
 
         return ResponseEntity.ok(loginResponse);
     }
@@ -62,10 +58,7 @@ public class AuthenticationController {
         return ResponseEntity.ok("Logout successful. Please discard the token.");
     }
 
-    //reset password
-    private final PasswordResetService passwordResetService;
-
-
+    // Password reset functionality
     @PostMapping("/reset-password/request")
     public ResponseEntity<String> requestPasswordReset(@RequestBody PasswordResetRequestDto requestDto) {
         passwordResetService.requestPasswordReset(requestDto.getEmail());
@@ -84,28 +77,59 @@ public class AuthenticationController {
         return ResponseEntity.ok("Password changed successfully.");
     }
 
+    // Google signup
     @PostMapping("/google-signup")
     public ResponseEntity<User> googleSignup(@RequestBody GoogleLoginDto googleLoginDto) {
         try {
-            // Authenticate user using Google token and sign them up
             User user = firebaseAuthService.signUpWithGoogle(googleLoginDto);
             return ResponseEntity.ok(user);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null); // Return bad request on error
+            return ResponseEntity.badRequest().body(null);
         }
     }
 
+    // Google login
     @PostMapping("/google-login")
     public ResponseEntity<LoginResponse> googleLogin(@RequestBody GoogleLoginDto googleLoginDto) {
-        // Authenticate and sign up with Google
         User user = firebaseAuthService.signInWithGoogle(googleLoginDto);
-        String jwtToken = jwtService.generateToken(user);
-        // Create the response
+        String accessToken = jwtService.generateToken(user);
+        String refreshToken = jwtService.generateRefreshToken(user);
+
         LoginResponse loginResponse = new LoginResponse();
-        loginResponse.setToken(jwtToken);
+        loginResponse.setToken(accessToken);
+        loginResponse.setRefreshToken(refreshToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
         loginResponse.setRole(user.getLoggedInRole());
         loginResponse.setNewUser(user.isNewUser());
+
+        return ResponseEntity.ok(loginResponse);
+    }
+
+    // Refresh token endpoint
+    @PostMapping("/refresh-token")
+    public ResponseEntity<LoginResponse> refreshToken(@RequestBody TokenRefreshRequest tokenRefreshRequest) {
+        String refreshToken = tokenRefreshRequest.getRefreshToken();
+
+        // Validate refresh token
+        if (jwtService.isTokenExpired(refreshToken)) {
+            return ResponseEntity.badRequest().body(null); // Refresh token expired
+        }
+
+        String username = jwtService.extractUsername(refreshToken);
+        UserDetails userDetails = authenticationService.loadUserByUsername(username);
+
+        if (!jwtService.isTokenValid(refreshToken, userDetails)) {
+            return ResponseEntity.badRequest().body(null); // Invalid refresh token
+        }
+
+        // Generate a new access token
+        String newAccessToken = jwtService.generateToken(userDetails);
+
+        // Create the response
+        LoginResponse loginResponse = new LoginResponse();
+        loginResponse.setToken(newAccessToken);
+        loginResponse.setExpiresIn(jwtService.getExpirationTime());
+        loginResponse.setRole(authenticationService.getLoggedInRole(userDetails.getUsername()));
 
         return ResponseEntity.ok(loginResponse);
     }

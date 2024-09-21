@@ -2,10 +2,17 @@ package com.tribe.onecolive.model;
 
 public class LoginResponse {
     private String token;
-
+    private String refreshToken;
     private long expiresIn;
     private String role;
     private boolean isNewUser;
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
 
     public String getToken() {
         return token;
