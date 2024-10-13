@@ -45,9 +45,17 @@ public class User implements UserDetails {
     private Date dateOfBirth;
     private String gender;
     private String firebaseUid;
+    private String profileImage;
     private boolean isNewUser;
 
     // Getters and Setters
+
+    public String getProfileImage(){
+        return profileImage;
+    }
+    public void setProfileImage(String profileImage){
+        this.profileImage = profileImage;
+    }
 
     public String getFirebaseUid() {
         return firebaseUid;

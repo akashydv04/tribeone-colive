@@ -4,6 +4,7 @@ import com.tribe.onecolive.exception.InvalidCredentialsException;
 import com.tribe.onecolive.exception.UserAlreadyExistsException;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.UserProfileDto;
 import com.tribe.onecolive.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -122,9 +123,35 @@ public class UserService {
         if (updateUserProfileDto.getRole() != null) {
             user.setRoles(updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field
         }
+        if(updateUserProfileDto.getProfileImage() != null) {
+            user.setProfileImage(updateUserProfileDto.getProfileImage());
+        }
         user.setNewUser(false);
 
         // Save updated user
         return userRepository.save(user);
+    }
+
+    public UserProfileDto getUserProfile() {
+        // Try to find user by email first, then by mobile number
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userRepository.findByEmail(username)
+                        .or(() -> userRepository.findByMobileNumber(username))
+                        .orElseThrow(() -> new RuntimeException("User not found"));
+    
+        // Map the User entity to UserProfileDto
+        return new UserProfileDto(
+                    user.getId(),
+                    user.getName(),        // Assuming user.getName() returns the full name
+                    user.getNickname(),    // Assuming there's a field for nickname in the User entity
+                    user.getDateOfBirth(), // Assuming user.getDateOfBirth() returns a Date object
+                    user.getEmail(),
+                    user.getMobileNumber(),
+                    user.getGender(),      // Assuming user.getGender() returns gender
+                    user.getLoggedInRole(), // Assuming user.getLoggedInRole() returns the role
+                    user.getProfileImage() // Assuming user.getProfileImage() returns the profile image URL
+                );
+
     }
 }

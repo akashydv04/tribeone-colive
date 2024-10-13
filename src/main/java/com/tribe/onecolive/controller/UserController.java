@@ -4,6 +4,7 @@ package com.tribe.onecolive.controller;
 import com.tribe.onecolive.exception.UserNotFoundException;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.UserProfileDto;
 import com.tribe.onecolive.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -80,5 +81,14 @@ public class UserController {
     public ResponseEntity<User> updateUserProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) {
         User updatedUser = userService.updateUserProfile(updateUserProfileDto);
         return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+    }
+
+    @GetMapping("/user_profile")
+    public ResponseEntity<UserProfileDto> getProfile() {
+
+        // Load the user profile
+        UserProfileDto userProfile = userService.getUserProfile();
+
+        return ResponseEntity.ok(userProfile);
     }
 }

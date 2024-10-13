@@ -17,6 +17,7 @@ import com.tribe.onecolive.model.PasswordChangeDto;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.UserProfileDto;
 import com.tribe.onecolive.repository.UserRepository;
 
 @Service
@@ -145,6 +146,28 @@ public class AuthenticationService {
 
         return user.get().getLoggedInRole(); // Return the role for the user
     }
+
+    public UserProfileDto getUserProfile(String username) {
+        // Try to find user by email first, then by mobile number
+        User user = userRepository.findByEmail(username)
+                        .or(() -> userRepository.findByMobileNumber(username))
+                        .orElseThrow(() -> new RuntimeException("User not found"));
+    
+        // Map the User entity to UserProfileDto
+        return new UserProfileDto(
+                    user.getId(),
+                    user.getName(),        // Assuming user.getName() returns the full name
+                    user.getNickname(),    // Assuming there's a field for nickname in the User entity
+                    user.getDateOfBirth(), // Assuming user.getDateOfBirth() returns a Date object
+                    user.getEmail(),
+                    user.getMobileNumber(),
+                    user.getGender(),      // Assuming user.getGender() returns gender
+                    user.getLoggedInRole(), // Assuming user.getLoggedInRole() returns the role
+                    user.getProfileImage()
+                );
+
+    }
+    
 
 }
 
