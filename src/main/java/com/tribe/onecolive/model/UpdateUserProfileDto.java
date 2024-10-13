@@ -11,9 +11,18 @@ public class UpdateUserProfileDto {
     private String email;
     private String mobileNumber;
     private String gender;
+    private String profileImage;
     private Set<Role> role; // Assuming a single role for simplicity
 
     // Getters and setters
+
+    public String getProfileImage(){
+        return profileImage;
+    }
+
+    public void setProfileImage(String profileImage){
+        this.profileImage = profileImage;
+    }
 
     public String getFullName() {
         return fullName;
