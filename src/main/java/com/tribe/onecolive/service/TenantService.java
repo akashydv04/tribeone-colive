@@ -1,0 +1,123 @@
+package com.tribe.onecolive.service;
+
+import com.tribe.onecolive.exception.PostNotFoundException;
+import com.tribe.onecolive.model.AddTenantRequest;
+import com.tribe.onecolive.model.TenantDetails;
+import com.tribe.onecolive.repository.TenantRepository;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.model.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class TenantService {
+
+    @Autowired
+    private TenantRepository tenantDetailsRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
+        // Get the currently authenticated user
+        User user = getCurrentAuthenticatedUser();
+
+        // You can validate the tenant details before saving
+        validateTenantDetails(addTenantRequest);
+
+        // You can associate the tenant details with the user if needed
+        addTenantRequest.setUserId(user.getId());
+        TenantDetails details = new TenantDetails();
+        details.setTenantName(addTenantRequest.getTenantName());
+        details.setTenantImage(addTenantRequest.getTenantImage());
+        details.setEmail(addTenantRequest.getEmail());
+        details.setDateOfBirth(addTenantRequest.getDateOfBirth());
+        details.setAddress(addTenantRequest.getAddress());
+        details.setJobAddress(addTenantRequest.getJobAddress());
+        details.setOccupation(addTenantRequest.getOccupation());
+        details.setGender(addTenantRequest.getGender());
+        details.setAddressProofType(addTenantRequest.getAddressProofType());
+        details.setMobileNumber(addTenantRequest.getMobileNumber());
+        details.setUserId(user.getId());
+        return tenantDetailsRepository.save(details);
+    }
+
+    public List<TenantDetails> getAllTenantDetails() {
+        return tenantDetailsRepository.findAll();
+    }
+
+    public Optional<TenantDetails> getTenantDetailsById(Long id) {
+        return Optional.ofNullable(tenantDetailsRepository.findById(id)
+                .orElseThrow(() -> new PostNotFoundException("Tenant not found with ID: " + id)));
+    }
+
+    public void deleteTenantDetails(Long id) {
+        if (!tenantDetailsRepository.existsById(id)) {
+            throw new PostNotFoundException("Tenant not found with ID: " + id);
+        }
+        tenantDetailsRepository.deleteById(id);
+    }
+
+    public TenantDetails updateTenantDetails(Long id, TenantDetails tenantDetails) {
+        User user = getCurrentAuthenticatedUser();
+
+        if (!tenantDetailsRepository.existsById(id)) {
+            throw new PostNotFoundException("Tenant not found with ID: " + id);
+        }
+
+        tenantDetails.setUserId(user.getId());
+        tenantDetails.setId(id);
+        return tenantDetailsRepository.save(tenantDetails);
+    }
+
+    public List<TenantDetails> getTenantDetailsByCurrentUser() {
+        // Get the currently authenticated user
+        User user = getCurrentAuthenticatedUser();
+
+        // Return tenant details associated with the current user
+        return tenantDetailsRepository.findByUserId(user.getId());
+    }
+
+    private User getCurrentAuthenticatedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName(); // Assuming username is used for identifying the user
+
+        return userRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    private void validateTenantDetails(AddTenantRequest tenantDetails) {
+        if (tenantDetails.getTenantName() == null || tenantDetails.getTenantName().isEmpty()) {
+            throw new PostNotFoundException("Tenant name is required");
+        }
+        if (tenantDetails.getEmail() != null && tenantDetails.getEmail().isEmpty()) {
+            throw new PostNotFoundException("Email cannot be empty if provided");
+        }
+        if (tenantDetails.getDateOfBirth() == null) {
+            throw new PostNotFoundException("Date of birth is required");
+        }
+        if (tenantDetails.getAddress() == null || tenantDetails.getAddress().isEmpty()) {
+            throw new PostNotFoundException("Address is required");
+        }
+        if (tenantDetails.getJobAddress() == null || tenantDetails.getJobAddress().isEmpty()) {
+            throw new PostNotFoundException("Job address is required");
+        }
+        if (tenantDetails.getOccupation() == null || tenantDetails.getOccupation().isEmpty()) {
+            throw new PostNotFoundException("Occupation is required");
+        }
+        if (tenantDetails.getGender() == null || tenantDetails.getGender().isEmpty()) {
+            throw new PostNotFoundException("Gender is required");
+        }
+        if (tenantDetails.getAddressProofType() == null || tenantDetails.getAddressProofType().isEmpty()) {
+            throw new PostNotFoundException("Address proof type is required");
+        }
+        if (tenantDetails.getMobileNumber() == null || tenantDetails.getMobileNumber().isEmpty()) {
+            throw new PostNotFoundException("Mobile number is required");
+        }
+    }
+}
