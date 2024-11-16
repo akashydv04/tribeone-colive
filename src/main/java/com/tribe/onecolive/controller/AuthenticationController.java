@@ -1,6 +1,7 @@
 package com.tribe.onecolive.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tribe.onecolive.model.*;
@@ -134,6 +136,49 @@ public class AuthenticationController {
         loginResponse.setRole(authenticationService.getLoggedInRole(userDetails.getUsername()));
 
         return ResponseEntity.ok(loginResponse);
+    }
+
+    @PostMapping("/validate-token")
+    public ResponseEntity<ValidateTokenResponse> validateToken(@RequestBody TokenRefreshRequest token) {
+        // Check if the token is null or empty
+        if (token == null || token.getRefreshToken().isEmpty()) {
+            return ResponseEntity.ok(new ValidateTokenResponse(false, null, "Token is required"));
+        }
+
+
+        String username;
+        try {
+            // Extract username from the token
+            username = jwtService.extractUsername(token.getRefreshToken());
+        } catch (Exception e) {
+            return ResponseEntity.ok(new ValidateTokenResponse(false, token.getRefreshToken(), "Invalid token"));
+        }
+
+        // If username extraction fails, return Unauthorized response
+        if (username == null) {
+            return ResponseEntity.ok(new ValidateTokenResponse(false, token.getRefreshToken(), "Username extraction failed"));
+        }
+
+        // Load user details
+        UserDetails userDetails = authenticationService.loadUserByUsername(username);
+        if (userDetails == null) {
+            return ResponseEntity.ok(new ValidateTokenResponse(false, token.getRefreshToken(), "User not found"));
+        }
+
+        // Validate token
+        boolean isValid = jwtService.isTokenValid(token.getRefreshToken(), userDetails);
+        String message = "";
+
+        if (!isValid) {
+            message = "Invalid token";
+            return ResponseEntity.ok(new ValidateTokenResponse(false, token.getRefreshToken(), message));
+        } else if (jwtService.isTokenExpired(token.getRefreshToken())) {
+            message = "Token expired";
+            return ResponseEntity.ok(new ValidateTokenResponse(false, token.getRefreshToken(), message));
+        } else {
+            message = "Token is valid and not expired";
+            return ResponseEntity.ok(new ValidateTokenResponse(true, token.getRefreshToken(), message));
+        }
     }
 
 }
