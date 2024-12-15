@@ -1,7 +1,6 @@
 package com.tribe.onecolive.model;
 
 import jakarta.persistence.*;
-import java.util.Date;
 
 @Entity
 public class TenantDetails {
@@ -19,6 +18,8 @@ public class TenantDetails {
     private String gender;
     private String addressProofType;
     private String mobileNumber;
+    private String roomOccupancy;
+    private String roomId;
 
     // Getters and setters
     public Long getId() {
@@ -115,5 +116,21 @@ public class TenantDetails {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public String getRoomOccupancy() {
+        return roomOccupancy;
+    }
+
+    public void setRoomOccupancy(String roomOccupancy) {
+        this.roomOccupancy = roomOccupancy;
+    }
+
+    public String getRoomId() {
+        return roomId;
+    }
+
+    public void setRoomId(String roomId) {
+        this.roomId = roomId;
     }
 }
