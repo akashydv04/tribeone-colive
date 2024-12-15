@@ -120,4 +120,9 @@ public class TenantService {
             throw new PostNotFoundException("Mobile number is required");
         }
     }
+
+    public TenantDetails getTenantByEmail(String email) {
+        return tenantDetailsRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Tenant with email " + email + " not found"));
+    }
 }

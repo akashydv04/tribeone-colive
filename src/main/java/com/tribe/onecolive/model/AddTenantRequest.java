@@ -11,6 +11,8 @@ public class AddTenantRequest {
     private String gender;
     private String addressProofType;
     private String mobileNumber;
+    private String roomOccupancy;
+    private String roomId;
     private Long userId;
 
     // Getters and setters
@@ -102,6 +104,22 @@ public class AddTenantRequest {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public String getRoomOccupancy() {
+        return roomOccupancy;
+    }
+
+    public void setRoomOccupancy(String roomOccupancy) {
+        this.roomOccupancy = roomOccupancy;
+    }
+
+    public String getRoomId() {
+        return roomId;
+    }
+
+    public void setRoomId(String roomId) {
+        this.roomId = roomId;
     }
 }
 
