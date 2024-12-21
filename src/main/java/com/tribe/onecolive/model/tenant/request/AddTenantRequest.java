@@ -1,16 +1,9 @@
-package com.tribe.onecolive.model;
+package com.tribe.onecolive.model.tenant.request;
 
-import jakarta.persistence.*;
-
-@Entity
-public class TenantDetails {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private Long userId;
+public class AddTenantRequest {
     private String tenantName;
     private String tenantImage;
-    private String email; // Optional field
+    private String email;  // Optional
     private String dateOfBirth;
     private String address;
     private String jobAddress;
@@ -20,15 +13,10 @@ public class TenantDetails {
     private String mobileNumber;
     private String roomOccupancy;
     private String roomId;
+    private Long userId;
 
     // Getters and setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public AddTenantRequest() {}
 
     public String getTenantName() {
         return tenantName;
@@ -134,3 +122,4 @@ public class TenantDetails {
         this.roomId = roomId;
     }
 }
+

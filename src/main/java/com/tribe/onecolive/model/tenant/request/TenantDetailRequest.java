@@ -1,4 +1,4 @@
-package com.tribe.onecolive.model;
+package com.tribe.onecolive.model.tenant.request;
 
 public class TenantDetailRequest {
     private String tenantId;

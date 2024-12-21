@@ -1,14 +1,13 @@
-package com.tribe.onecolive.service;
+package com.tribe.onecolive.service.tenant;
 
 import com.tribe.onecolive.exception.PostNotFoundException;
-import com.tribe.onecolive.model.AddTenantRequest;
-import com.tribe.onecolive.model.TenantDetails;
-import com.tribe.onecolive.repository.TenantRepository;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,7 +24,7 @@ public class TenantService {
 
     public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
         // Get the currently authenticated user
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         // You can validate the tenant details before saving
         validateTenantDetails(addTenantRequest);
@@ -64,7 +63,7 @@ public class TenantService {
     }
 
     public TenantDetails updateTenantDetails(Long id, TenantDetails tenantDetails) {
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         if (!tenantDetailsRepository.existsById(id)) {
             throw new PostNotFoundException("Tenant not found with ID: " + id);
@@ -77,18 +76,10 @@ public class TenantService {
 
     public List<TenantDetails> getTenantDetailsByCurrentUser() {
         // Get the currently authenticated user
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         // Return tenant details associated with the current user
         return tenantDetailsRepository.findByUserId(user.getId());
-    }
-
-    private User getCurrentAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName(); // Assuming username is used for identifying the user
-
-        return userRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
     private void validateTenantDetails(AddTenantRequest tenantDetails) {
@@ -125,4 +116,5 @@ public class TenantService {
         return tenantDetailsRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant with email " + email + " not found"));
     }
+
 }

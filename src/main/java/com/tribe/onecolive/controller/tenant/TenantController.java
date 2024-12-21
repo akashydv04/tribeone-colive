@@ -1,4 +1,4 @@
-package com.tribe.onecolive.controller;
+package com.tribe.onecolive.controller.tenant;
 
 import java.util.List;
 
@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tribe.onecolive.model.AddTenantRequest;
-import com.tribe.onecolive.model.TenantDetailRequest;
-import com.tribe.onecolive.model.TenantDetails;
-import com.tribe.onecolive.service.TenantService;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.service.tenant.TenantService;
 
 @RestController
 @RequestMapping("/api/tenant")
@@ -40,5 +40,5 @@ public class TenantController {
         TenantDetails tenants = tenantService.getTenantByEmail(request.getTenantId());
         return new ResponseEntity<>(tenants, HttpStatus.OK);
     }
-    
+
 }
