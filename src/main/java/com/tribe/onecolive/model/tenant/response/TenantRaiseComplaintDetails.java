@@ -16,6 +16,7 @@ public class TenantRaiseComplaintDetails {
     private String complaintDescription;
     private Long tenantId;
     private String complaintTitle;
+    private String complaintStatus;
 
     // Getters and setters
     public Long getId() {
@@ -49,6 +50,13 @@ public class TenantRaiseComplaintDetails {
     }
     public void setComplaintTitle(String complaintTitle) {
         this.complaintTitle = complaintTitle;
+    }
+
+    public String getComplaintStatus() {
+        return complaintStatus;
+    }
+    public void setComplaintStatus(String complaintStatus) {
+        this.complaintStatus = complaintStatus;
     }
     
 }
