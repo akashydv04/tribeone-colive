@@ -10,8 +10,6 @@ import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.util.Utils;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
