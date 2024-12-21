@@ -1,4 +1,4 @@
-package com.tribe.onecolive.controller;
+package com.tribe.onecolive.controller.auth;
 
 import com.tribe.onecolive.service.TokenBlacklistService;
 import org.springframework.http.ResponseEntity;

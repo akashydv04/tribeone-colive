@@ -1,4 +1,4 @@
-package com.tribe.onecolive.controller;
+package com.tribe.onecolive.controller.auth;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
