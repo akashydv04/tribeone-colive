@@ -1,8 +1,11 @@
 package com.tribe.onecolive.controller.tenant;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,5 +26,17 @@ public class TenantComplaintController {
     public ResponseEntity<TenantRaiseComplaintDetails> raiseComplaint(@RequestBody TenantRaiseComplaintFrontRequest tenantRequest) {
         TenantRaiseComplaintDetails saveComplaint = tenantService.saveTenantComplaint(tenantRequest);
         return new ResponseEntity<>(saveComplaint, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/getAllTenantComplaints")
+    public ResponseEntity<List<TenantRaiseComplaintDetails>> getAllTenantComplaints() {
+        List<TenantRaiseComplaintDetails> tenants = tenantService.getAllTenantComplaints();
+        return new ResponseEntity<>(tenants, HttpStatus.OK);
+    }
+
+    @GetMapping("/getComplaintListByOwner")
+    public ResponseEntity<List<TenantRaiseComplaintDetails>> getComplaintListByOwner() {
+        List<TenantRaiseComplaintDetails> tenants = tenantService.getComplaintListByOwner();
+        return new ResponseEntity<>(tenants, HttpStatus.OK);
     }
 }
