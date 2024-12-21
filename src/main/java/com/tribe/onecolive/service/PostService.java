@@ -7,6 +7,8 @@ import com.tribe.onecolive.model.PostPropertyRequest;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.PostRepository;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,7 +28,7 @@ public class PostService {
 
     public Post savePost(PostPropertyRequest postPropertyRequest) {
         // Get the currently authenticated user
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         // Validate property request
         validatePostPropertyRequest(postPropertyRequest);
@@ -62,7 +64,7 @@ public class PostService {
     }
 
     public Post updatePost(Long id, Post post) {
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         if (!postRepository.existsById(id)) {
             throw new PostNotFoundException("Post not found with ID: " + id);
@@ -75,19 +77,10 @@ public class PostService {
 
     public List<Post> getPostsByCurrentUser() {
         // Get the currently authenticated user
-        User user = getCurrentAuthenticatedUser();
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
         
         // Return posts created by the current user
         return postRepository.findByUserId(user.getId());
-    }
-    
-
-    private User getCurrentAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName(); // Assuming username is used for identifying the user
-        
-        return userRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
     private void validatePostPropertyRequest(PostPropertyRequest request) {
