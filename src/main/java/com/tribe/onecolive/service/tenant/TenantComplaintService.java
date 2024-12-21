@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.tribe.onecolive.exception.MaxLimitException;
-import com.tribe.onecolive.exception.PostNotFoundException;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.request.TenantRaiseComplaintFrontRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
