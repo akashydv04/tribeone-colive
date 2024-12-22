@@ -1,12 +1,13 @@
 package com.tribe.onecolive.service.tenant;
 
 import com.tribe.onecolive.exception.PostNotFoundException;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
 import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
