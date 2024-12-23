@@ -22,6 +22,7 @@ public class TenantService {
 
     @Autowired
     private UserRepository userRepository;
+    Long tenantId;
 
     public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
         // Get the currently authenticated user
@@ -44,7 +45,25 @@ public class TenantService {
         details.setAddressProofType(addTenantRequest.getAddressProofType());
         details.setMobileNumber(addTenantRequest.getMobileNumber());
         details.setUserId(user.getId());
+        details.setRoomId(addTenantRequest.getRoomId());
+        details.setRoomOccupancy(addTenantRequest.getRoomOccupancy());
+
+        if(isTenantExists(addTenantRequest)){
+            details.setId(tenantId);
+        }
+
         return tenantDetailsRepository.save(details);
+    }
+
+    private boolean isTenantExists(AddTenantRequest request) {
+        List<TenantDetails> tenants = getAllTenantDetails();
+        for (TenantDetails tenant : tenants) {
+            if (tenant.getEmail().equalsIgnoreCase(request.getEmail()) || tenant.getMobileNumber().equalsIgnoreCase(request.getMobileNumber())) {
+                tenantId = tenant.getId();
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<TenantDetails> getAllTenantDetails() {
