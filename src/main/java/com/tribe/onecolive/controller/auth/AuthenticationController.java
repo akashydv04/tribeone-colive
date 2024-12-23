@@ -47,7 +47,7 @@ public class AuthenticationController {
         loginResponse.setToken(accessToken);
         loginResponse.setRefreshToken(refreshToken);
         loginResponse.setExpiresIn(jwtService.getExpirationTime());
-        loginResponse.setRole(authenticatedUser.getLoggedInRole());
+        loginResponse.setRole(loginUserDto.getRole());
         loginResponse.setNewUser(authenticatedUser.isNewUser());
 
         return ResponseEntity.ok(loginResponse);
