@@ -19,7 +19,9 @@ import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.service.AuthenticationService;
+import com.tribe.onecolive.service.EmailService;
 import com.tribe.onecolive.service.tenant.TenantService;
+
 
 @RestController
 @RequestMapping("/api/tenant")
@@ -30,6 +32,9 @@ public class TenantController {
 
     @Autowired
     private AuthenticationService authenticationService;
+
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping
     public ResponseEntity<TenantDetails> createPost(@RequestBody AddTenantRequest tenantRequest) {
@@ -43,8 +48,16 @@ public class TenantController {
         roles.add(Role.TENANT);
         registerTenant.setRoles(roles);
         authenticationService.signup(registerTenant);
+        emailService.sendTenantOnboardingNotification(tenantRequest.getEmail());
+
         return new ResponseEntity<>(saveTenant, HttpStatus.CREATED);
     }
+    @GetMapping("/testMail")
+    public String getMethodName() {
+        emailService.sendTenantOnboardingNotification("akashydv04@gmail.com");
+        return new String();
+    }
+    
 
     @GetMapping
     public ResponseEntity<List<TenantDetails>> getAllTenants() {
