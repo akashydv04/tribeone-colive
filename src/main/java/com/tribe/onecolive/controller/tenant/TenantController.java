@@ -1,6 +1,8 @@
 package com.tribe.onecolive.controller.tenant;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,9 +13,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tribe.onecolive.model.RegisterUserDto;
+import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.service.AuthenticationService;
 import com.tribe.onecolive.service.tenant.TenantService;
 
 @RestController
@@ -23,9 +28,21 @@ public class TenantController {
     @Autowired
     private TenantService tenantService;
 
+    @Autowired
+    private AuthenticationService authenticationService;
+
     @PostMapping
     public ResponseEntity<TenantDetails> createPost(@RequestBody AddTenantRequest tenantRequest) {
         TenantDetails saveTenant = tenantService.saveTenantDetails(tenantRequest);
+        RegisterUserDto registerTenant = new RegisterUserDto();
+        registerTenant.setEmail(tenantRequest.getEmail());
+        registerTenant.setFullName(tenantRequest.getTenantName());
+        registerTenant.setMobileNumber(tenantRequest.getMobileNumber());
+        registerTenant.setPassword("TribeOne");
+        Set<Role> roles = new HashSet<Role>();
+        roles.add(Role.TENANT);
+        registerTenant.setRoles(roles);
+        authenticationService.signup(registerTenant);
         return new ResponseEntity<>(saveTenant, HttpStatus.CREATED);
     }
 
