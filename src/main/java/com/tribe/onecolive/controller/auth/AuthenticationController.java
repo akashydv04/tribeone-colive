@@ -66,15 +66,17 @@ public class AuthenticationController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<String> resetPassword(@RequestBody PasswordResetDto resetDto) {
+    public ResponseEntity<CommonSuccessResponse> resetPassword(@RequestBody PasswordResetDto resetDto) {
         passwordResetService.resetPassword(resetDto.getEmail(), resetDto.getOtp(), resetDto.getNewPassword());
-        return ResponseEntity.ok("Password reset successful.");
+        CommonSuccessResponse response = new CommonSuccessResponse("Password reset successful.",200,"Success");
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/change-password")
-    public ResponseEntity<String> changePassword(@RequestBody PasswordChangeDto passwordChangeDto) {
+    public ResponseEntity<CommonSuccessResponse> changePassword(@RequestBody PasswordChangeDto passwordChangeDto) {
         authenticationService.changePassword(passwordChangeDto);
-        return ResponseEntity.ok("Password changed successfully.");
+        CommonSuccessResponse response = new CommonSuccessResponse("Password changed successfully.",200,"Success");
+        return ResponseEntity.ok(response);
     }
 
     // Google signup
