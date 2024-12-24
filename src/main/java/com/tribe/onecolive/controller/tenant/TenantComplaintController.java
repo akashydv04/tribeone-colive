@@ -15,6 +15,7 @@ import com.tribe.onecolive.model.tenant.request.TenantRaiseComplaintFrontRequest
 import com.tribe.onecolive.model.tenant.response.TenantRaiseComplaintDetails;
 import com.tribe.onecolive.service.tenant.TenantComplaintService;
 
+
 @RestController
 @RequestMapping("/api/tenant")
 public class TenantComplaintController {
@@ -28,9 +29,9 @@ public class TenantComplaintController {
         return new ResponseEntity<>(saveComplaint, HttpStatus.CREATED);
     }
 
-    @GetMapping("/getAllTenantComplaints")
+    @GetMapping("/getComplaintListByTenant")
     public ResponseEntity<List<TenantRaiseComplaintDetails>> getAllTenantComplaints() {
-        List<TenantRaiseComplaintDetails> tenants = tenantService.getAllTenantComplaints();
+        List<TenantRaiseComplaintDetails> tenants = tenantService.getComplaintListByTenant();
         return new ResponseEntity<>(tenants, HttpStatus.OK);
     }
 
@@ -38,5 +39,11 @@ public class TenantComplaintController {
     public ResponseEntity<List<TenantRaiseComplaintDetails>> getComplaintListByOwner() {
         List<TenantRaiseComplaintDetails> tenants = tenantService.getComplaintListByOwner();
         return new ResponseEntity<>(tenants, HttpStatus.OK);
+    }
+
+    @PostMapping("/updateComplaint")
+    public ResponseEntity<TenantRaiseComplaintDetails> updatedComplaint(@RequestBody TenantRaiseComplaintDetails request) {
+        TenantRaiseComplaintDetails updatedComplaint = tenantService.updateComplaint(request);
+        return new ResponseEntity<>(updatedComplaint, HttpStatus.OK);
     }
 }

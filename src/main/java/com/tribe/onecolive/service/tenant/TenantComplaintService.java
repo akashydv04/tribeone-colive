@@ -76,5 +76,9 @@ public class TenantComplaintService {
             throw new MaxLimitException("You have reached the maximum limit of active complaints for this property.");
         }
     }
+
+    public TenantRaiseComplaintDetails updateComplaint(TenantRaiseComplaintDetails request) {
+        return tenantComplaintRepository.save(request);
+    }
     
 }
