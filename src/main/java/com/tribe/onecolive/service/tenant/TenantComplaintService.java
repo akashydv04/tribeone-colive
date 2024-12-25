@@ -55,6 +55,10 @@ public class TenantComplaintService {
     public List<TenantRaiseComplaintDetails> getAllTenantComplaints() {
         return tenantComplaintRepository.findAll();
     }
+
+    public List<TenantRaiseComplaintDetails> getComplaintListByTenantId(Long tenantId) {
+        return tenantComplaintRepository.findByTenantId(tenantId);
+    }
     
     public List<TenantRaiseComplaintDetails> getComplaintListByTenant() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
