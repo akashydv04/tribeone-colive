@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 
 @RestController
@@ -31,6 +33,12 @@ public class ServiceRequestController {
         } catch (Exception e) {
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @GetMapping("/{tenantId}")
+    public ResponseEntity<List<ServiceRequest>> getRentByTenant(@PathVariable Long tenantId) {
+        List<ServiceRequest> list = serviceRequestService.getServiceRequestsByTenantId(tenantId);
+        return new ResponseEntity<>(list, HttpStatus.OK);
     }
 
     // get service requests by tenant

@@ -63,6 +63,10 @@ public class ServiceRequestService {
         return serviceRequestRepository.findAllByTenantId(result.getId());
     }
 
+    public List<ServiceRequest> getServiceRequestsByTenantId(Long tenantId) {
+        return serviceRequestRepository.findAllByTenantId(tenantId);
+    }
+
     //Method for get service request for owner
     public List<ServiceRequest> getServiceRequestsForOwner() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);

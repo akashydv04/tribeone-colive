@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +28,12 @@ public class TenantComplaintController {
     public ResponseEntity<TenantRaiseComplaintDetails> raiseComplaint(@RequestBody TenantRaiseComplaintFrontRequest tenantRequest) {
         TenantRaiseComplaintDetails saveComplaint = tenantService.saveTenantComplaint(tenantRequest);
         return new ResponseEntity<>(saveComplaint, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{tenantId}")
+    public ResponseEntity<List<TenantRaiseComplaintDetails>> getRentByTenant(@PathVariable Long tenantId) {
+        List<TenantRaiseComplaintDetails> list = tenantService.getComplaintListByTenantId(tenantId);
+        return new ResponseEntity<>(list, HttpStatus.OK);
     }
 
     @GetMapping("/getComplaintListByTenant")
