@@ -5,8 +5,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.tribe.onecolive.model.rent.Rent;
-import com.tribe.onecolive.model.rent.RentRequestDTO;
 import com.tribe.onecolive.service.rent.RentService;
 
 import java.util.List;

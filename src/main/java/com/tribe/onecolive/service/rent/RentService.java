@@ -1,14 +1,13 @@
 package com.tribe.onecolive.service.rent;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.rent.RentRequestDTO;
 import com.tribe.onecolive.exception.ResourceNotFoundException;
-import com.tribe.onecolive.model.rent.Rent;
-import com.tribe.onecolive.model.rent.RentRequestDTO;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
-import com.tribe.onecolive.repository.rent.RentRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 
 import java.util.List;

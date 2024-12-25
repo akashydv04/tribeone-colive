@@ -1,9 +1,6 @@
 package com.tribe.onecolive.service;
 
-import java.util.Random;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
@@ -37,17 +34,6 @@ public class EmailService {
 public void sendTenantOnboardingNotification(String emailId) {
     String subject = "🎉 Welcome to OneCoLive! Your Onboarding is Complete! 🎉";
 
-    // Array of fun welcome images (replace with actual image URLs)
-    String[] welcomeImages = {
-            "https://i.pinimg.com/originals/09/2b/c9/092bc98b824c45664a754b2b64417772.gif", // Example 1 (replace!)
-            "https://media.tenor.com/images/99068069818b763606cf72c47f794405/tenor.gif", // Example 2 (replace!)
-            "https://media.tenor.com/images/154498e89547b454687707436b76176a/tenor.gif", // Example 3 (replace!)
-            "https://media.tenor.com/images/50630659695e1d51a667b5791789c670/tenor.gif" // Example 4 (replace!)
-            // Add more image URLs here
-    };
-
-    Random random = new Random();
-    int randomIndex = random.nextInt(welcomeImages.length);
     String selectedImage = "https://a0.muscache.com/im/pictures/user/User/original/331b678e-1923-4d64-a5a8-23e42c9f5ca2.jpeg?im_w=240&im_format=avif";
 
 
