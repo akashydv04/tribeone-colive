@@ -1,4 +1,4 @@
-package com.tribe.onecolive.model.rent;
+package com.tribe.onecolive.controller.rent;
 
 import java.util.Date;
 

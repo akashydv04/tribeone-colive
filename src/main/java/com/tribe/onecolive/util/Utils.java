@@ -1,13 +1,10 @@
 package com.tribe.onecolive.util;
 
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
-import java.util.Base64;
-
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.commons.codec.binary.Hex;
-import org.json.JSONObject;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 

@@ -1,8 +1,6 @@
-package com.tribe.onecolive.repository.rent;
+package com.tribe.onecolive.controller.rent;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.tribe.onecolive.model.rent.Rent;
 
 import java.util.List;
 

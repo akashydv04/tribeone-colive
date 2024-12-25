@@ -98,9 +98,9 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(
                 ex.getMessage(),
                 request.getDescription(false),
-                HttpStatus.BAD_REQUEST.value()
+                HttpStatus.ALREADY_REPORTED.value()
         );
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorResponse, HttpStatus.ALREADY_REPORTED);
     }
     
     @ExceptionHandler(PaymentException.class)
@@ -118,8 +118,8 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(
                 ex.getMessage(),
                 request.getDescription(false),
-                HttpStatus.BAD_REQUEST.value()
+                HttpStatus.NOT_FOUND.value()
         );
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 }
