@@ -9,6 +9,7 @@ import com.tribe.onecolive.controller.rent.RentRequestDTO;
 import com.tribe.onecolive.exception.ResourceNotFoundException;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 
 import java.util.List;
 
@@ -28,13 +29,28 @@ public class RentService {
         Rent rent = new Rent();
         rent.setTenant(tenant);
         rent.setAmount(request.getAmount());
+        rent.setRentAmount(tenant.getRoomRentAmount());
         rent.setDueDate(request.getDueDate());
         rent.setPaymentDate(request.getPaymentDate());
         rent.setIsPaid(request.getIsPaid());
         rent.setNotes(request.getNotes());
         rent.setPaymentId(request.getPaymentId());
         rent.setOrderId(request.getOrderId());
+        List<Rent> rentList = rentRepository.findByTenantId(request.getTenantId());
+        String currentMonth = Utils.getCurrentMonthName();
+        if (rentList != null && !rentList.isEmpty()) {
+            for (Rent r : rentList) {
+                if (r.getNotes().contains(currentMonth) && !r.getIsPaid()) {
+                    rent.setId(r.getId());
+                    break;
+                }
+            }
+        }
 
+        tenant.setIsRentPaid(true);
+        double amount = tenant.getTotalPendingAmount() - request.getAmount();
+        tenant.setTotalPendingAmount(amount);
+        tenantRepository.save(tenant);
         // Save Rent
         return rentRepository.save(rent);
     }

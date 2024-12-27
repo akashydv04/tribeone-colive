@@ -8,5 +8,6 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
 
     List<ServiceRequest> findAllByTenantId(Long tenant_id);
     List<ServiceRequest> findAllByPropertyOwnerId(Long propertyOwnerId);
+    long countByTenantIdAndStatus(Long tenantId, String status);
     
 }

@@ -5,6 +5,9 @@ import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
+
+import jakarta.transaction.Transactional;
+
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
@@ -135,6 +138,11 @@ public class TenantService {
     public TenantDetails getTenantByEmail(String email) {
         return tenantDetailsRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant with email " + email + " not found"));
+    }
+
+    @Transactional
+    public void updateTenantRentDetails(Long tenantId, double roomRentAmount, double totalPendingAmount, Boolean isRentPaid) {
+        tenantDetailsRepository.updateRentDetails(tenantId, roomRentAmount, totalPendingAmount, isRentPaid);
     }
 
 }

@@ -16,7 +16,8 @@ public class Rent {
     private TenantDetails tenant;
 
     private Double amount;
-    private Date dueDate;
+    private Double rentAmount;
+    private String dueDate;
     private Date paymentDate;
     private Boolean isPaid;
     private String notes;
@@ -49,11 +50,11 @@ public class Rent {
         this.amount = amount;
     }
 
-    public Date getDueDate() {
+    public String getDueDate() {
         return dueDate;
     }
 
-    public void setDueDate(Date dueDate) {
+    public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
 
@@ -92,6 +93,12 @@ public class Rent {
     }
     public void setOrderId(String orderId) {
         this.orderId = orderId;
+    }
+    public Double getRentAmount() {
+        return rentAmount;
+    }
+    public void setRentAmount(Double rentAmount) {
+        this.rentAmount = rentAmount;
     }
 }
 
