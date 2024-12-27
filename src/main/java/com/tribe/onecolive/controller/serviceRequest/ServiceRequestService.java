@@ -1,7 +1,5 @@
 package com.tribe.onecolive.controller.serviceRequest;
 
-import static org.mockito.Mockito.description;
-
 import java.util.Date;
 import java.util.List;
 

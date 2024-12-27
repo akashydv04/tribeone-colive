@@ -5,7 +5,7 @@ import java.util.Date;
 public class RentRequestDTO {
     private Long tenantId;
     private Double amount;
-    private Date dueDate;
+    private String dueDate;
     private Date paymentDate;
     private Boolean isPaid;
     private String notes;
@@ -29,11 +29,11 @@ public class RentRequestDTO {
         this.amount = amount;
     }
 
-    public Date getDueDate() {
+    public String getDueDate() {
         return dueDate;
     }
 
-    public void setDueDate(Date dueDate) {
+    public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
 

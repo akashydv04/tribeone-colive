@@ -21,6 +21,11 @@ public class TenantDetails {
     private String roomOccupancy;
     private String roomId;
 
+    private Double roomRentAmount; // New field
+    private Double totalPendingAmount; // New field
+    private Boolean isRentPaid; // New field
+    private String tenantKycDocImage;
+
     // Getters and setters
     public Long getId() {
         return id;
@@ -133,4 +138,30 @@ public class TenantDetails {
     public void setRoomId(String roomId) {
         this.roomId = roomId;
     }
+
+    public Double getRoomRentAmount() {
+        return roomRentAmount;
+    }
+    public void setRoomRentAmount(Double roomRentAmount) {
+        this.roomRentAmount = roomRentAmount;
+    }
+    public Double getTotalPendingAmount() {
+        return totalPendingAmount;
+    }
+    public void setTotalPendingAmount(Double totalPendingAmount) {
+        this.totalPendingAmount = totalPendingAmount;
+    }
+    public Boolean getIsRentPaid() {
+        return isRentPaid;
+    }
+    public void setIsRentPaid(Boolean isRentPaid) {
+        this.isRentPaid = isRentPaid;
+    }
+    public String getTenantKycDocImage() {
+        return tenantKycDocImage;
+    }
+    public void setTenantKycDocImage(String tenantKycDocImage) {
+        this.tenantKycDocImage = tenantKycDocImage;
+    }
+
 }
