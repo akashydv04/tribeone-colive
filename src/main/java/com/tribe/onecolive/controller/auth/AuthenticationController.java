@@ -16,13 +16,14 @@ import com.tribe.onecolive.service.*;
 public class AuthenticationController {
     private final JwtService jwtService;
     private final AuthenticationService authenticationService;
-    @Autowired
-    private FirebaseAuthService firebaseAuthService;
+    private final FirebaseAuthService firebaseAuthService;
     private final PasswordResetService passwordResetService;
 
-    public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService, PasswordResetService passwordResetService) {
+    @Autowired
+    public AuthenticationController(JwtService jwtService, AuthenticationService authenticationService, FirebaseAuthService firebaseAuthService, PasswordResetService passwordResetService) {
         this.jwtService = jwtService;
         this.authenticationService = authenticationService;
+        this.firebaseAuthService = firebaseAuthService;
         this.passwordResetService = passwordResetService;
     }
 
