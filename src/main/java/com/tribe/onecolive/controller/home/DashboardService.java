@@ -42,27 +42,33 @@ public class DashboardService {
         String currentMonth = Utils.getCurrentMonthName();
 
         Long rentId = 0L;
+        boolean isRentFounded = false;
         if (rentList != null && !rentList.isEmpty()) {
             for (Rent rent : rentList) {
                 if(rent.getNotes().contains(currentMonth)) {
                     rentId = rent.getId();
                     isRentPaid = rent.getIsPaid();
                     response.setRentPaid(isRentPaid);
+                    isRentFounded = true;
                     break;
                 }
             }
         }
         response.setRentPaid(isRentPaid);
-        if (!isRentPaid) {
+        if (!isRentPaid && !isRentFounded) {
             Rent rent = new Rent();
             rent.setId(rentId);
             rent.setTenant(tenantDetails);
             rent.setRentAmount(tenantDetails.getRoomRentAmount());
-            rent.setAmount(tenantDetails.getTotalPendingAmount());
+            double amount = tenantDetails.getTotalPendingAmount() + tenantDetails.getRoomRentAmount();
+            response.setPendingRentAmount(amount);
+            tenantDetails.setTotalPendingAmount(amount);
+            rent.setAmount(amount);
             rent.setDueDate(Utils.getPaymentDueDate());
             rent.setIsPaid(false);
             rent.setNotes(currentMonth+" rent");
             rentRepository.save(rent);
+            tenantRepository.save(tenantDetails);
         }
         if (isRentPaid) {
             response.setPaymentDueDate("");
