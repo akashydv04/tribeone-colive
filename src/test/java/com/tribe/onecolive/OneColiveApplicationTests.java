@@ -1,9 +1,7 @@
-package com.tribe.one_colive;
+package com.tribe.onecolive;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import com.tribe.onecolive.OneColiveApplication;
 
 @SpringBootTest(classes = OneColiveApplication.class)
 class OneColiveApplicationTests {
