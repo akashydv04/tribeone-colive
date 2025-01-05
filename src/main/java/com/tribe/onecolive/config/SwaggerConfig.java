@@ -30,7 +30,7 @@ public class SwaggerConfig implements WebMvcConfigurer {
                 .description("API Learning Project")
                 .contact(new Contact("Dev-Team", "https://www.dev-team.com/", "dev-team@gmail.com"))
                 .license("Apache 2.0")
-                .licenseUrl("http://www.apache.org/licenses/LICENSE-2.0.html")
+                .licenseUrl("http://www.apache.org/licenses/LICENSE-2.0")
                 .version("1.0.0")
                 .build();
     }

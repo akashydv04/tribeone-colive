@@ -48,10 +48,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll() // Example: Public GET endpoints
                         .anyRequest().authenticated())
                 .sessionManagement(management -> management
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Ensure stateless session management
+                .authenticationProvider(authenticationProvider) // Add authentication provider
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class); // Add JWT filter before UsernamePasswordAuthenticationFilter
         return http.build();
     }
 
