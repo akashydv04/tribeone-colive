@@ -9,6 +9,7 @@ public class TenantDetails {
     private Long id;
     private Long userId;
     private String tenantName;
+    @Column(columnDefinition = "LONGTEXT")
     private String tenantImage;
     private String email; // Optional field
     private String dateOfBirth;
@@ -24,6 +25,7 @@ public class TenantDetails {
     private Double roomRentAmount; // New field
     private Double totalPendingAmount; // New field
     private Boolean isRentPaid; // New field
+    @Column(columnDefinition = "LONGTEXT")
     private String tenantKycDocImage;
 
     // Getters and setters

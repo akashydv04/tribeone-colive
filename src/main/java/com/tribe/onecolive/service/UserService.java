@@ -60,7 +60,7 @@ public class UserService {
 
     public Optional<User> authenticate(String emailOrMobile, String password) {
         Optional<User> user = userRepository.findByEmail(emailOrMobile);
-        if (!user.isPresent()) {
+        if (user.isEmpty()) {
             user = userRepository.findByMobileNumber(emailOrMobile);
         }
         // if (user.isPresent() && passwordEncoder.matches(password, user.get().getPassword())) {

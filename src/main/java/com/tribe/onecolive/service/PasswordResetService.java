@@ -54,6 +54,6 @@ public class PasswordResetService {
 
     private String generateOtp() {
         Random random = new Random();
-        return String.format("%06d", random.nextInt(1000000));
+        return "%06d".formatted(random.nextInt(1000000));
     }
 }
