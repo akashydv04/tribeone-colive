@@ -43,6 +43,9 @@ public class ApplicationConfiguration {
         authProvider.setUserDetailsService(userDetailsService());
         authProvider.setPasswordEncoder(passwordEncoder());
 
+        // Fix: Set hideUserNotFoundExceptions to false to avoid hiding user not found exceptions
+        authProvider.setHideUserNotFoundExceptions(false);
+
         return authProvider;
     }
 }

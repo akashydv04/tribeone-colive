@@ -13,7 +13,7 @@ import java.io.IOException;
 public class FirebaseConfig {
 
     @Bean
-    FirebaseApp initializeFirebaseApp() throws IOException {
+    public FirebaseApp initializeFirebaseApp() throws IOException {
         FileInputStream serviceAccount = new FileInputStream("src/main/resources/firebaseService.json");
 
         FirebaseOptions options = FirebaseOptions.builder()
