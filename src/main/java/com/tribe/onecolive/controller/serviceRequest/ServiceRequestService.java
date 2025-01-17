@@ -33,8 +33,8 @@ public class ServiceRequestService {
         serviceRequest.setRequestType(requestType);
         serviceRequest.setDescription(description);
         serviceRequest.setStatus("Pending");
-        serviceRequest.setCreatedDate(new Date());
-        serviceRequest.setUpdatedDate(new Date());
+        serviceRequest.setCreatedDate(new Date().toString());
+        serviceRequest.setUpdatedDate(new Date().toString());
         serviceRequest.setPropertyOwnerId(tenant.getUserId());
 
         if(isServiceRequestPending(serviceRequest)){
@@ -77,7 +77,7 @@ public class ServiceRequestService {
         result.setStatus(request.getStatus());
         result.setDescription(request.getDescription());
         result.setRequestType(request.getRequestType());
-        result.setUpdatedDate(new Date());
+        result.setUpdatedDate(new Date().toString());
         result.setCreatedDate(result.getCreatedDate());
         return serviceRequestRepository.save(result);
     }

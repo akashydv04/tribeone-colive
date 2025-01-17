@@ -1,7 +1,6 @@
 package com.tribe.onecolive.controller.serviceRequest;
 
 import jakarta.persistence.*;
-import java.util.Date;
 
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
@@ -19,8 +18,8 @@ public class ServiceRequest {
     private String requestType; // E.g., "Plumbing", "Electrical", etc.
     private String description; // Description of the issue
     private String status; // Status of the service request (e.g., "Pending", "Completed")
-    private Date createdDate;
-    private Date updatedDate;
+    private String createdDate;
+    private String updatedDate;
     private Long propertyOwnerId;
 
     // Getters and setters
@@ -64,19 +63,19 @@ public class ServiceRequest {
         this.status = status;
     }
 
-    public Date getCreatedDate() {
+    public String getCreatedDate() {
         return createdDate;
     }
 
-    public void setCreatedDate(Date createdDate) {
+    public void setCreatedDate(String createdDate) {
         this.createdDate = createdDate;
     }
 
-    public Date getUpdatedDate() {
+    public String getUpdatedDate() {
         return updatedDate;
     }
 
-    public void setUpdatedDate(Date updatedDate) {
+    public void setUpdatedDate(String updatedDate) {
         this.updatedDate = updatedDate;
     }
 

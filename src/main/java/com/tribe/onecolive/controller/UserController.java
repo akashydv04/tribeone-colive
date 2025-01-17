@@ -5,7 +5,10 @@ import com.tribe.onecolive.exception.UserNotFoundException;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.UserProfileDto;
+import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.UserService;
+import com.tribe.onecolive.util.Utils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +23,8 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody User user) {
@@ -60,6 +65,11 @@ public class UserController {
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         Optional<User> user = userService.getUserById(id);
         return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+    @GetMapping("/userInfo")
+    public ResponseEntity<User> getUserInfo() {
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
+        return ResponseEntity.ok(user);
     }
 
     @PutMapping("/{id}")
