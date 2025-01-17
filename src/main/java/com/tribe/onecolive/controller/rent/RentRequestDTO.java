@@ -1,12 +1,10 @@
 package com.tribe.onecolive.controller.rent;
 
-import java.util.Date;
-
 public class RentRequestDTO {
     private Long tenantId;
     private Double amount;
     private String dueDate;
-    private Date paymentDate;
+    private String paymentDate;
     private Boolean isPaid;
     private String notes;
     private String paymentId;
@@ -37,11 +35,11 @@ public class RentRequestDTO {
         this.dueDate = dueDate;
     }
 
-    public Date getPaymentDate() {
+    public String getPaymentDate() {
         return paymentDate;
     }
 
-    public void setPaymentDate(Date paymentDate) {
+    public void setPaymentDate(String paymentDate) {
         this.paymentDate = paymentDate;
     }
 

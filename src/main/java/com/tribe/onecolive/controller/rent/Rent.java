@@ -1,8 +1,6 @@
 package com.tribe.onecolive.controller.rent;
 
 import jakarta.persistence.*;
-import java.util.Date;
-
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 @Entity
@@ -18,7 +16,7 @@ public class Rent {
     private Double amount;
     private Double rentAmount;
     private String dueDate;
-    private Date paymentDate;
+    private String paymentDate;
     private Boolean isPaid;
     private String notes;
 
@@ -58,11 +56,11 @@ public class Rent {
         this.dueDate = dueDate;
     }
 
-    public Date getPaymentDate() {
+    public String getPaymentDate() {
         return paymentDate;
     }
 
-    public void setPaymentDate(Date paymentDate) {
+    public void setPaymentDate(String paymentDate) {
         this.paymentDate = paymentDate;
     }
 
