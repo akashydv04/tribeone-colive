@@ -1,10 +1,14 @@
 // UserController.java
 package com.tribe.onecolive.controller;
 
+import com.tribe.onecolive.controller.banking.BankingService;
 import com.tribe.onecolive.exception.UserNotFoundException;
+import com.tribe.onecolive.model.ImageUrlRequest;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.UserProfileDto;
+import com.tribe.onecolive.model.banking.BankDetailsResponse;
+import com.tribe.onecolive.model.userinfo.UserInfo;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.UserService;
 import com.tribe.onecolive.util.Utils;
@@ -25,6 +29,9 @@ public class UserController {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private BankingService bankingService;
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody User user) {
@@ -67,9 +74,14 @@ public class UserController {
         return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
     @GetMapping("/userInfo")
-    public ResponseEntity<User> getUserInfo() {
+    public ResponseEntity<UserInfo> getUserInfo() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
-        return ResponseEntity.ok(user);
+        BankDetailsResponse bankDetailsResponse = bankingService.getBankDetailsForCurrentUser();
+        UserInfo userInfo = new UserInfo(user);
+        if (bankDetailsResponse.getBankDetails() != null) {
+            userInfo.setBankDetails(bankDetailsResponse.getBankDetails());
+        }
+        return ResponseEntity.ok(userInfo);
     }
 
     @PutMapping("/{id}")
@@ -101,4 +113,11 @@ public class UserController {
 
         return ResponseEntity.ok(userProfile);
     }
+    
+    //upload api for user profile picture update
+    @PutMapping("/upload")
+public ResponseEntity<UserInfo> uploadProfileImage(@RequestBody ImageUrlRequest imageUrlRequest) {
+    UserInfo userInfo = userService.uploadImage(imageUrlRequest.getImageUrl());
+    return ResponseEntity.ok(userInfo);
+}
 }

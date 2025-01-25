@@ -22,6 +22,12 @@ public class BankingService {
 
     public BankDetailsResponse addBankDetails(AddBankRequest bankDetailsRequest) {
         try {
+            // Validate input
+            if (bankDetailsRequest.getBankName() == null || bankDetailsRequest.getBankName().isEmpty() ||
+                bankDetailsRequest.getAccountNumber() == null || bankDetailsRequest.getAccountNumber().isEmpty()) {
+                return new BankDetailsResponse(400, "Bad Request", "Bank name and account number must not be empty", null);
+            }
+
             // Check if bank details already exist
             BankDetailsDB existingBankDetails = bankingRepository.findByAccountNumber(bankDetailsRequest.getAccountNumber());
             if (existingBankDetails != null) {
@@ -73,6 +79,12 @@ public class BankingService {
 
     public BankDetailsResponse editBankDetails(AddBankRequest bankDetailsRequest) {
         try {
+            // Validate input
+            if (bankDetailsRequest.getBankName() == null || bankDetailsRequest.getBankName().isEmpty() ||
+                bankDetailsRequest.getAccountNumber() == null || bankDetailsRequest.getAccountNumber().isEmpty()) {
+                return new BankDetailsResponse(400, "Bad Request", "Bank name and account number must not be empty", null);
+            }
+
             User user = Utils.getCurrentAuthenticatedUser(userRepository);
             BankDetailsDB existingBankDetails = bankingRepository.findByOwnerUser(user);
             if (existingBankDetails == null) {
