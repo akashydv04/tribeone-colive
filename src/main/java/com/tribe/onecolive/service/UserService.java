@@ -5,7 +5,10 @@ import com.tribe.onecolive.exception.UserAlreadyExistsException;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.UserProfileDto;
+import com.tribe.onecolive.model.userinfo.UserInfo;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -154,4 +157,14 @@ public class UserService {
                 );
 
     }
+
+    public UserInfo uploadImage(String image) {
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
+        user.setProfileImage(image);
+        userRepository.save(user);
+        UserInfo userInfo = new UserInfo(user);
+        return userInfo;
+    }
+
+
 }
