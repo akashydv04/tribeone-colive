@@ -3,11 +3,15 @@ package com.tribe.onecolive.service.rent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.tribe.onecolive.controller.property_owner.PropertyOwnerTransactionRepository;
 import com.tribe.onecolive.controller.rent.Rent;
 import com.tribe.onecolive.controller.rent.RentRepository;
 import com.tribe.onecolive.controller.rent.RentRequestDTO;
 import com.tribe.onecolive.exception.ResourceNotFoundException;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
 
@@ -20,6 +24,12 @@ public class RentService {
 
     @Autowired
     private TenantRepository tenantRepository;
+
+    @Autowired
+    private PropertyOwnerTransactionRepository transactionRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     public Rent addRent(RentRequestDTO request) {
         TenantDetails tenant = tenantRepository.findById(request.getTenantId())
@@ -51,7 +61,18 @@ public class RentService {
         double amount = tenant.getTotalPendingAmount() - request.getAmount();
         tenant.setTotalPendingAmount(amount);
         tenantRepository.save(tenant);
+
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
         // Save Rent
+        PropertyOwnerTransactionRequest transactionRequest = new PropertyOwnerTransactionRequest();
+        transactionRequest.setTenantId(request.getTenantId());
+        transactionRequest.setAmount(request.getAmount());
+        transactionRequest.setTransactionDate(request.getPaymentDate());
+        transactionRequest.setTransactionStatus("PAID");
+        transactionRequest.setPaymentId(request.getPaymentId());
+        transactionRequest.setPropertyId(user.);
+        transactionRequest.setPropertyOwnerId(user.getId());
+        transactionRequest.setTenantId(tenant.getId());
         return rentRepository.save(rent);
     }
 

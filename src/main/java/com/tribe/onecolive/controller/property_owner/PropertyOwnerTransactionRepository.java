@@ -3,8 +3,8 @@ package com.tribe.onecolive.controller.property_owner;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionResponse;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
 
 @Repository
-public interface PropertyOwnerTransactionRepository extends JpaRepository<PropertyOwnerTransactionResponse, Long> {
+public interface PropertyOwnerTransactionRepository extends JpaRepository<PropertyOwnerTransactionDetails, Long> {
 }

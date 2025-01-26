@@ -6,7 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionResponse;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
+
 
 @RestController
 public class PropertyOwnerTransactionController {
@@ -15,7 +16,9 @@ public class PropertyOwnerTransactionController {
     private PropertyOwnerTransactionService service;
     
     @GetMapping("/property-owner/transaction")
-    public ResponseEntity<PropertyOwnerTransactionResponse> getTransaction() {
+    public ResponseEntity<PropertyOwnerTransactionDetails> getTransaction() {
         return ResponseEntity.ok(service.getTransactionById());
     }
+
+    
 }

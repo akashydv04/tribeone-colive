@@ -1,23 +1,7 @@
 package com.tribe.onecolive.model.property_owner;
 
-/*************  ✨ Codeium Command 🌟  *************/
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+public class PropertyOwnerTransactionRequest {
 
-import lombok.Data;
-
-@Entity
-@Table(name = "property_owner_transactions")
-@Data
-public class PropertyOwnerTransactionResponse {
-    
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    
     private double amount;
     
     private String paymentId;
@@ -32,10 +16,10 @@ public class PropertyOwnerTransactionResponse {
     
     private Long propertyId;
 
-    public PropertyOwnerTransactionResponse() {
+    public PropertyOwnerTransactionRequest() {
     }
 
-    public PropertyOwnerTransactionResponse(double amount, String paymentId, String transactionStatus, String transactionDate, Long propertyOwnerId, Long tenantId, Long propertyId) {
+    public PropertyOwnerTransactionRequest(double amount, String paymentId, String transactionStatus, String transactionDate, Long propertyOwnerId, Long tenantId, Long propertyId) {
         this.amount = amount;
         this.paymentId = paymentId;
         this.transactionStatus = transactionStatus;
@@ -45,13 +29,7 @@ public class PropertyOwnerTransactionResponse {
         this.propertyId = propertyId;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
+    // Getters and setters
 
     public double getAmount() {
         return amount;
@@ -91,5 +69,21 @@ public class PropertyOwnerTransactionResponse {
 
     public void setPropertyOwnerId(Long propertyOwnerId) {
         this.propertyOwnerId = propertyOwnerId;
+    }
+
+    public Long getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(Long tenantId) {
+        this.tenantId = tenantId;
+    }
+
+    public Long getPropertyId() {
+        return propertyId;
+    }
+
+    public void setPropertyId(Long propertyId) {
+        this.propertyId = propertyId;
     }
 }
