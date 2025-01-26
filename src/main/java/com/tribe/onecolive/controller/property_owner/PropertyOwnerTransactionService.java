@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionResponse;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.util.Utils;
 
@@ -18,7 +18,7 @@ public class PropertyOwnerTransactionService {
     @Autowired
     UserRepository userRepository;
 
-    public PropertyOwnerTransactionResponse getTransactionById() {
+    public PropertyOwnerTransactionDetails getTransactionById() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
         Long id = user.getId();
         return transactionRepository.findById(id).orElse(null);
