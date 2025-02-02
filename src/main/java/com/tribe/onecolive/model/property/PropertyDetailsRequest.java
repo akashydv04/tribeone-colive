@@ -1,5 +1,7 @@
 package com.tribe.onecolive.model.property;
 
+import java.util.List;
+
 public class PropertyDetailsRequest {
     private Long propertyId;
     private String propertyName;
@@ -10,7 +12,7 @@ public class PropertyDetailsRequest {
     private String propertyStatus;
     private String propertyPrice;
     private String propertyOwner;
-    private String propertyImage;
+    private List<String> propertyImage;
     private String propertyLocation;
     private String propertyOwnerEmail;
     private String propertyOwnerMobile;
@@ -19,7 +21,7 @@ public class PropertyDetailsRequest {
     public PropertyDetailsRequest() {
     }
 
-    public PropertyDetailsRequest(String propertyName, String propertyAddress, String propertyDescription, String noOfRooms, String propertyType, String propertyStatus, String propertyPrice, String propertyOwner, String propertyImage, String propertyLocation, String propertyOwnerEmail, String propertyOwnerMobile, String pricePerRooms) {
+    public PropertyDetailsRequest(String propertyName, String propertyAddress, String propertyDescription, String noOfRooms, String propertyType, String propertyStatus, String propertyPrice, String propertyOwner, List<String> propertyImage, String propertyLocation, String propertyOwnerEmail, String propertyOwnerMobile, String pricePerRooms) {
         this.propertyName = propertyName;
         this.propertyAddress = propertyAddress;
         this.propertyDescription = propertyDescription;
@@ -107,11 +109,11 @@ public class PropertyDetailsRequest {
         this.propertyOwner = propertyOwner;
     }
 
-    public String getPropertyImage() {
+    public List<String> getPropertyImage() {
         return propertyImage;
     }
 
-    public void setPropertyImage(String propertyImage) {
+    public void setPropertyImage(List<String> propertyImage) {
         this.propertyImage = propertyImage;
     }
 
