@@ -1,6 +1,5 @@
 package com.tribe.onecolive.model;
 
-import java.util.Date;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -78,7 +77,7 @@ public class User implements UserDetails {
         this.nickname = nickname;
     }
     public String getDateOfBirth() {
-        return dateOfBirth;
+        return dateOfBirth == null ? "" : dateOfBirth;
     }
     public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
