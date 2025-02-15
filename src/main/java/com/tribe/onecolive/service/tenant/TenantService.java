@@ -1,5 +1,6 @@
 package com.tribe.onecolive.service.tenant;
 
+import com.tribe.onecolive.controller.property.PropertyService;
 import com.tribe.onecolive.exception.PostNotFoundException;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.repository.UserRepository;
@@ -8,12 +9,17 @@ import com.tribe.onecolive.util.Utils;
 
 import jakarta.transaction.Transactional;
 
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property.PropertyItem;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +31,10 @@ public class TenantService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    PropertyService propertyService;
+
     Long tenantId;
 
     public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
@@ -143,6 +153,31 @@ public class TenantService {
     @Transactional
     public void updateTenantRentDetails(Long tenantId, double roomRentAmount, double totalPendingAmount, Boolean isRentPaid) {
         tenantDetailsRepository.updateRentDetails(tenantId, roomRentAmount, totalPendingAmount, isRentPaid);
+    }
+
+    public List<String> getAvailableRooms(CommonRequest request) {
+        // Your implementation to get available rooms
+        int totalRoomsCount = propertyService.getTotalRoomsCount(request.getPropertyId().toString());
+        List<String> availableRooms = new ArrayList<>();
+        for (int i = 1; i <= totalRoomsCount; i++) {
+            availableRooms.add("TribeOne " + i);
+        }
+
+        // Return the list of available rooms
+        List<TenantDetails> availableRoomsList = new ArrayList<TenantDetails>();
+        availableRoomsList = getTenantDetailsByCurrentUser();
+        for (TenantDetails tenant : availableRoomsList) {
+            availableRooms.remove(tenant.getRoomId());
+        }
+
+        return availableRooms;
+    }
+
+    public APIResponse getPropertyList() {
+        // Your implementation to get property list
+        APIResponse response = propertyService.getPropertiesByUserId();
+        
+        return response;
     }
 
 }

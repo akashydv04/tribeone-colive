@@ -107,7 +107,7 @@ public class PropertyDetailsDTO {
     }
 
     public String getNoOfRooms() {
-        return noOfRooms;
+        return noOfRooms == null ? "0" : noOfRooms;
     }
 
     public void setNoOfRooms(String noOfRooms) {
@@ -131,7 +131,7 @@ public class PropertyDetailsDTO {
     }
 
     public String getPropertyPrice() {
-        return propertyPrice;
+        return propertyPrice != null ? propertyPrice : "0";
     }
 
     public void setPropertyPrice(String propertyPrice) {
@@ -179,7 +179,7 @@ public class PropertyDetailsDTO {
     }
 
     public String getPricePerRooms() {
-        return pricePerRooms;
+        return pricePerRooms == null ? "0" : pricePerRooms;
     }
 
     public void setPricePerRooms(String pricePerRooms) {

@@ -14,9 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.CommonSuccessResponse;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.property.PropertyItem;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
@@ -54,6 +57,21 @@ public class TenantController {
 
         return new ResponseEntity<>(saveTenant, HttpStatus.CREATED);
     }
+
+
+    @GetMapping("/getAvailableRooms")
+    public ResponseEntity<List<String>> getAvailableRooms(@RequestBody CommonRequest request) {
+        List<String> rooms = tenantService.getAvailableRooms(request);
+        return new ResponseEntity<>(rooms, HttpStatus.OK);
+    }
+
+    @SuppressWarnings("rawtypes")
+    @GetMapping("/getPropertyList")
+    public ResponseEntity<APIResponse> getPropertyList() {
+        APIResponse response = tenantService.getPropertyList();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
     @GetMapping("/testMail")
     public String getMethodName() {
         emailService.sendTenantOnboardingNotification("akashydv04@gmail.com");
