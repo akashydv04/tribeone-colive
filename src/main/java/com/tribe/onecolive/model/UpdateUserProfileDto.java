@@ -1,13 +1,12 @@
 package com.tribe.onecolive.model;
 
-import java.util.Date;
 import java.util.Set;
 
 public class UpdateUserProfileDto {
 
     private String fullName;
     private String nickname;
-    private Date dateOfBirth;
+    private String dateOfBirth;
     private String email;
     private String mobileNumber;
     private String gender;
@@ -40,11 +39,11 @@ public class UpdateUserProfileDto {
         this.nickname = nickname;
     }
 
-    public Date getDateOfBirth() {
-        return dateOfBirth;
+    public String getDateOfBirth() {
+        return dateOfBirth == null ? "" : dateOfBirth;
     }
 
-    public void setDateOfBirth(Date dateOfBirth) {
+    public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
 
