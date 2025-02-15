@@ -48,7 +48,7 @@ public class User implements UserDetails {
     @JsonIgnore
     private String role;
     private String nickname;
-    private Date dateOfBirth;
+    private String dateOfBirth;
     private String gender;
     private String firebaseUid;
     @Column(columnDefinition = "LONGTEXT")
@@ -77,10 +77,10 @@ public class User implements UserDetails {
     public void setNickname(String nickname) {
         this.nickname = nickname;
     }
-    public Date getDateOfBirth() {
+    public String getDateOfBirth() {
         return dateOfBirth;
     }
-    public void setDateOfBirth(Date dateOfBirth) {
+    public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
     public String getGender() {
