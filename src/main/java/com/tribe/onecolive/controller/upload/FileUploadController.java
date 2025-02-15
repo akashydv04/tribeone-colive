@@ -34,7 +34,19 @@ public class FileUploadController {
             }
 
             // Save the file to the upload directory
-            Path filePath = uploadPath.resolve(file.getOriginalFilename());
+            String filename = file.getOriginalFilename();
+            Path filePath = uploadPath.resolve(filename);
+
+            if (Files.exists(filePath)) {
+                // File already exists, append current time millisecond to the filename
+                long currentTimeMillis = System.currentTimeMillis();
+                int dotIndex = filename.lastIndexOf('.');
+                String filenameWithoutExtension = filename.substring(0, dotIndex);
+                String fileExtension = filename.substring(dotIndex);
+                filename = filenameWithoutExtension + "_" + currentTimeMillis + fileExtension;
+                filePath = uploadPath.resolve(filename);
+            }
+
             Files.copy(file.getInputStream(), filePath);
 
             return ResponseEntity.ok("File uploaded successfully: " + filePath.toString());
