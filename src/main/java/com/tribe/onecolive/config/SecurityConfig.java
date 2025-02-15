@@ -58,7 +58,7 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://192.168.1.15:8005")); // Allow specific origin
+        configuration.setAllowedOrigins(List.of("http://192.168.1.15:8005","https://6091-2401-4900-1c70-a6a3-a9e7-1893-261-e1a8.ngrok-free.app")); // Allow specific origin
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")); // Allow more methods
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Access-Control-Allow-Origin")); // More headers
         configuration.setAllowCredentials(true); // Important for sending cookies with CORS
