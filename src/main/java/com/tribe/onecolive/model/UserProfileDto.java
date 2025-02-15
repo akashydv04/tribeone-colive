@@ -6,14 +6,14 @@ public class UserProfileDto {
     private Long id;
     private String fullName;
     private String nickname;
-    private Date dateOfBirth;
+    private String dateOfBirth;
     private String email;
     private String mobileNumber;
     private String gender;
     private String profileImage;
     private String role; // Assuming a single role for simplicity
     
-    public UserProfileDto(Long id, String name, String nickname, Date dateOfBirth, String email, String mobileNumber, String gender, String role, String profileImage){
+    public UserProfileDto(Long id, String name, String nickname, String dateOfBirth, String email, String mobileNumber, String gender, String role, String profileImage){
         this.id = id;
         this.fullName = name;
         this.nickname = nickname;
@@ -54,11 +54,11 @@ public class UserProfileDto {
         this.nickname = nickname;
     }
 
-    public Date getDateOfBirth() {
-        return dateOfBirth;
+    public String getDateOfBirth() {
+        return dateOfBirth == null ? "" : dateOfBirth;
     }
 
-    public void setDateOfBirth(Date dateOfBirth) {
+    public void setDateOfBirth(String dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
 
