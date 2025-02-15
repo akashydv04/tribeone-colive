@@ -43,7 +43,13 @@
             method: "POST",
             body: formData,
           })
-            .then((response) => response.text())
+            .then((response) => {
+              if (response.ok) {
+                return response.text();
+              } else {
+                throw new Error("Upload failed");
+              }
+            })
             .then((data) => {
               document.getElementById("response").innerText =
                 "Uploaded successfully!";
@@ -52,7 +58,10 @@
               document.getElementById("preview").src = imageUrl;
               document.getElementById("preview").style.display = "block";
             })
-            .catch((error) => console.error("Error:", error));
+            .catch((error) => {
+              console.error("Error:", error);
+              document.getElementById("response").innerText = "Upload failed!";
+            });
         });
 
       document
