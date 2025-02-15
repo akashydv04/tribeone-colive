@@ -70,7 +70,7 @@ public class RentService {
         transactionRequest.setTransactionDate(request.getPaymentDate());
         transactionRequest.setTransactionStatus("PAID");
         transactionRequest.setPaymentId(request.getPaymentId());
-        transactionRequest.setPropertyId(user.);
+        transactionRequest.setPropertyId(user.getId());
         transactionRequest.setPropertyOwnerId(user.getId());
         transactionRequest.setTenantId(tenant.getId());
         return rentRepository.save(rent);

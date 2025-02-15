@@ -3,6 +3,7 @@ package com.tribe.onecolive.controller.property;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
@@ -32,6 +33,10 @@ public class PropertyService {
             request.setPropertyOwnerEmail(user.getEmail());
             request.setPropertyOwnerMobile(user.getMobileNumber());
 
+            // convert into json request.getPropertyImage()
+            ObjectMapper objectMapper = new ObjectMapper();
+            String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());
+
             PropertyDetailsDTO property = new PropertyDetailsDTO(
                 request.getPropertyName(),
                 request.getPropertyAddress(),
@@ -41,7 +46,7 @@ public class PropertyService {
                 "Available",
                 request.getPropertyPrice(),
                 request.getPropertyOwner(),
-                request.getPropertyImage(),
+                imagesJson,
                 request.getPropertyLocation(),
                 request.getPropertyOwnerEmail(),
                 request.getPropertyOwnerMobile(),
@@ -67,6 +72,8 @@ public class PropertyService {
             if (property == null) {
                 return new APIResponse(false, "Property not found", null);
             }
+            ObjectMapper objectMapper = new ObjectMapper();
+            String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());
             request.setPropertyOwner(user.getId().toString());
             request.setPropertyOwnerEmail(user.getEmail());
             request.setPropertyOwnerMobile(user.getMobileNumber());
@@ -78,7 +85,7 @@ public class PropertyService {
             property.setPropertyStatus(request.getPropertyStatus());
             property.setPropertyPrice(request.getPropertyPrice());
             property.setPropertyOwner(request.getPropertyOwner());
-            property.setPropertyImage(request.getPropertyImage());
+            property.setPropertyImage(imagesJson);
             property.setPropertyLocation(request.getPropertyLocation());
             property.setPropertyOwnerEmail(request.getPropertyOwnerEmail());
             property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());
