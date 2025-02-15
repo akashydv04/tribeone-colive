@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    @GetMapping("/api/public/")
+    @GetMapping("/") // Or @GetMapping if you don't have @RequestMapping at class level
     public String index() {
-        return "index";  // No need to add .html, Spring Boot will resolve it
+        return "index"; // Thymeleaf will look for index.html in the templates directory
     }
 }
