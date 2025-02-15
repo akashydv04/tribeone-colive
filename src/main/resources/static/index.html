@@ -1,27 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dummy Web Page</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f4f4f4;
-        text-align: center;
-        margin-top: 50px;
-      }
-      h1 {
-        color: #333;
-      }
-      p {
-        color: #666;
-      }
-    </style>
+    <title>Upload File</title>
   </head>
   <body>
-    <h1>Welcome to the Dummy Web Page!</h1>
-    <p>This is a simple web page served from Spring Boot.</p>
-    <p>Enjoy learning Spring Boot with static content serving!</p>
+    <h2>Upload an Image</h2>
+    <form id="uploadForm">
+      <input type="file" id="file" name="file" />
+      <button type="submit">Upload</button>
+    </form>
+
+    <p id="response"></p>
+
+    <script>
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          let formData = new FormData();
+          formData.append("file", document.getElementById("file").files[0]);
+
+          fetch("/upload", {
+            method: "POST",
+            body: formData,
+          })
+            .then((response) => response.text())
+            .then(
+              (data) => (document.getElementById("response").innerText = data)
+            )
+            .catch((error) => console.error("Error:", error));
+        });
+    </script>
   </body>
 </html>
