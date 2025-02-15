@@ -1,5 +1,7 @@
 package com.tribe.onecolive.controller.property;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -97,7 +99,6 @@ public class PropertyService {
         }
     }
 
-    
     //get properties by userid
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public APIResponse getPropertiesByUserId() {
@@ -110,7 +111,27 @@ public class PropertyService {
         } catch (Exception e) {
             return new APIResponse(false, e.getMessage(), null);
         }
-        
     }
-    
+
+    public int getTotalRoomsCount(String propertyId) {
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
+        if (user == null) {
+            return 0;
+        }
+        List<PropertyDetailsDTO> list = propertyRepository.findByPropertyOwner(user.getId().toString());
+
+        if (list.size() == 1) {
+            return list.get(0).getNoOfRooms() == null ? 0 : Integer.parseInt(list.get(0).getNoOfRooms());
+        }
+        else {
+            int size = 0;
+            for (PropertyDetailsDTO property : list) {
+                if(property.getId().toString().equalsIgnoreCase(propertyId)) {
+                    size += Integer.parseInt(property.getNoOfRooms());
+                }
+            }
+            return size;
+        }
+    }
+
 }
