@@ -1,6 +1,11 @@
 package com.tribe.onecolive.model.property;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 
 @Entity
 @Table(name = "list_property")
@@ -34,7 +39,7 @@ public class PropertyDetailsDTO {
     @Column(name = "property_owner")
     private String propertyOwner;
 
-    @Column(name = "property_image")
+    @Column(name = "property_image", columnDefinition = "json")
     private String propertyImage;
 
     @Column(name = "property_location")
