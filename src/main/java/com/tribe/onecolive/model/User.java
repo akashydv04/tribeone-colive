@@ -49,12 +49,21 @@ public class User implements UserDetails {
     private String nickname;
     private String dateOfBirth;
     private String gender;
+    private String date_of_onboarding;
     private String firebaseUid;
     @Column(columnDefinition = "LONGTEXT")
     private String profileImage;
     private boolean isNewUser;
 
     // Getters and Setters
+
+    public String dateOfOnboarding(){
+        return date_of_onboarding == null ? "" : date_of_onboarding;
+    }
+
+    public void setDateOfOnboarding(String date_of_onboarding){
+        this.date_of_onboarding = date_of_onboarding;
+    }
 
     public String getProfileImage(){
         return profileImage;

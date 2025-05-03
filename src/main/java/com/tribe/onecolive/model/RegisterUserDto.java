@@ -13,6 +13,16 @@ public class RegisterUserDto {
 
     private Set<Role> roles;
 
+    private String date_of_onboarding;
+
+    public String getDateOfOnboarding() {
+        return date_of_onboarding;
+    }
+
+    public void setDateOfOnboarding(String date_of_onboarding) {
+        this.date_of_onboarding = date_of_onboarding;
+    }
+
     public String getEmail() {
         return email;
     }

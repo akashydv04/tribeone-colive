@@ -14,8 +14,14 @@ import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
-
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class RentService {
@@ -47,10 +53,9 @@ public class RentService {
         rent.setPaymentId(request.getPaymentId());
         rent.setOrderId(request.getOrderId());
         List<Rent> rentList = rentRepository.findByTenantId(request.getTenantId());
-        String currentMonth = Utils.getCurrentMonthName();
         if (rentList != null && !rentList.isEmpty()) {
             for (Rent r : rentList) {
-                if (r.getNotes().contains(currentMonth) && !r.getIsPaid()) {
+                if (r.getNotes().contains(request.getNotes()) && !r.getIsPaid()) {
                     rent.setId(r.getId());
                     break;
                 }
@@ -96,7 +101,66 @@ public class RentService {
     }
 
     public List<Rent> getRentByTenant(Long tenantId) {
-        return rentRepository.findByTenantId(tenantId);
+        User user = Utils.getCurrentAuthenticatedUser(userRepository);
+        if (user == null) {
+            return null;
+        }
+
+        List<Rent> existingRents = rentRepository.findByTenantId(tenantId);
+        Map<String, Rent> rentMap = new HashMap<>();
+        
+        for (Rent rent : existingRents) {
+            String noteMonth = rent.getNotes().replace("rent", "").trim().toLowerCase();
+            rentMap.put(noteMonth, rent);
+        }
+
+        TenantDetails tenant = tenantRepository.findById(tenantId)
+            .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
+
+        String onboardingDateStr = ""; // Format: yyyy-MM-dd
+        if(!user.getLoggedInRole().equalsIgnoreCase("property_owner")){
+            onboardingDateStr = user.dateOfOnboarding();
+        }
+        else{
+            Optional<User> tenantUser = userRepository.findByEmail(tenant.getEmail());
+            if(tenantUser.isPresent()){
+                onboardingDateStr = tenantUser.get().dateOfOnboarding();
+            }
+        }
+        YearMonth start = YearMonth.parse(onboardingDateStr.substring(0, 7));
+        YearMonth end = YearMonth.now();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+        List<Rent> finalRentList = new ArrayList<>();
+
+        while (!start.isAfter(end)) {
+            String formattedMonth = start.format(formatter); // e.g., "March 2024"
+            String lowerCaseMonth = formattedMonth.toLowerCase();
+
+            Rent rent = rentMap.get(lowerCaseMonth);
+            if (rent != null) {
+                finalRentList.add(rent);
+            } else {
+                // Create and save new unpaid Rent
+                Rent unpaidRent = new Rent();
+                unpaidRent.setTenant(tenant);
+                unpaidRent.setIsPaid(false);
+                unpaidRent.setNotes(formattedMonth + " rent");
+                unpaidRent.setAmount(tenant.getRoomRentAmount());
+                unpaidRent.setRentAmount(tenant.getRoomRentAmount());
+
+                // Optional: Set due date as 5th of that month
+                LocalDate dueDate = start.atDay(5);
+                unpaidRent.setDueDate(dueDate.toString());
+
+                rentRepository.save(unpaidRent); // Save missing rent
+                finalRentList.add(unpaidRent);
+            }
+
+            start = start.plusMonths(1);
+        }
+
+        return finalRentList;
     }
 }
 

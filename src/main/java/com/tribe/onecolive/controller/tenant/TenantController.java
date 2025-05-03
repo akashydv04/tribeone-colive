@@ -19,13 +19,13 @@ import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.CommonSuccessResponse;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.Role;
-import com.tribe.onecolive.model.property.PropertyItem;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.service.AuthenticationService;
 import com.tribe.onecolive.service.EmailService;
 import com.tribe.onecolive.service.tenant.TenantService;
+import com.tribe.onecolive.util.Utils;
 
 
 @RestController
@@ -49,6 +49,7 @@ public class TenantController {
         registerTenant.setFullName(tenantRequest.getTenantName());
         registerTenant.setMobileNumber(tenantRequest.getMobileNumber());
         registerTenant.setPassword("TribeOne");
+        registerTenant.setDateOfOnboarding(Utils.getCurrentDate());
         Set<Role> roles = new HashSet<Role>();
         roles.add(Role.TENANT);
         registerTenant.setRoles(roles);
@@ -60,9 +61,10 @@ public class TenantController {
 
 
     @GetMapping("/getAvailableRooms")
-    public ResponseEntity<List<String>> getAvailableRooms(@RequestBody CommonRequest request) {
+    public ResponseEntity<APIResponse> getAvailableRooms(@RequestBody CommonRequest request) {
         List<String> rooms = tenantService.getAvailableRooms(request);
-        return new ResponseEntity<>(rooms, HttpStatus.OK);
+        APIResponse response = new APIResponse(true, "Available rooms fetched successfully", rooms);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @SuppressWarnings("rawtypes")
