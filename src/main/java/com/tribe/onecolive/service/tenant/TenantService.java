@@ -12,11 +12,9 @@ import jakarta.transaction.Transactional;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.model.property.PropertyItem;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

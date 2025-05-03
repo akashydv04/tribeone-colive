@@ -51,6 +51,7 @@ public class AuthenticationService {
         user.setMobileNumber(input.getMobileNumber()); // Set mobile number
         user.setRoles(input.getRoles()); // Set roles, if any
         user.setPassword(passwordEncoder.encode(input.getPassword()));
+        user.setDateOfOnboarding(input.getDateOfOnboarding());
 
         return userRepository.save(user);
     }
@@ -92,7 +93,7 @@ public class AuthenticationService {
                 throw new InvalidCredentialsException("Invalid role");
             }
             // Update user role and save if authentication is successful
-            user.setLoggedInRole(user.getLoggedInRole()); // Save the role
+            user.setLoggedInRole(input.getRole()); // Save the role
             userRepository.save(user); // Save user with updated role
             return user;
         } else {

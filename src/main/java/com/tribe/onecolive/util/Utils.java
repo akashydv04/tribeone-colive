@@ -3,7 +3,11 @@ package com.tribe.onecolive.util;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Calendar;
+import java.util.Locale;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -90,5 +94,45 @@ public class Utils {
     } else {
         return now.plusMonths(1).withDayOfMonth(5).toString();
     }
-}
+  }
+
+  public static String getMonthNameFromDateString(String dateStr) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    LocalDate date = LocalDate.parse(dateStr, formatter);
+    String month = date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    int year = date.getYear();
+    return month + " " + year;
+  }
+
+  public static String getCurrentMonthAndYear() {
+    LocalDate currentDate = LocalDate.now();
+    String month = currentDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    int year = currentDate.getYear();
+    return month + " " + year;
+  }
+
+  public static boolean isWithinRange(String target, String start, String end) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+
+    try {
+        YearMonth targetDate = YearMonth.parse(target, formatter);
+        YearMonth startDate = YearMonth.parse(start, formatter);
+        YearMonth endDate = YearMonth.parse(end, formatter);
+
+        return (targetDate.equals(startDate) || targetDate.isAfter(startDate)) &&
+               (targetDate.equals(endDate) || targetDate.isBefore(endDate));
+    } catch (Exception e) {
+        // You might want to log or throw the exception depending on use case
+        System.out.println("Invalid date format: " + e.getMessage());
+        return false;
+    }
+  }
+
+  public static String getCurrentDate() {
+    LocalDate currentDate = LocalDate.now();
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    return currentDate.format(formatter);
+  }
+
+
 }

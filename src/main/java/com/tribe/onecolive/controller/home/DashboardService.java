@@ -39,7 +39,7 @@ public class DashboardService {
         response.setPendingRentAmount(tenantDetails.getTotalPendingAmount());
         boolean isRentPaid = false;
         List<Rent> rentList = rentRepository.findByTenantId(tenantId);
-        String currentMonth = Utils.getCurrentMonthName();
+        String currentMonth = Utils.getCurrentMonthAndYear();
 
         Long rentId = 0L;
         boolean isRentFounded = false;
@@ -84,7 +84,6 @@ public class DashboardService {
                 response.setPaymentDueDate(now.plusMonths(1).withDayOfMonth(5).toString());
             }
         }
-        
         return response;  // Return the dashboard data as a response object
     }
     
