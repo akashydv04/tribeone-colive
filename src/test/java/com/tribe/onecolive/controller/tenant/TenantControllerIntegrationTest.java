@@ -8,7 +8,7 @@ import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
-import com.tribe.onecolive.repository.TenantRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureWebMvc;
@@ -56,7 +56,7 @@ class TenantControllerIntegrationTest extends BaseTest {
         request.setIncome(75000.0);
         request.setEmergencyContactName("Emergency Contact");
         request.setEmergencyContactNumber("9876543211");
-        request.setPropertyId("1");
+        request.setPropertyId(1L);
         request.setRoomNumber("101");
         request.setRentAmount(15000.0);
 
@@ -120,7 +120,7 @@ class TenantControllerIntegrationTest extends BaseTest {
     void testGetAvailableRooms_Success() throws Exception {
         // Prepare test data
         CommonRequest request = new CommonRequest();
-        request.setPropertyId(1L);
+        request.setPropertyId("1");
 
         // Execute request
         MvcResult result = mockMvc.perform(get("/api/tenant/getAvailableRooms")
@@ -221,7 +221,7 @@ class TenantControllerIntegrationTest extends BaseTest {
         userDto.setMobileNumber("9876543210");
         Set<Role> roles = new HashSet<>();
         roles.add(Role.TENANT);
-        userDto.setRole(roles);
+        userDto.setRoles(roles);
 
         AddTenantRequest request = new AddTenantRequest();
         request.setUser(userDto);
