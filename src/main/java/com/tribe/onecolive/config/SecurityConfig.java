@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers("/upload", "/upload/**").permitAll()
                         .requestMatchers(HttpMethod.GET,"/home", "/index.html", "/src/main/resources/templates/index.html", "/src/main/resources/static/index.html").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("APP_ADMIN")
                         .requestMatchers("/api/manager/**").hasRole("APP_MANAGER")
                         .requestMatchers("/api/owner/**").hasRole("PROPERTY_OWNER")
