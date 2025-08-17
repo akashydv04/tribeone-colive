@@ -6,11 +6,13 @@ import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 import java.util.List;
@@ -31,8 +33,17 @@ class UserServiceTest extends BaseTest {
     @Mock
     private UserRepository userRepository;
 
-    @InjectMocks
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     private UserService userService;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        userService = new UserService(passwordEncoder);
+        ReflectionTestUtils.setField(userService, "userRepository", userRepository);
+    }
 
     @Test
     @DisplayName("Should return all users")
@@ -170,14 +181,17 @@ class UserServiceTest extends BaseTest {
         User user = new User();
         user.setName("New User");
         user.setEmail("new@test.com");
+        user.setPassword("password123");
         user.setRoles(Set.of(Role.TENANT));
         
         User savedUser = new User();
         savedUser.setName("New User");
         savedUser.setEmail("new@test.com");
+        savedUser.setPassword("encodedPassword");
         savedUser.setRoles(Set.of(Role.TENANT));
         savedUser.setId(1L);
         
+        when(passwordEncoder.encode("password123")).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         // Act

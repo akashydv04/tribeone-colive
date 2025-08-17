@@ -202,13 +202,8 @@ class RentServiceTest {
         
         when(tenantRepository.findById(1L)).thenReturn(Optional.of(testTenant));
         when(rentRepository.findByTenantId(1L)).thenReturn(existingRents);
-        when(userRepository.findByEmail(testTenant.getEmail())).thenReturn(Optional.of(testUser));
-        when(rentRepository.save(any(Rent.class))).thenReturn(testRent);
 
         try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
-            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
-                    .thenReturn(testUser);
-
             // Mock the dateOfOnboarding method
             testUser = spy(testUser);
             when(testUser.dateOfOnboarding()).thenReturn("2024-01-01");

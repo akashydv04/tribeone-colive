@@ -10,10 +10,12 @@ DROP TABLE IF EXISTS rent;
 DROP TABLE IF EXISTS post;
 DROP TABLE IF EXISTS property_details;
 DROP TABLE IF EXISTS tenant_details;
-DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS bank_details;
+DROP TABLE IF EXISTS list_property;
+DROP TABLE IF EXISTS "USER";
 
 -- Create User table
-CREATE TABLE IF NOT EXISTS user (
+CREATE TABLE IF NOT EXISTS "USER" (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -25,10 +27,10 @@ CREATE TABLE IF NOT EXISTS user (
     gender VARCHAR(10),
     date_of_onboarding VARCHAR(20),
     firebase_uid VARCHAR(255),
-    profile_image LONGTEXT,
+    profile_image VARCHAR(255),
     is_new_user BOOLEAN DEFAULT true,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Create User Roles table (for role collection)
@@ -36,7 +38,19 @@ CREATE TABLE IF NOT EXISTS user_roles (
     user_id BIGINT NOT NULL,
     role VARCHAR(50) NOT NULL,
     PRIMARY KEY (user_id, role),
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES "USER"(id) ON DELETE CASCADE
+);
+
+-- Create Bank Details table
+CREATE TABLE IF NOT EXISTS bank_details (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    bank_name VARCHAR(255) NOT NULL,
+    account_number VARCHAR(255) NOT NULL UNIQUE,
+    ifsc_code VARCHAR(255) NOT NULL,
+    owner_user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_user_id) REFERENCES "USER"(id) ON DELETE CASCADE
 );
 
 -- Create Tenant Details table
@@ -49,37 +63,39 @@ CREATE TABLE IF NOT EXISTS tenant_details (
     move_in_date DATE,
     lease_end_date DATE,
     security_deposit DECIMAL(10,2),
+    tenant_image VARCHAR(255),
+    tenant_kyc_doc_image VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES "USER"(id) ON DELETE CASCADE
 );
 
 -- Create Property Details table
 CREATE TABLE IF NOT EXISTS property_details (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     property_name VARCHAR(255) NOT NULL,
-    property_address TEXT,
+    property_address VARCHAR(255),
     property_type VARCHAR(50),
     total_rooms INT,
     available_rooms INT,
     rent_per_room DECIMAL(10,2),
     owner_id BIGINT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (owner_id) REFERENCES user(id) ON DELETE SET NULL
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES "USER"(id) ON DELETE SET NULL
 );
 
 -- Create Post table
 CREATE TABLE IF NOT EXISTS post (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     property_name VARCHAR(255),
-    property_description TEXT,
-    property_address TEXT,
+    property_description VARCHAR(255),
+    property_address VARCHAR(255),
     property_price DECIMAL(10,2),
     user_id BIGINT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES "USER"(id) ON DELETE CASCADE
 );
 
 -- Create Rent table
@@ -90,10 +106,10 @@ CREATE TABLE IF NOT EXISTS rent (
     amount DECIMAL(10,2),
     due_date DATE,
     is_paid BOOLEAN DEFAULT false,
-    notes TEXT,
+    notes VARCHAR(255),
     payment_date DATE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (tenant_id) REFERENCES tenant_details(id) ON DELETE CASCADE
 );
 
@@ -102,13 +118,15 @@ CREATE TABLE IF NOT EXISTS service_request (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tenant_id BIGINT,
     request_type VARCHAR(100),
-    description TEXT,
+    description VARCHAR(255),
     status VARCHAR(50) DEFAULT 'Pending',
     priority VARCHAR(20) DEFAULT 'Medium',
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolved_date TIMESTAMP NULL,
-    FOREIGN KEY (tenant_id) REFERENCES tenant_details(id) ON DELETE CASCADE
+    property_owner_id BIGINT,
+    FOREIGN KEY (tenant_id) REFERENCES tenant_details(id) ON DELETE CASCADE,
+    FOREIGN KEY (property_owner_id) REFERENCES "USER"(id) ON DELETE SET NULL
 );
 
 -- Create Tenant Complaint table
@@ -116,11 +134,11 @@ CREATE TABLE IF NOT EXISTS tenant_raise_complaint_details (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tenant_id BIGINT,
     complaint_type VARCHAR(100),
-    description TEXT,
+    description VARCHAR(255),
     status VARCHAR(50) DEFAULT 'Pending',
     priority VARCHAR(20) DEFAULT 'Medium',
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolved_date TIMESTAMP NULL,
     FOREIGN KEY (tenant_id) REFERENCES tenant_details(id) ON DELETE CASCADE
 );
@@ -135,13 +153,30 @@ CREATE TABLE IF NOT EXISTS property_owner_transaction_details (
     transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
     status VARCHAR(50) DEFAULT 'PENDING',
-    FOREIGN KEY (property_owner_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (property_owner_id) REFERENCES "USER"(id) ON DELETE CASCADE,
     FOREIGN KEY (tenant_id) REFERENCES tenant_details(id) ON DELETE CASCADE
 );
 
+-- Create List Property table (missing table referenced in tests)
+CREATE TABLE IF NOT EXISTS list_property (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    property_name VARCHAR(255) NOT NULL,
+    property_description VARCHAR(255),
+    property_address VARCHAR(255),
+    property_price DECIMAL(10,2),
+    property_type VARCHAR(50),
+    total_rooms INT,
+    available_rooms INT,
+    property_image VARCHAR(255),
+    owner_id BIGINT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES "USER"(id) ON DELETE SET NULL
+);
+
 -- Create indexes for better performance
-CREATE INDEX idx_user_email ON user(email);
-CREATE INDEX idx_user_mobile ON user(mobile_number);
+CREATE INDEX idx_user_email ON "USER"(email);
+CREATE INDEX idx_user_mobile ON "USER"(mobile_number);
 CREATE INDEX idx_tenant_user_id ON tenant_details(user_id);
 CREATE INDEX idx_rent_tenant_id ON rent(tenant_id);
 CREATE INDEX idx_service_request_tenant_id ON service_request(tenant_id);

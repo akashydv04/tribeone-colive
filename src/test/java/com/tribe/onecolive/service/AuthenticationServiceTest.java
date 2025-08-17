@@ -25,6 +25,7 @@ import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
@@ -145,29 +146,37 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should successfully authenticate user with valid credentials")
     void testAuthenticateUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         LoginUserDto loginDto = new LoginUserDto();
         loginDto.setEmailOrMobile("user@test.com");
         loginDto.setPassword("password123");
+        loginDto.setRole("TENANT");
 
         User user = new User();
-        user.setEmail(loginDto.getEmailOrMobile());
+        user.setEmail("user@test.com");
         user.setPassword("encodedPassword");
         
-        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(user));
+        // Set up user roles
+        Set<Role> roles = new HashSet<>();
+        roles.add(Role.TENANT);
+        user.setRoles(roles);
+        
+        // Debug: Let's verify the mock is working by using any() matchers first
+        when(userRepository.findByEmail(any(String.class))).thenReturn(Optional.of(user));
+        when(userRepository.findByMobileNumber(any(String.class))).thenReturn(Optional.empty());
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
             .thenReturn(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrMobile(), loginDto.getPassword()));
+        when(passwordEncoder.matches(any(String.class), any(String.class))).thenReturn(true);
+        when(userRepository.save(any(User.class))).thenReturn(user);
 
         // Act
         User result = authenticationService.authenticate(loginDto);
 
         // Assert
         assertNotNull(result);
-        assertEquals(loginDto.getEmailOrMobile(), result.getEmail());
+        assertEquals("user@test.com", result.getEmail());
         
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(userRepository).findByEmail(loginDto.getEmailOrMobile());
+        verify(userRepository).findByEmail("user@test.com");
     }
 
     @Test
