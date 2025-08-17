@@ -8,7 +8,13 @@ import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 
 @Entity
-@Table(name = "list_property")
+@Table(name = "list_property", indexes = {
+    @Index(name = "idx_property_owner", columnList = "property_owner"),
+    @Index(name = "idx_property_status", columnList = "property_status"),
+    @Index(name = "idx_property_location", columnList = "property_location"),
+    @Index(name = "idx_property_type", columnList = "property_type"),
+    @Index(name = "idx_property_owner_email", columnList = "property_owner_email")
+})
 public class PropertyDetailsDTO {
 
     @Id

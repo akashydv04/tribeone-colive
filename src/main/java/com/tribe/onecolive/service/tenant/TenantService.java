@@ -171,9 +171,9 @@ public class TenantService {
         return availableRooms;
     }
 
-    public APIResponse getPropertyList() {
+    public APIResponse<Object> getPropertyList() {
         // Your implementation to get property list
-        APIResponse response = propertyService.getPropertiesByUserId();
+        APIResponse<Object> response = propertyService.getPropertiesByUserId();
         
         return response;
     }

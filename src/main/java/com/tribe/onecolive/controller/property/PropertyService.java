@@ -22,12 +22,11 @@ public class PropertyService {
     @Autowired
     private UserRepository userRepository;
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    public APIResponse addProperty(PropertyDetailsRequest request) {
+    public APIResponse<Object> addProperty(PropertyDetailsRequest request) {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
 
         if (user == null) {
-            return new APIResponse(false, "User not found", null);
+            return new APIResponse<>(false, "User not found", null);
         }
 
         try {
@@ -56,23 +55,22 @@ public class PropertyService {
             );
 
             propertyRepository.save(property);
-            return new APIResponse(true, "Property added successfully", property);
+            return new APIResponse<>(true, "Property added successfully", property);
         } catch (Exception e) {
-            return new APIResponse(false, e.getMessage(), null);
+            return new APIResponse<>(false, e.getMessage(), null);
         }
     }
 
     //update properties
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    public APIResponse updateProperty(PropertyDetailsRequest request) {
+    public APIResponse<Object> updateProperty(PropertyDetailsRequest request) {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
         if (user == null) {
-            return new APIResponse(false, "User not found", null);
+            return new APIResponse<>(false, "User not found", null);
         }
         try {
             PropertyDetailsDTO property = propertyRepository.findById(request.getPropertyId()).orElse(null);
             if (property == null) {
-                return new APIResponse(false, "Property not found", null);
+                return new APIResponse<>(false, "Property not found", null);
             }
             ObjectMapper objectMapper = new ObjectMapper();
             String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());
@@ -93,23 +91,22 @@ public class PropertyService {
             property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());
             property.setPricePerRooms(request.getPricePerRooms());
             propertyRepository.save(property);
-            return new APIResponse(true, "Property updated successfully", property);
+            return new APIResponse<>(true, "Property updated successfully", property);
         } catch (Exception e) {
-            return new APIResponse(false, e.getMessage(), null);
+            return new APIResponse<>(false, e.getMessage(), null);
         }
     }
 
     //get properties by userid
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    public APIResponse getPropertiesByUserId() {
+    public APIResponse<Object> getPropertiesByUserId() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
         if (user == null) {
-            return new APIResponse(false, "User not found", null);
+            return new APIResponse<>(false, "User not found", null);
         }
         try {
-            return new APIResponse(true, "Properties fetched successfully", propertyRepository.findByPropertyOwner(user.getId().toString()));
+            return new APIResponse<>(true, "Properties fetched successfully", propertyRepository.findByPropertyOwner(user.getId().toString()));
         } catch (Exception e) {
-            return new APIResponse(false, e.getMessage(), null);
+            return new APIResponse<>(false, e.getMessage(), null);
         }
     }
 

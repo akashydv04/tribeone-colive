@@ -61,16 +61,15 @@ public class TenantController {
 
 
     @GetMapping("/getAvailableRooms")
-    public ResponseEntity<APIResponse> getAvailableRooms(@RequestBody CommonRequest request) {
+    public ResponseEntity<APIResponse<Object>> getAvailableRooms(@RequestBody CommonRequest request) {
         List<String> rooms = tenantService.getAvailableRooms(request);
-        APIResponse response = new APIResponse(true, "Available rooms fetched successfully", rooms);
+        APIResponse<Object> response = new APIResponse<>(true, "Available rooms fetched successfully", rooms);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @SuppressWarnings("rawtypes")
     @GetMapping("/getPropertyList")
-    public ResponseEntity<APIResponse> getPropertyList() {
-        APIResponse response = tenantService.getPropertyList();
+    public ResponseEntity<APIResponse<Object>> getPropertyList() {
+        APIResponse<Object> response = tenantService.getPropertyList();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

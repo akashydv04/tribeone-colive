@@ -5,7 +5,11 @@ import com.tribe.onecolive.model.User;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "bank_details")
+@Table(name = "bank_details", indexes = {
+    @Index(name = "idx_bank_owner_user", columnList = "owner_user_id"),
+    @Index(name = "idx_bank_account_number", columnList = "account_number"),
+    @Index(name = "idx_bank_ifsc_code", columnList = "ifsc_code")
+})
 public class BankDetailsDB {
 
     @Id

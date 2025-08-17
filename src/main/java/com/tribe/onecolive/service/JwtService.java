@@ -26,6 +26,12 @@ public class JwtService {
     @Value("${security.jwt.refresh-expiration-time}")
     private long refreshExpiration;
 
+    @Value("${security.jwt.issuer}")
+    private String issuer;
+
+    @Value("${security.jwt.audience}")
+    private String audience;
+
     // Extract username from token
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -72,6 +78,8 @@ public class JwtService {
                 .builder()
                 .setClaims(extraClaims)
                 .setSubject(userDetails.getUsername())
+                .setIssuer(issuer)
+                .setAudience(audience)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
@@ -81,7 +89,27 @@ public class JwtService {
     // Validate token against user details
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token) && isTokenIssuerValid(token) && isTokenAudienceValid(token);
+    }
+
+    // Validate token issuer
+    private boolean isTokenIssuerValid(String token) {
+        try {
+            String tokenIssuer = extractClaim(token, Claims::getIssuer);
+            return issuer.equals(tokenIssuer);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // Validate token audience
+    private boolean isTokenAudienceValid(String token) {
+        try {
+            String tokenAudience = extractClaim(token, Claims::getAudience);
+            return audience.equals(tokenAudience);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // Check if token is expired
