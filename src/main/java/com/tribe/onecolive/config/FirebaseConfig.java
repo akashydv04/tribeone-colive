@@ -14,11 +14,21 @@ public class FirebaseConfig {
 
     @Bean
     public FirebaseApp initializeFirebaseApp() throws IOException {
-        FileInputStream serviceAccount = new FileInputStream("src/main/resources/firebaseService.json");
+        String serviceAccountPath = System.getenv("FIREBASE_SERVICE_ACCOUNT_PATH");
+        if (serviceAccountPath == null) {
+            serviceAccountPath = "src/main/resources/firebaseService.json";
+        }
+        
+        FileInputStream serviceAccount = new FileInputStream(serviceAccountPath);
+
+        String databaseUrl = System.getenv("FIREBASE_DATABASE_URL");
+        if (databaseUrl == null) {
+            databaseUrl = "https://home-stays-9bb05-default-rtdb.firebaseio.com";
+        }
 
         FirebaseOptions options = FirebaseOptions.builder()
                 .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-                .setDatabaseUrl("https://home-stays-9bb05-default-rtdb.firebaseio.com")
+                .setDatabaseUrl(databaseUrl)
                 .build();
 
         if (FirebaseApp.getApps().isEmpty()) {

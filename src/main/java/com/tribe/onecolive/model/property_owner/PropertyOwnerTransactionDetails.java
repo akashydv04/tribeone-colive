@@ -5,15 +5,21 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 import lombok.Data;
 
 @Entity
-@Table(name = "property_owner_transactions")
+@Table(name = "property_owner_transactions", indexes = {
+    @Index(name = "idx_transaction_property_owner_id", columnList = "propertyOwnerId"),
+    @Index(name = "idx_transaction_tenant_id", columnList = "tenantId"),
+    @Index(name = "idx_transaction_status", columnList = "transactionStatus"),
+    @Index(name = "idx_transaction_date", columnList = "transactionDate"),
+    @Index(name = "idx_transaction_payment_id", columnList = "paymentId")
+})
 @Data
-public class PropertyOwnerTransactionDetails {
-    
+public class PropertyOwnerTransactionDetails {    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

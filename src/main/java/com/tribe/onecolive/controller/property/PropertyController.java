@@ -20,43 +20,40 @@ public class PropertyController {
     @Autowired
     private PropertyService propertyService;
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     @PostMapping("/addProperty")
-    public ResponseEntity<APIResponse> postMethodName(@RequestBody PropertyDetailsRequest request) {
+    public ResponseEntity<APIResponse<Object>> postMethodName(@RequestBody PropertyDetailsRequest request) {
         if (request == null) {
-            return ResponseEntity.ok(new APIResponse(false, "Bad Request", null));
+            return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
         }
 
-        APIResponse result = propertyService.addProperty(request);
+        APIResponse<Object> result = propertyService.addProperty(request);
         
         if (result == null) {
-            return ResponseEntity.internalServerError().body(new APIResponse(false, "Internal Server Error", null));
+            return ResponseEntity.internalServerError().body(new APIResponse<>(false, "Internal Server Error", null));
         }
         
         return ResponseEntity.ok(result);
     }
 
     //update properties
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     @PostMapping("/updateProperty")
-    public ResponseEntity<APIResponse> updateProperty(@RequestBody PropertyDetailsRequest request) {
+    public ResponseEntity<APIResponse<Object>> updateProperty(@RequestBody PropertyDetailsRequest request) {
         if (request == null) {
-            return ResponseEntity.ok(new APIResponse(false, "Bad Request", null));
+            return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
         }
-        APIResponse result = propertyService.updateProperty(request);
+        APIResponse<Object> result = propertyService.updateProperty(request);
         if (result == null) {
-            return ResponseEntity.internalServerError().body(new APIResponse(false, "Internal Server Error", null));
+            return ResponseEntity.internalServerError().body(new APIResponse<>(false, "Internal Server Error", null));
         }
         return ResponseEntity.ok(result);
     }
 
     //get properties by user id
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     @GetMapping("/getPropertiesByUserId")
-    public ResponseEntity<APIResponse> getPropertiesByUserId() {
-        APIResponse result = propertyService.getPropertiesByUserId();
+    public ResponseEntity<APIResponse<Object>> getPropertiesByUserId() {
+        APIResponse<Object> result = propertyService.getPropertiesByUserId();
         if (result == null) {
-            return ResponseEntity.internalServerError().body(new APIResponse(false, "Internal Server Error", null));
+            return ResponseEntity.internalServerError().body(new APIResponse<>(false, "Internal Server Error", null));
         }
         return ResponseEntity.ok(result);
     }

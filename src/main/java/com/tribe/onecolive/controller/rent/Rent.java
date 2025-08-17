@@ -4,6 +4,12 @@ import jakarta.persistence.*;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 @Entity
+@Table(indexes = {
+    @Index(name = "idx_rent_tenant_id", columnList = "tenant_id"),
+    @Index(name = "idx_rent_is_paid", columnList = "isPaid"),
+    @Index(name = "idx_rent_due_date", columnList = "dueDate"),
+    @Index(name = "idx_rent_payment_id", columnList = "paymentId")
+})
 public class Rent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

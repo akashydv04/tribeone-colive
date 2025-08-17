@@ -3,6 +3,13 @@ package com.tribe.onecolive.model.tenant.response;
 import jakarta.persistence.*;
 
 @Entity
+@Table(indexes = {
+    @Index(name = "idx_tenant_user_id", columnList = "userId"),
+    @Index(name = "idx_tenant_email", columnList = "email"),
+    @Index(name = "idx_tenant_mobile", columnList = "mobileNumber"),
+    @Index(name = "idx_tenant_room_id", columnList = "roomId"),
+    @Index(name = "idx_tenant_rent_paid", columnList = "isRentPaid")
+})
 public class TenantDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

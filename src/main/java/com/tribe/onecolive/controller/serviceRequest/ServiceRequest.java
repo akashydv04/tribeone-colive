@@ -5,6 +5,12 @@ import jakarta.persistence.*;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 
 @Entity
+@Table(indexes = {
+    @Index(name = "idx_service_request_tenant_id", columnList = "tenant_id"),
+    @Index(name = "idx_service_request_status", columnList = "status"),
+    @Index(name = "idx_service_request_property_owner_id", columnList = "propertyOwnerId"),
+    @Index(name = "idx_service_request_created_date", columnList = "createdDate")
+})
 public class ServiceRequest {
     
     @Id

@@ -17,6 +17,11 @@ import java.util.Collection;
 import java.util.Collections; // Use Collections to return an empty list
 
 @Entity
+@Table(indexes = {
+    @Index(name = "idx_user_email", columnList = "email"),
+    @Index(name = "idx_user_mobile", columnList = "mobileNumber"),
+    @Index(name = "idx_user_firebase_uid", columnList = "firebaseUid")
+})
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
