@@ -27,7 +27,14 @@ import com.tribe.onecolive.service.EmailService;
 import com.tribe.onecolive.service.tenant.TenantService;
 import com.tribe.onecolive.util.Utils;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Tag(name = "Tenant Management", description = "Tenant operations and management endpoints")
 @RestController
 @RequestMapping("/api/tenant")
 public class TenantController {
@@ -41,6 +48,12 @@ public class TenantController {
     @Autowired
     private EmailService emailService;
 
+    @Operation(summary = "Add new tenant", description = "Create a new tenant and register them in the system")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Tenant created successfully",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = TenantDetails.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid tenant data")
+    })
     @PostMapping
     public ResponseEntity<TenantDetails> createPost(@RequestBody AddTenantRequest tenantRequest) {
         TenantDetails saveTenant = tenantService.saveTenantDetails(tenantRequest);
@@ -60,6 +73,11 @@ public class TenantController {
     }
 
 
+    @Operation(summary = "Get available rooms", description = "Retrieve list of available rooms for tenants")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Available rooms retrieved successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request data")
+    })
     @GetMapping("/getAvailableRooms")
     public ResponseEntity<APIResponse<Object>> getAvailableRooms(@RequestBody CommonRequest request) {
         List<String> rooms = tenantService.getAvailableRooms(request);
@@ -67,6 +85,10 @@ public class TenantController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @Operation(summary = "Get property list", description = "Retrieve list of all properties")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Property list retrieved successfully")
+    })
     @GetMapping("/getPropertyList")
     public ResponseEntity<APIResponse<Object>> getPropertyList() {
         APIResponse<Object> response = tenantService.getPropertyList();

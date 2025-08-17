@@ -143,9 +143,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex, WebRequest request) {
+        // Log the actual exception for debugging
+        ex.printStackTrace();
+        
         ErrorResponse errorResponse = new ErrorResponse(
             "Internal Server Error",
-            "An unexpected error occurred. Please try again later.",
+            "An unexpected error occurred: " + ex.getMessage(),
             HttpStatus.INTERNAL_SERVER_ERROR.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);

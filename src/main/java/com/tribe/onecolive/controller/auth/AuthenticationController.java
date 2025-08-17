@@ -14,6 +14,14 @@ import com.tribe.onecolive.service.FirebaseAuthService;
 import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.PasswordResetService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Tag(name = "Authentication", description = "Authentication and user management endpoints")
 @RequestMapping("api/auth")
 @RestController
 public class AuthenticationController {
@@ -30,6 +38,13 @@ public class AuthenticationController {
     }
 
     // User Signup
+    @Operation(summary = "Register a new user", description = "Create a new user account with email and password")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User registered successfully",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input data"),
+        @ApiResponse(responseCode = "409", description = "User already exists")
+    })
     @PostMapping("/signup")
     public ResponseEntity<User> register(@RequestBody RegisterUserDto registerUserDto) {
         User registeredUser = authenticationService.signup(registerUserDto);
@@ -40,6 +55,13 @@ public class AuthenticationController {
     }
 
     // User Login - Generate both Access and Refresh Tokens
+    @Operation(summary = "User login", description = "Authenticate user and return JWT token")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Login successful",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = LoginResponse.class))),
+        @ApiResponse(responseCode = "401", description = "Invalid credentials"),
+        @ApiResponse(responseCode = "400", description = "Invalid input data")
+    })
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticate(@RequestBody LoginUserDto loginUserDto) {
         User authenticatedUser = authenticationService.authenticate(loginUserDto);
@@ -59,6 +81,10 @@ public class AuthenticationController {
         return ResponseEntity.ok(loginResponse);
     }
 
+    @Operation(summary = "User logout", description = "Logout user (client should discard the token)")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Logout successful")
+    })
     @PostMapping("/logout")
     public ResponseEntity<String> logout() {
         return ResponseEntity.ok("Logout successful. Please discard the token.");

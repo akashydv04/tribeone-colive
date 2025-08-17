@@ -18,9 +18,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.util.List;
 import java.util.Optional;
 
+@Tag(name = "User Management", description = "User profile and account management endpoints")
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -33,6 +41,11 @@ public class UserController {
     @Autowired
     private BankingService bankingService;
 
+    @Operation(summary = "Register user", description = "Register a new user in the system")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User registered successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid user data or user already exists")
+    })
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody User user) {
         if(user.getName() == null || user.getName().isEmpty()){
@@ -62,17 +75,34 @@ public class UserController {
         return new ResponseEntity<>(savedUser.getName() + " registered successfully", HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Get all users", description = "Retrieve list of all users")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Users retrieved successfully",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class)))
+    })
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
         List<User> users = userService.getAllUsers();
         return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
+    @Operation(summary = "Get user by ID", description = "Retrieve a specific user by their ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User found",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = User.class))),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         Optional<User> user = userService.getUserById(id);
         return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
+    @Operation(summary = "Get current user info", description = "Retrieve information for the currently authenticated user")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User info retrieved successfully",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserInfo.class))),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     @GetMapping("/userInfo")
     public ResponseEntity<UserInfo> getUserInfo() {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
