@@ -175,7 +175,7 @@ public class RentControllerIntegrationTest extends BaseTest {
 
         // Create test rent record
         Rent rent = new Rent();
-        rent.setTenantId(tenant.getId());
+        rent.setTenant(tenant);
         rent.setAmount(1200.0);
         rent.setDueDate("2024-01-01");
         rent.setIsPaid(false);
