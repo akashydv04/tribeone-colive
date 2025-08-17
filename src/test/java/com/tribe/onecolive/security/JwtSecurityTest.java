@@ -5,6 +5,7 @@ import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.TokenBlacklistService;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +17,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 
 import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
+import io.jsonwebtoken.io.Decoders;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -134,19 +135,24 @@ public class JwtSecurityTest extends BaseTest {
     // ==================== Token Expiration Tests ====================
 
     @Test
-    @DisplayName("Should detect expired JWT token")
+    @DisplayName("Should reject expired JWT token")
     void testExpiredToken() {
         // Create an expired token manually
-        SecretKey key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+        Date now = new Date();
+        Date issuedAt = new Date(now.getTime() - 10000); // 10 seconds ago
+        Date expiration = new Date(now.getTime() - 5000); // 5 seconds ago
         
         String expiredToken = Jwts.builder()
-                .setSubject(testTenant.getEmail())
-                .setIssuedAt(new Date(System.currentTimeMillis() - 1000000)) // Past time
-                .setExpiration(new Date(System.currentTimeMillis() - 1000)) // Expired
-                .signWith(key)
+                .setSubject("testuser")
+                .setIssuedAt(issuedAt)
+                .setExpiration(expiration)
+                .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey)))
                 .compact();
-        
-        assertTrue(jwtService.isTokenExpired(expiredToken), "Token should be detected as expired");
+
+        // Test that the token is rejected
+        assertThrows(ExpiredJwtException.class, () -> {
+            jwtService.extractUsername(expiredToken);
+        });
     }
 
     @Test
@@ -287,7 +293,7 @@ public class JwtSecurityTest extends BaseTest {
         String token = jwtService.generateToken(testTenant);
         
         // Extract claims manually to verify issuer and audience
-        SecretKey key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+        SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()

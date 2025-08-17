@@ -4,11 +4,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.controller.home.TenantDashboardResponse;
 import com.tribe.onecolive.controller.home.DashboardService;
 import com.tribe.onecolive.controller.home.DashboardController;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequestRepository;
+import com.tribe.onecolive.repository.PostRepository;
+import com.tribe.onecolive.controller.banking.BankingRepository;
+import com.tribe.onecolive.repository.PasswordResetTokenRepository;
+import com.tribe.onecolive.controller.property.PropertyRepository;
+import com.tribe.onecolive.controller.property_owner.PropertyOwnerTransactionRepository;
+import com.tribe.onecolive.repository.tenant.TenantComplaintRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -24,6 +35,39 @@ class DashboardControllerIntegrationTest {
 
     @MockBean
     private DashboardService dashboardService;
+
+    @MockBean
+    private TenantComplaintRepository tenantComplaintRepository;
+
+    @MockBean
+    private ServiceRequestRepository serviceRequestRepository;
+
+    @MockBean
+    private TenantRepository tenantRepository;
+
+    @MockBean
+    private RentRepository rentRepository;
+
+    @MockBean
+    private UserRepository userRepository;
+
+    @MockBean
+    private PostRepository postRepository;
+    
+    @MockBean
+    private BankingRepository bankingRepository;
+
+    @MockBean
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @MockBean
+    private JavaMailSender javaMailSender;
+
+    @MockBean
+    private PropertyRepository propertyRepository;
+
+    @MockBean
+    private PropertyOwnerTransactionRepository propertyOwnerTransactionRepository;
 
     @Autowired
     private ObjectMapper objectMapper;

@@ -3,7 +3,7 @@ package com.tribe.onecolive.model.tenant.response;
 import jakarta.persistence.*;
 
 @Entity
-@Table(indexes = {
+@Table(name = "tenant_details", indexes = {
     @Index(name = "idx_tenant_user_id", columnList = "userId"),
     @Index(name = "idx_tenant_email", columnList = "email"),
     @Index(name = "idx_tenant_mobile", columnList = "mobileNumber"),
@@ -16,7 +16,7 @@ public class TenantDetails {
     private Long id;
     private Long userId;
     private String tenantName;
-    @Column(columnDefinition = "LONGTEXT")
+    @Column
     private String tenantImage;
     private String email; // Optional field
     private String dateOfBirth;
@@ -32,7 +32,7 @@ public class TenantDetails {
     private Double roomRentAmount; // New field
     private Double totalPendingAmount; // New field
     private Boolean isRentPaid; // New field
-    @Column(columnDefinition = "LONGTEXT")
+    @Column
     private String tenantKycDocImage;
 
     // Getters and setters

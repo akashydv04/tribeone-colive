@@ -11,8 +11,11 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-import javax.annotation.PostConstruct;
+import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.context.event.EventListener;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -46,10 +49,20 @@ public class TestConfig {
     }
 
     /**
-     * Test data initialization
-     * Creates test users with different roles for integration testing
+     * Provides a mock JavaMailSender for testing
      */
-    @PostConstruct
+    @Bean
+    @Primary
+    public JavaMailSender javaMailSender() {
+        return new JavaMailSenderImpl();
+    }
+
+    /**
+     * Test data initialization/**
+     * Creates test users with different roles for integration testing
+     * Uses ContextRefreshedEvent to ensure database schema is ready
+     */
+    @EventListener(ContextRefreshedEvent.class)
     public void initTestData() {
         createTestUsersIfNotExists();
     }

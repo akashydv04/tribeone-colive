@@ -17,7 +17,7 @@ import java.util.Collection;
 import java.util.Collections; // Use Collections to return an empty list
 
 @Entity
-@Table(indexes = {
+@Table(name = "\"USER\"", indexes = {
     @Index(name = "idx_user_email", columnList = "email"),
     @Index(name = "idx_user_mobile", columnList = "mobileNumber"),
     @Index(name = "idx_user_firebase_uid", columnList = "firebaseUid")
@@ -56,8 +56,8 @@ public class User implements UserDetails {
     private String gender;
     private String date_of_onboarding;
     private String firebaseUid;
-    @Column(columnDefinition = "LONGTEXT")
-    private String profileImage;
+    @Column(name = "profile_image")
+      private String profileImage;
     private boolean isNewUser;
 
     // Getters and Setters

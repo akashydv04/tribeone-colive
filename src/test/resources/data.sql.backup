@@ -1,0 +1,60 @@
+-- Test Data for TribeOne Colive API
+-- This file is loaded automatically by Spring Boot for tests
+
+-- Insert test users
+INSERT INTO "USER" (id, name, email, mobile_number, password, role, created_at, updated_at) VALUES
+(1, 'Admin User', 'admin@test.com', '1234567890', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'ADMIN', NOW(), NOW()),
+(2, 'Manager User', 'manager@test.com', '1234567891', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'MANAGER', NOW(), NOW()),
+(3, 'Property Owner', 'owner@test.com', '1234567892', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'PROPERTY_OWNER', NOW(), NOW()),
+(4, 'Tenant User', 'tenant@test.com', '1234567893', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'TENANT', NOW(), NOW()),
+(5, 'Regular User', 'user@test.com', '1234567894', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'USER', NOW(), NOW());
+
+-- Insert test properties
+INSERT INTO property_details (id, property_name, property_address, property_type, total_rooms, available_rooms, rent_per_room, owner_id, created_at, updated_at) VALUES
+(1, 'Test Property 1', '123 Test Street, Test City', 'APARTMENT', 10, 5, 15000.00, 3, NOW(), NOW()),
+(2, 'Test Property 2', '456 Test Avenue, Test City', 'HOUSE', 8, 3, 20000.00, 3, NOW(), NOW());
+
+-- Insert test tenant details
+INSERT INTO tenant_details (id, user_id, room_number, room_rent_amount, total_pending_amount, created_at, updated_at) VALUES
+(1, 4, 'R101', 15000.00, 0.00, NOW(), NOW()),
+(2, 5, 'R102', 15000.00, 5000.00, NOW(), NOW());
+
+-- Insert test bank details
+INSERT INTO bank_details (id, bank_name, account_number, ifsc_code, owner_user_id, created_at, updated_at) VALUES
+(1, 'Test Bank', '1234567890123456', 'TEST0001234', 3, NOW(), NOW());
+INSERT INTO bank_details (id, bank_name, account_number, ifsc_code, owner_user_id, created_at, updated_at) VALUES
+(2, 'Another Bank', '9876543210987654', 'TEST0005678', 4, NOW(), NOW());
+
+-- Insert test service requests
+INSERT INTO service_request (id, tenant_id, request_type, description, status, created_date, updated_date, property_owner_id) VALUES
+(1, 1, 'Plumbing', 'Leaky faucet in bathroom', 'Pending', NOW(), NOW(), 3);
+INSERT INTO service_request (id, tenant_id, request_type, description, status, created_date, updated_date, property_owner_id) VALUES
+(2, 1, 'Electrical', 'Light not working in bedroom', 'Completed', NOW(), NOW(), 3);
+INSERT INTO service_request (id, tenant_id, request_type, description, status, created_date, updated_date, property_owner_id) VALUES
+(3, 2, 'Maintenance', 'Door handle broken', 'Pending', NOW(), NOW(), 3);
+
+-- Insert test rent records
+INSERT INTO rent (id, tenant_id, rent_amount, amount, due_date, is_paid, notes, payment_date, created_at, updated_at) VALUES
+(1, 1, 15000.00, 15000.00, '2024-01-01', true, 'January rent paid', '2024-01-01', NOW(), NOW());
+INSERT INTO rent (id, tenant_id, rent_amount, amount, due_date, is_paid, notes, payment_date, created_at, updated_at) VALUES
+(2, 1, 15000.00, 15000.00, '2024-02-01', false, 'February rent pending', NULL, NOW(), NOW());
+INSERT INTO rent (id, tenant_id, rent_amount, amount, due_date, is_paid, notes, payment_date, created_at, updated_at) VALUES
+(3, 2, 15000.00, 15000.00, '2024-01-01', false, 'January rent overdue', NULL, NOW(), NOW());
+
+-- Insert test tenant complaints
+INSERT INTO tenant_raise_complaint_details (id, tenant_id, complaint_type, description, status, priority, created_date, updated_date, resolved_date) VALUES
+(1, 1, 'Noise', 'Loud music from neighboring room', 'Pending', 'Medium', NOW(), NOW(), NULL);
+INSERT INTO tenant_raise_complaint_details (id, tenant_id, complaint_type, description, status, priority, created_date, updated_date, resolved_date) VALUES
+(2, 2, 'Maintenance', 'AC not working properly', 'Resolved', 'High', NOW(), NOW(), NOW());
+
+-- Insert test posts (if applicable)
+INSERT INTO post (id, property_name, property_address, property_price, user_id, created_at, updated_at) VALUES
+(1, 'Spacious Room Available', 'Test City Center', 18000.00, 3, NOW(), NOW());
+INSERT INTO post (id, property_name, property_address, property_price, user_id, created_at, updated_at) VALUES
+(2, 'Affordable Housing', 'Test Suburb', 12000.00, 3, NOW(), NOW());
+
+-- Insert test property owner transactions
+INSERT INTO property_owner_transaction_details (id, property_owner_id, tenant_id, amount, transaction_type, transaction_date, description, status) VALUES
+(1, 3, 1, 15000.00, 'RENT_RECEIVED', NOW(), 'Monthly rent for January 2024', 'COMPLETED');
+INSERT INTO property_owner_transaction_details (id, property_owner_id, tenant_id, amount, transaction_type, transaction_date, description, status) VALUES
+(2, 3, 2, 5000.00, 'PENALTY', NOW(), 'Late payment penalty', 'PENDING');

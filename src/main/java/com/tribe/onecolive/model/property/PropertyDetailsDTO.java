@@ -45,7 +45,7 @@ public class PropertyDetailsDTO {
     @Column(name = "property_owner")
     private String propertyOwner;
 
-    @Column(name = "property_image", columnDefinition = "json")
+    @Column(name = "property_image")
     private String propertyImage;
 
     @Column(name = "property_location")
