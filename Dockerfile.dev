@@ -1,0 +1,33 @@
+# Development Dockerfile with hot reload support
+FROM openjdk:17-jdk-slim
+
+# Install Maven and curl
+RUN apt-get update && \
+    apt-get install -y maven curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy pom.xml and download dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+
+# Copy source code
+COPY src ./src
+
+# Create directories for uploads and logs
+RUN mkdir -p /app/uploads /app/logs
+
+# Expose ports (application and debug)
+EXPOSE 8005 5005
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8005/actuator/health || exit 1
+
+# Development JVM options with debug support
+ENV JAVA_OPTS="-Xms256m -Xmx512m -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+
+# Run with Maven Spring Boot plugin for hot reload
+CMD ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"]

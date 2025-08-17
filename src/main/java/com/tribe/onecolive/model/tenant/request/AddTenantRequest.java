@@ -14,6 +14,13 @@ public class AddTenantRequest {
     private String roomOccupancy;
     private String roomId;
     private Long userId;
+    private String emergencyContactName;
+    private String emergencyContactNumber;
+    private Long propertyId;
+    private String roomNumber;
+    private Double rentAmount;
+    private Double income;
+    private com.tribe.onecolive.model.RegisterUserDto user;
 
     // Getters and setters
     public AddTenantRequest() {}
@@ -120,6 +127,62 @@ public class AddTenantRequest {
 
     public void setRoomId(String roomId) {
         this.roomId = roomId;
+    }
+
+    public String getEmergencyContactName() {
+        return emergencyContactName;
+    }
+
+    public void setEmergencyContactName(String emergencyContactName) {
+        this.emergencyContactName = emergencyContactName;
+    }
+
+    public String getEmergencyContactNumber() {
+        return emergencyContactNumber;
+    }
+
+    public void setEmergencyContactNumber(String emergencyContactNumber) {
+        this.emergencyContactNumber = emergencyContactNumber;
+    }
+
+    public Long getPropertyId() {
+        return propertyId;
+    }
+
+    public void setPropertyId(Long propertyId) {
+        this.propertyId = propertyId;
+    }
+
+    public String getRoomNumber() {
+        return roomNumber;
+    }
+
+    public void setRoomNumber(String roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+
+    public Double getRentAmount() {
+        return rentAmount;
+    }
+
+    public void setRentAmount(Double rentAmount) {
+        this.rentAmount = rentAmount;
+    }
+
+    public Double getIncome() {
+        return income;
+    }
+
+    public void setIncome(Double income) {
+        this.income = income;
+    }
+
+    public com.tribe.onecolive.model.RegisterUserDto getUser() {
+        return user;
+    }
+
+    public void setUser(com.tribe.onecolive.model.RegisterUserDto user) {
+        this.user = user;
     }
 }
 

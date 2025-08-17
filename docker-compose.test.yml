@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  mysql-test:
+    image: mysql:8.0
+    container_name: onecolive-mysql-test
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: onecolive_test
+      MYSQL_USER: onecolive
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_test_data:/var/lib/mysql
+      - ./src/test/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./src/test/resources/test-data.sql:/docker-entrypoint-initdb.d/02-test-data.sql
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+      start_period: 40s
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: onecolive-redis-test
+    ports:
+      - "6380:6379"
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 3s
+      retries: 5
+      interval: 5s
+      start_period: 10s
+
+  app-test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: onecolive-app-test
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: test
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-test:3306/onecolive_test
+      SPRING_DATASOURCE_USERNAME: onecolive
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_REDIS_HOST: redis-test
+      SPRING_REDIS_PORT: 6379
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    networks:
+      - test-network
+    volumes:
+      - ./target/surefire-reports:/app/target/surefire-reports
+      - ./target/site/jacoco:/app/target/site/jacoco
+    command: >
+      sh -c "mvn clean test
+             -Dspring.profiles.active=test
+             -Dspring.datasource.url=jdbc:mysql://mysql-test:3306/onecolive_test
+             -Dspring.datasource.username=onecolive
+             -Dspring.datasource.password=password
+             -Dspring.redis.host=redis-test
+             -Dspring.redis.port=6379"
+
+volumes:
+  mysql_test_data:
+    driver: local
+
+networks:
+  test-network:
+    driver: bridge
