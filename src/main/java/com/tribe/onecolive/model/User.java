@@ -15,6 +15,8 @@ import java.util.Set;
 
 import java.util.Collection;
 import java.util.Collections; // Use Collections to return an empty list
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "\"USER\"", indexes = {
@@ -154,8 +156,10 @@ public class User implements UserDetails {
     @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Return an empty list as there are no roles/authorities defined
-        return Collections.emptyList();
+        // Convert roles to authorities with ROLE_ prefix for Spring Security
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
+                .collect(Collectors.toList());
     }
 
     @Override

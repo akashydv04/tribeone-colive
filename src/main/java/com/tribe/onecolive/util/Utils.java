@@ -24,6 +24,13 @@ import com.tribe.onecolive.repository.tenant.TenantRepository;
 public class Utils {
   public static User getCurrentAuthenticatedUser(UserRepository userRepository) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    
+    // Check if authentication is null or if user is anonymous
+    if (authentication == null || !authentication.isAuthenticated() || 
+        "anonymousUser".equals(authentication.getName())) {
+      throw new RuntimeException("User not authenticated");
+    }
+    
     String username = authentication.getName(); // Assuming username is used for identifying the user
 
     return userRepository.findByEmail(username)

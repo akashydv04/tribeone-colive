@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,6 +26,7 @@ import com.tribe.onecolive.controller.banking.BankingRepository;
 import com.tribe.onecolive.controller.banking.BankingService;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -65,18 +67,21 @@ class BankingServiceTest extends BaseTest {
 
     @Test
     void addBankDetails_Success() {
-        when(bankingRepository.findByAccountNumber(testAddBankRequest.getAccountNumber())).thenReturn(null);
-        when(bankingRepository.save(any(BankDetailsDB.class))).thenReturn(testBankDetails);
+        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository)).thenReturn(testUser);
+            when(bankingRepository.findByAccountNumber(testAddBankRequest.getAccountNumber())).thenReturn(null);
+            when(bankingRepository.save(any(BankDetailsDB.class))).thenReturn(testBankDetails);
 
-        BankDetailsResponse result = bankingService.addBankDetails(testAddBankRequest);
+            BankDetailsResponse result = bankingService.addBankDetails(testAddBankRequest);
 
-        assertNotNull(result);
-        assertEquals(201, result.getStatusCode());
-        assertEquals("Created", result.getStatus());
-        assertEquals("Bank details added successfully", result.getResponseMessage());
-        assertNotNull(result.getBankDetails());
-        verify(bankingRepository).findByAccountNumber(testAddBankRequest.getAccountNumber());
-        verify(bankingRepository).save(any(BankDetailsDB.class));
+            assertNotNull(result);
+            assertEquals(201, result.getStatusCode());
+            assertEquals("Created", result.getStatus());
+            assertEquals("Bank details added successfully", result.getResponseMessage());
+            assertNotNull(result.getBankDetails());
+            verify(bankingRepository).findByAccountNumber(testAddBankRequest.getAccountNumber());
+            verify(bankingRepository).save(any(BankDetailsDB.class));
+        }
     }
 
     @Test
@@ -112,61 +117,73 @@ class BankingServiceTest extends BaseTest {
 
     @Test
     void getBankDetailsForCurrentUser_Success() {
-        when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(testBankDetails);
+        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository)).thenReturn(testUser);
+            when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(testBankDetails);
 
-        BankDetailsResponse result = bankingService.getBankDetailsForCurrentUser();
+            BankDetailsResponse result = bankingService.getBankDetailsForCurrentUser();
 
-        assertNotNull(result);
-        assertEquals(200, result.getStatusCode());
-        assertEquals("OK", result.getStatus());
-        assertEquals("Bank details retrieved successfully", result.getResponseMessage());
-        assertNotNull(result.getBankDetails());
-        verify(bankingRepository).findByOwnerUser(any(User.class));
+            assertNotNull(result);
+            assertEquals(200, result.getStatusCode());
+            assertEquals("OK", result.getStatus());
+            assertEquals("Bank details retrieved successfully", result.getResponseMessage());
+            assertNotNull(result.getBankDetails());
+            verify(bankingRepository).findByOwnerUser(any(User.class));
+        }
     }
 
     @Test
     void getBankDetailsForCurrentUser_NotFound() {
-        when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(null);
+        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository)).thenReturn(testUser);
+            when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(null);
 
-        BankDetailsResponse result = bankingService.getBankDetailsForCurrentUser();
+            BankDetailsResponse result = bankingService.getBankDetailsForCurrentUser();
 
-        assertNotNull(result);
-        assertEquals(404, result.getStatusCode());
-        assertEquals("Not Found", result.getStatus());
-        assertEquals("No bank details found for the current user", result.getResponseMessage());
-        assertNull(result.getBankDetails());
-        verify(bankingRepository).findByOwnerUser(any(User.class));
+            assertNotNull(result);
+            assertEquals(404, result.getStatusCode());
+            assertEquals("Not Found", result.getStatus());
+            assertEquals("No bank details found for the current user", result.getResponseMessage());
+            assertNull(result.getBankDetails());
+            verify(bankingRepository).findByOwnerUser(any(User.class));
+        }
     }
 
     @Test
     void editBankDetails_Success() {
-        when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(testBankDetails);
-        when(bankingRepository.save(any(BankDetailsDB.class))).thenReturn(testBankDetails);
+        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository)).thenReturn(testUser);
+            when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(testBankDetails);
+            when(bankingRepository.save(any(BankDetailsDB.class))).thenReturn(testBankDetails);
 
-        BankDetailsResponse result = bankingService.editBankDetails(testAddBankRequest);
+            BankDetailsResponse result = bankingService.editBankDetails(testAddBankRequest);
 
-        assertNotNull(result);
-        assertEquals(200, result.getStatusCode());
-        assertEquals("OK", result.getStatus());
-        assertEquals("Bank details updated successfully", result.getResponseMessage());
-        assertNotNull(result.getBankDetails());
-        verify(bankingRepository).findByOwnerUser(any(User.class));
-        verify(bankingRepository).save(any(BankDetailsDB.class));
+            assertNotNull(result);
+            assertEquals(200, result.getStatusCode());
+            assertEquals("OK", result.getStatus());
+            assertEquals("Bank details updated successfully", result.getResponseMessage());
+            assertNotNull(result.getBankDetails());
+            verify(bankingRepository).findByOwnerUser(any(User.class));
+            verify(bankingRepository).save(any(BankDetailsDB.class));
+        }
     }
 
     @Test
     void editBankDetails_NotFound() {
-        when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(null);
+        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository)).thenReturn(testUser);
+            when(bankingRepository.findByOwnerUser(any(User.class))).thenReturn(null);
 
-        BankDetailsResponse result = bankingService.editBankDetails(testAddBankRequest);
+            BankDetailsResponse result = bankingService.editBankDetails(testAddBankRequest);
 
-        assertNotNull(result);
-        assertEquals(404, result.getStatusCode());
-        assertEquals("Not Found", result.getStatus());
-        assertEquals("No bank details found for the current user", result.getResponseMessage());
-        assertNull(result.getBankDetails());
-        verify(bankingRepository).findByOwnerUser(any(User.class));
-        verify(bankingRepository, never()).save(any(BankDetailsDB.class));
+            assertNotNull(result);
+            assertEquals(404, result.getStatusCode());
+            assertEquals("Not Found", result.getStatus());
+            assertEquals("No bank details found for the current user", result.getResponseMessage());
+            assertNull(result.getBankDetails());
+            verify(bankingRepository).findByOwnerUser(any(User.class));
+            verify(bankingRepository, never()).save(any(BankDetailsDB.class));
+        }
     }
 
     @Test
