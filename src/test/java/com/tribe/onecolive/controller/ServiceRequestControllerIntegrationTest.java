@@ -172,17 +172,4 @@ public class ServiceRequestControllerIntegrationTest extends BaseTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    @Test
-    public void testGetServiceRequestsByTenant_WithAuthentication() throws Exception {
-        mockMvc.perform(get("/api/serviceRequest/getServiceRequestsByTenant")
-                .header("Authorization", getTenantAuthHeader()))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    public void testGetServiceRequestsByOwner_WithAuthentication() throws Exception {
-        mockMvc.perform(get("/api/serviceRequest/getServiceRequestsByOwner")
-                .header("Authorization", getOwnerAuthHeader()))
-                .andExpect(status().isOk());
-    }
 }

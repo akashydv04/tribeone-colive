@@ -115,31 +115,39 @@ public class TenantService {
 
     private void validateTenantDetails(AddTenantRequest tenantDetails) {
         if (tenantDetails.getTenantName() == null || tenantDetails.getTenantName().isEmpty()) {
-            throw new PostNotFoundException("Tenant name is required");
+            throw new IllegalArgumentException("Tenant name is required");
         }
         if (tenantDetails.getEmail() != null && tenantDetails.getEmail().isEmpty()) {
-            throw new PostNotFoundException("Email cannot be empty if provided");
+            throw new IllegalArgumentException("Email cannot be empty if provided");
         }
         if (tenantDetails.getDateOfBirth() == null) {
-            throw new PostNotFoundException("Date of birth is required");
+            throw new IllegalArgumentException("Date of birth is required");
         }
         if (tenantDetails.getAddress() == null || tenantDetails.getAddress().isEmpty()) {
-            throw new PostNotFoundException("Address is required");
+            throw new IllegalArgumentException("Address is required");
         }
         if (tenantDetails.getJobAddress() == null || tenantDetails.getJobAddress().isEmpty()) {
-            throw new PostNotFoundException("Job address is required");
+            throw new IllegalArgumentException("Job address is required");
         }
         if (tenantDetails.getOccupation() == null || tenantDetails.getOccupation().isEmpty()) {
-            throw new PostNotFoundException("Occupation is required");
+            throw new IllegalArgumentException("Occupation is required");
         }
         if (tenantDetails.getGender() == null || tenantDetails.getGender().isEmpty()) {
-            throw new PostNotFoundException("Gender is required");
+            throw new IllegalArgumentException("Gender is required");
         }
         if (tenantDetails.getAddressProofType() == null || tenantDetails.getAddressProofType().isEmpty()) {
-            throw new PostNotFoundException("Address proof type is required");
+            throw new IllegalArgumentException("Address proof type is required");
         }
         if (tenantDetails.getMobileNumber() == null || tenantDetails.getMobileNumber().isEmpty()) {
-            throw new PostNotFoundException("Mobile number is required");
+            throw new IllegalArgumentException("Mobile number is required");
+        }
+        
+        // Check for duplicate email or mobile number
+        if (tenantDetails.getEmail() != null && tenantDetailsRepository.findByEmail(tenantDetails.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("Tenant with email " + tenantDetails.getEmail() + " already exists");
+        }
+        if (tenantDetails.getMobileNumber() != null && tenantDetailsRepository.findByMobileNumber(tenantDetails.getMobileNumber()).isPresent()) {
+            throw new IllegalArgumentException("Tenant with mobile number " + tenantDetails.getMobileNumber() + " already exists");
         }
     }
 

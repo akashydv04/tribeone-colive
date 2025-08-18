@@ -9,7 +9,7 @@ import com.tribe.onecolive.controller.rent.RentRepository;
 import com.tribe.onecolive.controller.rent.RentRequestDTO;
 import com.tribe.onecolive.exception.ResourceNotFoundException;
 import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionRequest;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
@@ -38,6 +38,17 @@ public class RentService {
     private UserRepository userRepository;
 
     public Rent addRent(RentRequestDTO request) {
+        // Validate input parameters
+        if (request.getTenantId() == null) {
+            throw new IllegalArgumentException("Tenant ID cannot be null");
+        }
+        if (request.getAmount() == null) {
+            throw new IllegalArgumentException("Amount cannot be null");
+        }
+        if (request.getAmount() < 0) {
+            throw new IllegalArgumentException("Amount cannot be negative");
+        }
+        
         TenantDetails tenant = tenantRepository.findById(request.getTenantId())
             .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + request.getTenantId()));
 
@@ -69,21 +80,21 @@ public class RentService {
 
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
         // Save Rent
-        PropertyOwnerTransactionRequest transactionRequest = new PropertyOwnerTransactionRequest();
-        transactionRequest.setTenantId(request.getTenantId());
-        transactionRequest.setAmount(request.getAmount());
-        transactionRequest.setTransactionDate(request.getPaymentDate());
-        transactionRequest.setTransactionStatus("PAID");
-        transactionRequest.setPaymentId(request.getPaymentId());
-        transactionRequest.setPropertyId(user.getId());
-        transactionRequest.setPropertyOwnerId(user.getId());
-        transactionRequest.setTenantId(tenant.getId());
+        PropertyOwnerTransactionDetails transactionDetails = new PropertyOwnerTransactionDetails();
+        transactionDetails.setTenantId(tenant.getId());
+        transactionDetails.setAmount(request.getAmount());
+        transactionDetails.setTransactionDate(request.getPaymentDate());
+        transactionDetails.setTransactionStatus("PAID");
+        transactionDetails.setPaymentId(request.getPaymentId());
+        transactionDetails.setPropertyId(user.getId());
+        transactionDetails.setPropertyOwnerId(user.getId());
+        transactionRepository.save(transactionDetails);
         return rentRepository.save(rent);
     }
 
     public Rent updateRent(Long id, Rent updatedRent) {
         Rent rent = rentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Rent record not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Rent record not found with id: " + id));
 
         rent.setAmount(updatedRent.getAmount());
         rent.setDueDate(updatedRent.getDueDate());
@@ -97,13 +108,16 @@ public class RentService {
     }
 
     public void deleteRent(Long id) {
+        if (!rentRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Rent record not found with id: " + id);
+        }
         rentRepository.deleteById(id);
     }
 
     public List<Rent> getRentByTenant(Long tenantId) {
         User user = Utils.getCurrentAuthenticatedUser(userRepository);
         if (user == null) {
-            return null;
+            throw new IllegalArgumentException("User not authenticated");
         }
 
         List<Rent> existingRents = rentRepository.findByTenantId(tenantId);
@@ -127,6 +141,12 @@ public class RentService {
                 onboardingDateStr = tenantUser.get().dateOfOnboarding();
             }
         }
+        
+        // Validate onboarding date string
+        if (onboardingDateStr == null || onboardingDateStr.length() < 7) {
+            throw new IllegalArgumentException("Invalid onboarding date format");
+        }
+        
         YearMonth start = YearMonth.parse(onboardingDateStr.substring(0, 7));
         YearMonth end = YearMonth.now();
 

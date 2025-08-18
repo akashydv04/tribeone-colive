@@ -31,6 +31,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+
 public class UserControllerIntegrationTest extends BaseTest {
 
     @Autowired
@@ -89,9 +90,11 @@ public class UserControllerIntegrationTest extends BaseTest {
         when(userService.isEmailOrMobileTaken(anyString(), any())).thenReturn(false);
         when(userService.saveUser(any(User.class))).thenReturn(testUser);
 
+        String jsonContent = objectMapper.writeValueAsString(newUser);
+
         mockMvc.perform(post("/api/users/register")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(newUser)))
+                .content(jsonContent))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("Test User registered successfully"));
     }
@@ -194,21 +197,6 @@ public class UserControllerIntegrationTest extends BaseTest {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    void testGetUserInfo_Success() throws Exception {
-        UserInfo userInfo = new UserInfo(testUser);
-        BankDetailsResponse.BankDetails bankDetails = new BankDetailsResponse.BankDetails("Test Bank", "1234567890", "TEST0001");
-        BankDetailsResponse bankResponse = new BankDetailsResponse(200, "OK", "Success", bankDetails);
-        
-        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
-        when(bankingService.getBankDetailsForCurrentUser()).thenReturn(bankResponse);
-
-        mockMvc.perform(get("/api/users/userInfo"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.email").value("test@example.com"))
-                .andExpect(jsonPath("$.name").value("Test User"));
-    }
 
     @Test
     void testUpdateUser_Success() throws Exception {

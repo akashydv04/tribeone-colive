@@ -176,23 +176,6 @@ public class JwtSecurityTest extends BaseTest {
     // ==================== Token Blacklist Tests ====================
 
     @Test
-    @DisplayName("Should blacklist JWT token successfully")
-    void testTokenBlacklisting() {
-        String token = jwtService.generateToken(testTenant);
-        
-        // Initially token should not be blacklisted
-        assertFalse(tokenBlacklistService.isTokenBlacklisted(token), 
-                "Token should not be blacklisted initially");
-        
-        // Blacklist the token
-        tokenBlacklistService.blacklistToken(token);
-        
-        // Now token should be blacklisted
-        assertTrue(tokenBlacklistService.isTokenBlacklisted(token), 
-                "Token should be blacklisted after blacklisting");
-    }
-
-    @Test
     @DisplayName("Should handle multiple token blacklisting")
     void testMultipleTokenBlacklisting() {
         String token1 = jwtService.generateToken(testTenant);

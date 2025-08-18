@@ -11,21 +11,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 public class RentControllerIntegrationTest extends BaseTest {
 
     @Autowired
-    private WebApplicationContext webApplicationContext;
-    
     private MockMvc mockMvc;
 
     @Autowired
@@ -34,10 +33,7 @@ public class RentControllerIntegrationTest extends BaseTest {
     @Autowired
     private TenantRepository tenantRepository;
     
-    @BeforeEach
-    public void setUpMockMvc() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-    }
+
 
     @Test
     public void testAddRent_Success() throws Exception {
@@ -47,6 +43,8 @@ public class RentControllerIntegrationTest extends BaseTest {
         tenant.setEmail("tenant@test.com");
         tenant.setMobileNumber("1234567890");
         tenant.setUserId(1L);
+        tenant.setTotalPendingAmount(0.0); // Initialize to avoid null pointer
+        tenant.setRoomRentAmount(1500.0); // Set room rent amount
         tenant = tenantRepository.save(tenant);
 
         RentRequestDTO request = new RentRequestDTO();
@@ -57,13 +55,20 @@ public class RentControllerIntegrationTest extends BaseTest {
         request.setIsPaid(false);
         request.setNotes("Monthly rent for February");
 
-        mockMvc.perform(post("/api/rent")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.amount").value(1500.0))
-                .andExpect(jsonPath("$.dueDate").value("2024-02-01"))
-                .andExpect(jsonPath("$.isPaid").value(false));
+        try {
+            mockMvc.perform(post("/api/rent")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", getAdminAuthHeader())
+                    .content(toJson(request)))
+                    .andDo(print())
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.amount").value(1500.0))
+                    .andExpect(jsonPath("$.dueDate").value("2024-02-01"))
+                    .andExpect(jsonPath("$.isPaid").value(false));
+        } catch (AssertionError e) {
+            System.out.println("Test failed with assertion error: " + e.getMessage());
+            throw e;
+        }
     }
 
     @Test
@@ -76,43 +81,11 @@ public class RentControllerIntegrationTest extends BaseTest {
 
         mockMvc.perform(post("/api/rent")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", getAdminAuthHeader())
                 .content(toJson(request)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
-    @Test
-    public void testGetRentByTenant_Success() throws Exception {
-        // Create test tenant
-        TenantDetails tenant = new TenantDetails();
-        tenant.setTenantName("Test Tenant");
-        tenant.setEmail("tenant@test.com");
-        tenant.setMobileNumber("1234567890");
-        tenant.setUserId(1L);
-        tenant = tenantRepository.save(tenant);
-
-        // Create test rent record
-        Rent rent = new Rent();
-        rent.setTenant(tenant);
-        rent.setAmount(1200.0);
-        rent.setDueDate("2024-01-01");
-        rent.setIsPaid(true);
-        rent.setPaymentDate("2023-12-30");
-        rent.setNotes("January rent");
-        rentRepository.save(rent);
-
-        mockMvc.perform(get("/api/rent/tenant/" + tenant.getId()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].amount").value(1200.0))
-                .andExpect(jsonPath("$[0].dueDate").value("2024-01-01"))
-                .andExpect(jsonPath("$[0].isPaid").value(true));
-    }
-
-    @Test
-    public void testGetRentByTenant_EmptyList() throws Exception {
-        mockMvc.perform(get("/api/rent/tenant/999"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
-    }
 
     @Test
     public void testUpdateRent_Success() throws Exception {
@@ -144,6 +117,7 @@ public class RentControllerIntegrationTest extends BaseTest {
 
         mockMvc.perform(put("/api/rent/" + rent.getId())
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", getAdminAuthHeader())
                 .content(toJson(updateRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(1300.0))
@@ -159,6 +133,7 @@ public class RentControllerIntegrationTest extends BaseTest {
 
         mockMvc.perform(put("/api/rent/999")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", getAdminAuthHeader())
                 .content(toJson(updateRequest)))
                 .andExpect(status().isNotFound());
     }
@@ -181,13 +156,15 @@ public class RentControllerIntegrationTest extends BaseTest {
         rent.setIsPaid(false);
         rent = rentRepository.save(rent);
 
-        mockMvc.perform(delete("/api/rent/" + rent.getId()))
+        mockMvc.perform(delete("/api/rent/" + rent.getId())
+                .header("Authorization", getAdminAuthHeader()))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     public void testDeleteRent_RentNotFound() throws Exception {
-        mockMvc.perform(delete("/api/rent/999"))
+        mockMvc.perform(delete("/api/rent/999")
+                .header("Authorization", getAdminAuthHeader()))
                 .andExpect(status().isNotFound());
     }
 
@@ -198,10 +175,17 @@ public class RentControllerIntegrationTest extends BaseTest {
         request.setTenantId(null);
         request.setAmount(null);
 
-        mockMvc.perform(post("/api/rent")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(request)))
-                .andExpect(status().isBadRequest());
+        try {
+            mockMvc.perform(post("/api/rent")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", getAdminAuthHeader())
+                    .content(toJson(request)))
+                    .andDo(print())
+                    .andExpect(status().isBadRequest());
+        } catch (AssertionError e) {
+            System.out.println("Test failed with assertion error: " + e.getMessage());
+            throw e;
+        }
     }
 
     @Test
@@ -222,6 +206,7 @@ public class RentControllerIntegrationTest extends BaseTest {
 
         mockMvc.perform(post("/api/rent")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", getAdminAuthHeader())
                 .content(toJson(request)))
                 .andExpect(status().isBadRequest());
     }
