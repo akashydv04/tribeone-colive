@@ -6,6 +6,8 @@ import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.LoginUserDto;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.exception.UserAlreadyExistsException;
+import com.tribe.onecolive.exception.InvalidCredentialsException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.mockito.InjectMocks;
@@ -48,13 +50,17 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should successfully register a new user")
     void testRegisterUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         RegisterUserDto registerDto = new RegisterUserDto();
         registerDto.setEmail("newuser@test.com");
         registerDto.setFullName("New User");
         registerDto.setMobileNumber("9876543210");
         registerDto.setPassword("password123");
+        
+        // Set roles for the registration DTO
+        Set<Role> registerRoles = new HashSet<>();
+        registerRoles.add(Role.TENANT);
+        registerDto.setRoles(registerRoles);
 
         when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
         when(userRepository.findByMobileNumber(anyString())).thenReturn(Optional.empty());
@@ -92,7 +98,6 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should throw exception when email already exists")
     void testRegisterUser_EmailAlreadyExists() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         RegisterUserDto registerDto = new RegisterUserDto();
         registerDto.setEmail("existing@test.com");
@@ -106,7 +111,7 @@ class AuthenticationServiceTest extends BaseTest {
         when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(existingUser));
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(UserAlreadyExistsException.class, () -> {
             authenticationService.signup(registerDto);
         });
         
@@ -118,7 +123,6 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should throw exception when mobile number already exists")
     void testRegisterUser_MobileAlreadyExists() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         RegisterUserDto registerDto = new RegisterUserDto();
         registerDto.setEmail("newuser@test.com");
@@ -133,7 +137,7 @@ class AuthenticationServiceTest extends BaseTest {
         when(userRepository.findByMobileNumber(anyString())).thenReturn(Optional.of(existingUser));
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(UserAlreadyExistsException.class, () -> {
             authenticationService.signup(registerDto);
         });
         
@@ -183,7 +187,6 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should throw exception when user not found during authentication")
     void testAuthenticateUser_UserNotFound() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         LoginUserDto loginDto = new LoginUserDto();
         loginDto.setEmailOrMobile("nonexistent@test.com");
@@ -192,9 +195,10 @@ class AuthenticationServiceTest extends BaseTest {
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
             .thenReturn(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrMobile(), loginDto.getPassword()));
         when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
+        when(userRepository.findByMobileNumber(anyString())).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(InvalidCredentialsException.class, () -> {
             authenticationService.authenticate(loginDto);
         });
         
@@ -206,7 +210,6 @@ class AuthenticationServiceTest extends BaseTest {
     @DisplayName("Should throw exception when authentication fails")
     void testAuthenticateUser_BadCredentials() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         LoginUserDto loginDto = new LoginUserDto();
         loginDto.setEmailOrMobile("user@test.com");

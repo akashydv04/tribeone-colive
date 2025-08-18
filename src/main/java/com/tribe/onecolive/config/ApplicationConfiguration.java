@@ -11,6 +11,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.model.User;
+import java.util.Optional;
 
 @Configuration
 public class ApplicationConfiguration {
@@ -22,8 +24,17 @@ public class ApplicationConfiguration {
 
     @Bean
     UserDetailsService userDetailsService() {
-        return username -> userRepository.findByEmail(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return username -> {
+            // Try to find user by email first, then by mobile number
+            Optional<User> user = userRepository.findByEmail(username);
+            if (user.isEmpty()) {
+                user = userRepository.findByMobileNumber(username);
+            }
+            if (user.isEmpty()) {
+                throw new UsernameNotFoundException("User not found with email or mobile number: " + username);
+            }
+            return user.get();
+        };
     }
 
     @Bean

@@ -8,7 +8,9 @@ import com.tribe.onecolive.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +26,6 @@ import java.util.HashSet;
 @SpringBootTest
 @ActiveProfiles("test")
 @TestPropertySource(locations = "classpath:application-test.properties")
-@Transactional
 public abstract class BaseTest {
 
     @Autowired
@@ -38,6 +39,9 @@ public abstract class BaseTest {
 
     @Autowired
     protected PasswordEncoder passwordEncoder;
+
+    @Autowired
+    protected UserDetailsService userDetailsService;
 
     // Test user constants
     protected static final String TEST_ADMIN_EMAIL = "admin@test.com";
@@ -60,7 +64,7 @@ public abstract class BaseTest {
     protected String tenantToken;
 
     @BeforeEach
-    void setUp() {
+    protected void setUp() {
         setupTestUsers();
         generateTokens();
     }
@@ -69,28 +73,32 @@ public abstract class BaseTest {
      * Set up test users with different roles
      */
     private void setupTestUsers() {
-        // Create test admin
-        testAdmin = createTestUser(TEST_ADMIN_EMAIL, "Admin User", Role.APP_ADMIN, "1234567890");
-        
-        // Create test manager
-        testManager = createTestUser(TEST_MANAGER_EMAIL, "Manager User", Role.APP_MANAGER, "1234567891");
-        
-        // Create test property owner
-        testOwner = createTestUser(TEST_OWNER_EMAIL, "Property Owner", Role.PROPERTY_OWNER, "1234567892");
-        
-        // Create test tenant
-        testTenant = createTestUser(TEST_TENANT_EMAIL, "Tenant User", Role.TENANT, "1234567893");
+        // Create and save test users to database for authentication
+        testAdmin = createAndSaveTestUser(TEST_ADMIN_EMAIL, "Admin User", Role.APP_ADMIN, "1234567890");
+        testManager = createAndSaveTestUser(TEST_MANAGER_EMAIL, "Manager User", Role.APP_MANAGER, "1234567891");
+        testOwner = createAndSaveTestUser(TEST_OWNER_EMAIL, "Property Owner", Role.PROPERTY_OWNER, "1234567892");
+        testTenant = createAndSaveTestUser(TEST_TENANT_EMAIL, "Tenant User", Role.TENANT, "1234567893");
     }
 
     /**
-     * Create a test user with the given parameters
+     * Create and save a test user to database
      */
-    private User createTestUser(String email, String name, Role role, String mobile) {
+    private User createAndSaveTestUser(String email, String name, Role role, String mobile) {
+        // Check if user already exists
         Optional<User> existingUser = userRepository.findByEmail(email);
         if (existingUser.isPresent()) {
-            return existingUser.get();
+            User user = existingUser.get();
+            // Ensure roles are set for existing user
+            if (user.getRoles().isEmpty()) {
+                Set<Role> roles = new HashSet<>();
+                roles.add(role);
+                user.setRoles(roles);
+                user.setLoggedInRole(role.toString());
+                return userRepository.save(user);
+            }
+            return user;
         }
-
+        
         User user = new User();
         user.setEmail(email);
         user.setName(name);
@@ -99,18 +107,34 @@ public abstract class BaseTest {
         user.setRoles(roles);
         user.setMobileNumber(mobile);
         user.setPassword(passwordEncoder.encode(TEST_PASSWORD));
+        user.setGender("Male");
+        user.setDateOfBirth("1990-01-01");
+        user.setNewUser(false);
+        user.setDateOfOnboarding("2024-01-01");
+        user.setLoggedInRole(role.toString());
         
         return userRepository.save(user);
     }
+    
+
 
     /**
-     * Generate JWT tokens for all test users
+     * Generate JWT tokens for test users
      */
     private void generateTokens() {
-        adminToken = jwtService.generateToken(testAdmin);
-        managerToken = jwtService.generateToken(testManager);
-        ownerToken = jwtService.generateToken(testOwner);
-        tenantToken = jwtService.generateToken(testTenant);
+        // Use the saved test users for token generation
+        if (testAdmin != null) {
+            adminToken = jwtService.generateToken((UserDetails) testAdmin);
+        }
+        if (testManager != null) {
+            managerToken = jwtService.generateToken((UserDetails) testManager);
+        }
+        if (testOwner != null) {
+            ownerToken = jwtService.generateToken((UserDetails) testOwner);
+        }
+        if (testTenant != null) {
+            tenantToken = jwtService.generateToken((UserDetails) testTenant);
+        }
     }
 
     /**

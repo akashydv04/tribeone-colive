@@ -1,11 +1,6 @@
 package com.tribe.onecolive.model.property;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import jakarta.persistence.*;
-
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 
 @Entity
 @Table(name = "list_property", indexes = {

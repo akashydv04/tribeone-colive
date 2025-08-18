@@ -65,12 +65,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             final String userEmail = jwtService.extractUsername(jwt);
+            System.err.println("JWT Filter - Extracted username: " + userEmail);
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
             if (userEmail != null && authentication == null) {
+                System.err.println("JWT Filter - Loading user details for: " + userEmail);
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+                System.err.println("JWT Filter - Loaded user details: " + userDetails.getUsername() + ", authorities: " + userDetails.getAuthorities());
 
                 if (jwtService.isTokenValid(jwt, userDetails)) {
+                    System.err.println("JWT Filter - Token is valid, setting authentication");
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
@@ -79,12 +83,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                    System.err.println("JWT Filter - Authentication set successfully");
+                } else {
+                    System.err.println("JWT Filter - Token validation failed");
                 }
             }
 
             filterChain.doFilter(request, response);
         } catch (Exception exception) {
-            handlerExceptionResolver.resolveException(request, response, null, exception);
+            System.err.println("JWT Filter - Exception occurred: " + exception.getClass().getSimpleName() + ": " + exception.getMessage());
+            exception.printStackTrace();
+            
+            // Return 401 Unauthorized for JWT-related exceptions
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"message\": \"Authentication failed.\", \"error\": \"" + exception.getMessage() + "\"}");
+            return;
         }
     }
 }

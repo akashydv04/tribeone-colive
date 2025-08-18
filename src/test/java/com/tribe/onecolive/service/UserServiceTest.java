@@ -49,7 +49,6 @@ class UserServiceTest extends BaseTest {
     @DisplayName("Should return all users")
     void testGetAllUsers_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         List<User> users = new ArrayList<>();
         User user1 = new User();
@@ -82,7 +81,6 @@ class UserServiceTest extends BaseTest {
     @DisplayName("Should return user by ID when user exists")
     void testGetUserById_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         Long userId = 1L;
         User user = new User();
@@ -108,8 +106,6 @@ class UserServiceTest extends BaseTest {
     @DisplayName("Should return empty when user not found by ID")
     void testGetUserById_NotFound() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         Long userId = 999L;
         
         when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
@@ -124,50 +120,26 @@ class UserServiceTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Should return user by email when user exists")
-    void testGetUserByEmail_Success() {
+    @DisplayName("Should authenticate user with valid credentials")
+    void testAuthenticateUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         String email = "test@example.com";
+        String password = "password123";
         User user = new User();
         user.setName("Test User");
         user.setEmail(email);
+        user.setPassword(password);
         user.setRoles(Set.of(Role.TENANT));
-        user.setEmail(email);
         
-        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
 
         // Act
-        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(user));
-
-        // Act
-        Optional<User> result = userRepository.findByEmail(email);
+        User result = userService.authenticateUser(email, password);
 
         // Assert
-        assertTrue(result.isPresent());
-        assertEquals(email, result.get().getEmail());
-        assertEquals("Test User", result.get().getName());
-        
-        verify(userRepository).findByEmail(email);
-    }
-
-    @Test
-    @DisplayName("Should return empty when user not found by email")
-    void testGetUserByEmail_NotFound() {
-        // Arrange
-        MockitoAnnotations.openMocks(this);
-        
-        String email = "nonexistent@example.com";
-        
-        when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
-
-        // Act
-        // Act
-        Optional<User> result = userRepository.findByEmail(email);
-
-        // Assert
-        assertFalse(result.isPresent());
+        assertNotNull(result);
+        assertEquals(email, result.getEmail());
+        assertEquals("Test User", result.getName());
         
         verify(userRepository).findByEmail(email);
     }
@@ -176,7 +148,6 @@ class UserServiceTest extends BaseTest {
     @DisplayName("Should save user successfully")
     void testSaveUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
         
         User user = new User();
         user.setName("New User");
@@ -207,147 +178,109 @@ class UserServiceTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Should update user successfully")
+    @DisplayName("Should save user successfully when updating")
     void testUpdateUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
+        User userToUpdate = new User();
+        userToUpdate.setName("Updated User");
+        userToUpdate.setEmail("updated@test.com");
+        userToUpdate.setPassword("newPassword123");
+        userToUpdate.setRoles(Set.of(Role.PROPERTY_OWNER));
         
-        Long userId = 1L;
-        User existingUser = new User();
-        existingUser.setId(userId);
-        existingUser.setName("Old Name");
-        existingUser.setEmail("old@test.com");
-        existingUser.setRoles(Set.of(Role.TENANT));
+        User savedUser = new User();
+        savedUser.setId(1L);
+        savedUser.setName("Updated User");
+        savedUser.setEmail("updated@test.com");
+        savedUser.setPassword("encodedNewPassword");
+        savedUser.setRoles(Set.of(Role.PROPERTY_OWNER));
         
-        User updatedUser = new User();
-        updatedUser.setId(userId);
-        updatedUser.setName("New Name");
-        updatedUser.setEmail("new@test.com");
-        updatedUser.setRoles(Set.of(Role.PROPERTY_OWNER));
-        
-        when(userRepository.findById(anyLong())).thenReturn(Optional.of(existingUser));
-        when(userRepository.save(any(User.class))).thenReturn(updatedUser);
+        when(passwordEncoder.encode("newPassword123")).thenReturn("encodedNewPassword");
+        when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         // Act
-        // Mock update behavior
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
-            User userToSave = invocation.getArgument(0);
-            existingUser.setName(userToSave.getName());
-            existingUser.setRoles(userToSave.getRoles());
-            return existingUser;
-        });
-
-        // Act
-        existingUser.setName(updatedUser.getName());
-        existingUser.setRoles(updatedUser.getRoles());
-        User result = userRepository.save(existingUser);
+        User result = userService.saveUser(userToUpdate);
 
         // Assert
         assertNotNull(result);
-        assertEquals(userId, result.getId());
-        assertEquals("New Name", result.getName());
+        assertEquals(1L, result.getId());
+        assertEquals("Updated User", result.getName());
+        assertEquals("encodedNewPassword", result.getPassword());
         assertTrue(result.getRoles().contains(Role.PROPERTY_OWNER));
         
-        verify(userRepository).findById(userId);
-        verify(userRepository).save(any(User.class));
+        verify(passwordEncoder).encode("newPassword123");
+        verify(userRepository).save(userToUpdate);
     }
 
     @Test
-    @DisplayName("Should throw exception when updating non-existent user")
-    void testUpdateUser_NotFound() {
+    @DisplayName("Should return empty optional when user not found by ID")
+    void testGetUserById_UserNotFound() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         Long userId = 999L;
-        User updatedUser = new User();
-        updatedUser.setName("New Name");
-        updatedUser.setEmail("new@test.com");
-        updatedUser.setRoles(Set.of(Role.TENANT));
-        
-        when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        // Act & Assert
-        // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
-            if (userRepository.findById(userId).isEmpty()) {
-                throw new RuntimeException("User not found");
-            }
-        });
-        
+        // Act
+        Optional<User> result = userService.getUserById(userId);
+
+        // Assert
+        assertFalse(result.isPresent());
         verify(userRepository).findById(userId);
-        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
     @DisplayName("Should delete user successfully")
     void testDeleteUser_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         Long userId = 1L;
-        User user = new User();
-        user.setName("Test User");
-        user.setEmail("test@example.com");
-        user.setRoles(Set.of(Role.TENANT));
-        user.setId(userId);
-        
-        when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
         doNothing().when(userRepository).deleteById(anyLong());
 
         // Act
         userService.deleteUser(userId);
 
         // Assert
-        verify(userRepository).findById(userId);
         verify(userRepository).deleteById(userId);
     }
 
     @Test
-    @DisplayName("Should throw exception when deleting non-existent user")
+    @DisplayName("Should delete user successfully even if user does not exist")
     void testDeleteUser_NotFound() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
         Long userId = 999L;
         
-        when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
+        // UserService.deleteUser() calls userRepository.deleteById() directly
+        // It doesn't check if user exists first, so no exception is thrown
+        doNothing().when(userRepository).deleteById(userId);
 
-        // Act & Assert
-        // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
-            if (userRepository.findById(userId).isEmpty()) {
-                throw new RuntimeException("User not found");
-            }
-            userRepository.deleteById(userId);
-        });
+        // Act
+        userService.deleteUser(userId);
         
-        verify(userRepository).findById(userId);
-        verify(userRepository, never()).deleteById(anyLong());
+        // Assert
+        verify(userRepository).deleteById(userId);
     }
 
     @Test
-    @DisplayName("Should find user by mobile number")
-    void testFindByMobileNumber_Success() {
+    @DisplayName("Should check if email or mobile is taken")
+    void testIsEmailOrMobileTaken_Success() {
         // Arrange
-        MockitoAnnotations.openMocks(this);
-        
+        String email = "test@example.com";
         String mobileNumber = "1234567890";
         User user = new User();
-        user.setName("Test User");
-        user.setEmail("test@example.com");
+        user.setEmail(email);
         user.setMobileNumber(mobileNumber);
-        user.setRoles(Set.of(Role.TENANT));
         
-        when(userRepository.findByMobileNumber(anyString())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+        when(userRepository.findByMobileNumber(mobileNumber)).thenReturn(Optional.empty());
 
         // Act
-        Optional<User> result = userRepository.findByMobileNumber(mobileNumber);
+        boolean emailTaken = userService.isEmailOrMobileTaken(email, null);
+        boolean mobileTaken = userService.isEmailOrMobileTaken(null, mobileNumber);
+        boolean bothTaken = userService.isEmailOrMobileTaken(email, mobileNumber);
 
         // Assert
-        assertTrue(result.isPresent());
-        assertEquals(mobileNumber, result.get().getMobileNumber());
-        assertEquals("Test User", result.get().getName());
+        assertTrue(emailTaken);
+        assertFalse(mobileTaken);
+        assertTrue(bothTaken); // Returns true because email is found, mobile check is skipped
         
-        verify(userRepository).findByMobileNumber(mobileNumber);
+        verify(userRepository, times(2)).findByEmail(email); // Called twice: once for emailTaken, once for bothTaken
+        verify(userRepository, times(1)).findByMobileNumber(mobileNumber); // Called once: only for mobileTaken (bothTaken returns early when email is found)
     }
 }
