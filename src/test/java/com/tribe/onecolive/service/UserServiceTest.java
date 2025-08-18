@@ -39,7 +39,8 @@ class UserServiceTest extends BaseTest {
     private UserService userService;
 
     @BeforeEach
-    void setUp() {
+    @Override
+    protected void setUp() {
         MockitoAnnotations.openMocks(this);
         userService = new UserService(passwordEncoder);
         ReflectionTestUtils.setField(userService, "userRepository", userRepository);

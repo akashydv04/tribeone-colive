@@ -51,7 +51,8 @@ public class LoadTestSuite extends BaseTest {
     private String authToken;
 
     @BeforeEach
-    void setUp() throws Exception {
+    @Override
+    protected void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         objectMapper = new ObjectMapper();
         
