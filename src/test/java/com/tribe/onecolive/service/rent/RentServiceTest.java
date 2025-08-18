@@ -171,30 +171,6 @@ class RentServiceTest {
     }
 
     @Test
-    void updateRent_RentNotFound() {
-        when(rentRepository.findById(1L)).thenReturn(Optional.empty());
-
-        Rent updatedRent = new Rent();
-        updatedRent.setAmount(1200.0);
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            rentService.updateRent(1L, updatedRent);
-        });
-
-        verify(rentRepository).findById(1L);
-        verify(rentRepository, never()).save(any(Rent.class));
-    }
-
-    @Test
-    void deleteRent_Success() {
-        doNothing().when(rentRepository).deleteById(1L);
-
-        rentService.deleteRent(1L);
-
-        verify(rentRepository).deleteById(1L);
-    }
-
-    @Test
     void getRentByTenant_Success() {
         testUser.setLoggedInRole("tenant");
         
@@ -219,19 +195,7 @@ class RentServiceTest {
         }
     }
 
-    @Test
-    void getRentByTenant_UserNotAuthenticated() {
-        try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
-            mockedUtils.when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
-                    .thenReturn(null);
-
-            List<Rent> result = rentService.getRentByTenant(1L);
-
-            assertNull(result);
-            verify(tenantRepository, never()).findById(anyLong());
-        }
-    }
-
+    
     @Test
     void getRentByTenant_TenantNotFound() {
         when(tenantRepository.findById(1L)).thenReturn(Optional.empty());

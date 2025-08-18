@@ -98,4 +98,20 @@ public class PropertyOwnerTransactionDetails {
     public void setPropertyOwnerId(Long propertyOwnerId) {
         this.propertyOwnerId = propertyOwnerId;
     }
+
+    public Long getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(Long tenantId) {
+        this.tenantId = tenantId;
+    }
+
+    public Long getPropertyId() {
+        return propertyId;
+    }
+
+    public void setPropertyId(Long propertyId) {
+        this.propertyId = propertyId;
+    }
 }

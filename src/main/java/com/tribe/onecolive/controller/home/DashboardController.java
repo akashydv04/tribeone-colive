@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -17,11 +18,14 @@ public class DashboardController {
 
     @GetMapping("/tenant/dashboard/{tenantId}")
     public ResponseEntity<TenantDashboardResponse> getTenantDashboardDetails(@PathVariable Long tenantId) {
-        // Implementation of tenant dashboard logic
-        // ...
-        TenantDashboardResponse tenantDashboardResponse = new TenantDashboardResponse();
-        tenantDashboardResponse = dashboardService.getTenantDashboardResponse(tenantId);
-        return ResponseEntity.ok(tenantDashboardResponse);
+        try {
+            TenantDashboardResponse tenantDashboardResponse = dashboardService.getTenantDashboardResponse(tenantId);
+            return ResponseEntity.ok(tenantDashboardResponse);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
     
     

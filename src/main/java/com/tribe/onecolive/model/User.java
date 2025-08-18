@@ -162,6 +162,7 @@ public class User implements UserDetails {
                 .collect(Collectors.toList());
     }
 
+    @JsonIgnore
     @Override
     public String getUsername() {
         return (email != null && !email.isEmpty()) ? email : mobileNumber;
