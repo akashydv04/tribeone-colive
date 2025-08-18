@@ -46,7 +46,8 @@ class BankingServiceTest extends BaseTest {
     private User testUser;
 
     @BeforeEach
-    void setUp() {
+    @Override
+    protected void setUp() {
         testUser = new User();
         testUser.setId(1L);
         testUser.setEmail("test@example.com");
