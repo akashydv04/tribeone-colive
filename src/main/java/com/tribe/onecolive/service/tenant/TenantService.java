@@ -58,6 +58,9 @@ public class TenantService {
         details.setUserId(user.getId());
         details.setRoomId(addTenantRequest.getRoomId());
         details.setRoomOccupancy(addTenantRequest.getRoomOccupancy());
+        details.setRoomRentAmount(addTenantRequest.getRentAmount() == null ? 0.0 : addTenantRequest.getRentAmount());
+        details.setTotalPendingAmount(addTenantRequest.getRentAmount() == null ? 0.0 : addTenantRequest.getRentAmount());
+        details.setIsRentPaid(false);
 
         if(isTenantExists(addTenantRequest)){
             details.setId(tenantId);

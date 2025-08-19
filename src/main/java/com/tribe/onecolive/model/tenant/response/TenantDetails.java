@@ -149,13 +149,13 @@ public class TenantDetails {
     }
 
     public Double getRoomRentAmount() {
-        return roomRentAmount;
+        return roomRentAmount == null ? 0.0 : roomRentAmount;
     }
     public void setRoomRentAmount(Double roomRentAmount) {
         this.roomRentAmount = roomRentAmount;
     }
     public Double getTotalPendingAmount() {
-        return totalPendingAmount;
+        return totalPendingAmount == null ? 0.0 : totalPendingAmount;
     }
     public void setTotalPendingAmount(Double totalPendingAmount) {
         this.totalPendingAmount = totalPendingAmount;

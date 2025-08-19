@@ -78,11 +78,13 @@ public class RentControllerIntegrationTest extends BaseTest {
         request.setAmount(1500.0);
         request.setDueDate("2024-02-01");
         request.setIsPaid(false);
+        request.setNotes("Monthly rent for February");
 
         mockMvc.perform(post("/api/rent")
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", getAdminAuthHeader())
                 .content(toJson(request)))
+                .andDo(print())
                 .andExpect(status().isNotFound());
     }
 

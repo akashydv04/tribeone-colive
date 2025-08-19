@@ -19,9 +19,11 @@ import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.CommonSuccessResponse;
 import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.AuthenticationService;
 import com.tribe.onecolive.service.EmailService;
 import com.tribe.onecolive.service.tenant.TenantService;
@@ -48,6 +50,12 @@ public class TenantController {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private com.tribe.onecolive.service.rent.RentService rentService;
+
     @Operation(summary = "Add new tenant", description = "Create a new tenant and register them in the system")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "Tenant created successfully",
@@ -67,6 +75,15 @@ public class TenantController {
         roles.add(Role.TENANT);
         registerTenant.setRoles(roles);
         authenticationService.signup(registerTenant);
+        
+        // Initialize rent records for the new tenant
+        try {
+            rentService.initializeRentRecordsForNewTenant(saveTenant.getId());
+        } catch (Exception e) {
+            // Log the error but don't fail the tenant creation
+            System.err.println("Failed to initialize rent records for tenant: " + e.getMessage());
+        }
+        
         emailService.sendTenantOnboardingNotification(tenantRequest.getEmail());
 
         return new ResponseEntity<>(saveTenant, HttpStatus.CREATED);
@@ -104,7 +121,20 @@ public class TenantController {
 
     @GetMapping
     public ResponseEntity<List<TenantDetails>> getAllTenants() {
-        List<TenantDetails> tenants = tenantService.getAllTenantDetails();
+        // Get the currently authenticated user
+        User currentUser = Utils.getCurrentAuthenticatedUser(userRepository);
+        
+        List<TenantDetails> tenants;
+        
+        // Check if the user is a property owner
+        if (currentUser.getRoles().contains(Role.PROPERTY_OWNER)) {
+            // Property owners can only see their own tenants
+            tenants = tenantService.getTenantDetailsByCurrentUser();
+        } else {
+            // Other roles (like APP_ADMIN) can see all tenants
+            tenants = tenantService.getAllTenantDetails();
+        }
+        
         return new ResponseEntity<>(tenants, HttpStatus.OK);
     }
 
