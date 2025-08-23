@@ -6,10 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,7 +59,7 @@ public class PerformanceTestSuite {
         
         System.out.println("String Processing Performance:");
         System.out.println("Operations: " + SMALL_LOAD);
-        System.out.println("Average time: " + String.format("%.2f", avgTime / 1000) + " microseconds");
+        System.out.println("Average time: " + "%.2f".formatted(avgTime / 1000) + " microseconds");
         System.out.println("Max time: " + (maxTime / 1000) + " microseconds");
         
         // Performance assertions (string operations should be very fast)
@@ -97,7 +94,7 @@ public class PerformanceTestSuite {
         
         System.out.println("Collection Operations Performance:");
         System.out.println("Operations: " + SMALL_LOAD);
-        System.out.println("Average time: " + String.format("%.2f", avgTime / 1000) + " microseconds");
+        System.out.println("Average time: " + "%.2f".formatted(avgTime / 1000) + " microseconds");
         System.out.println("Max time: " + (maxTime / 1000) + " microseconds");
         
         // Performance assertions
@@ -148,8 +145,8 @@ public class PerformanceTestSuite {
         System.out.println("Concurrent Processing Performance:");
         System.out.println("Tasks: " + futures.size());
         System.out.println("Total time: " + totalTime + "ms");
-        System.out.println("Average task time: " + String.format("%.2f", avgTaskTime / 1000000) + "ms");
-        System.out.println("Throughput: " + String.format("%.2f", throughput) + " tasks/second");
+        System.out.println("Average task time: " + "%.2f".formatted(avgTaskTime / 1000000) + "ms");
+        System.out.println("Throughput: " + "%.2f".formatted(throughput) + " tasks/second");
         
         // Performance assertions
         assertTrue(throughput >= 10, "Throughput should be at least 10 tasks per second");
@@ -226,7 +223,7 @@ public class PerformanceTestSuite {
         for (int i = 0; i < 10; i++) {
             // Generate test data
             List<Integer> data = IntStream.range(0, MEDIUM_LOAD)
-                    .map(n -> (int) (Math.random() * MEDIUM_LOAD))
+                    .map(n -> (int) (ThreadLocalRandom.current().nextDouble() * MEDIUM_LOAD))
                     .boxed()
                     .toList();
             
@@ -252,8 +249,8 @@ public class PerformanceTestSuite {
         
         System.out.println("Algorithm Performance:");
         System.out.println("Data size: " + MEDIUM_LOAD);
-        System.out.println("Average sort time: " + String.format("%.2f", avgSortTime / 1000000) + "ms");
-        System.out.println("Average search time: " + String.format("%.2f", avgSearchTime / 1000) + " microseconds");
+        System.out.println("Average sort time: " + "%.2f".formatted(avgSortTime / 1000000) + "ms");
+        System.out.println("Average search time: " + "%.2f".formatted(avgSearchTime / 1000) + " microseconds");
         
         // Performance assertions
         assertTrue(avgSortTime < 50000000, "Average sort time should be under 50ms");

@@ -44,7 +44,7 @@ class TenantControllerIntegrationTest extends BaseTest {
         String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String email = "newtenant" + uniqueId + "@test.com";
         // Generate a 10-digit mobile number using only numeric characters
-        String mobileNumber = "98765" + String.format("%05d", Math.abs(uniqueId.hashCode() % 100000));
+        String mobileNumber = "98765" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000));
         
         System.out.println("Generated test data:");
         System.out.println("Email: " + email);
@@ -64,7 +64,7 @@ class TenantControllerIntegrationTest extends BaseTest {
         request.setRoomOccupancy("Single");
         request.setIncome(75000.0);
         request.setEmergencyContactName("Emergency Contact");
-        request.setEmergencyContactNumber("98766" + String.format("%05d", Math.abs(uniqueId.hashCode() % 100000)));
+        request.setEmergencyContactNumber("98766" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000)));
         request.setPropertyId(1L);
         request.setRoomNumber("101");
         request.setRentAmount(15000.0);

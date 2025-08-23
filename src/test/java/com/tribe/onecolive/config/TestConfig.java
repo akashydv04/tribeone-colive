@@ -41,7 +41,7 @@ public class TestConfig {
      */
     @Bean
     @Primary
-    public ObjectMapper testObjectMapper() {
+    ObjectMapper testObjectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.findAndRegisterModules();
         return mapper;
@@ -52,7 +52,7 @@ public class TestConfig {
      */
     @Bean
     @Primary
-    public JavaMailSender javaMailSender() {
+    JavaMailSender javaMailSender() {
         return new JavaMailSenderImpl();
     }
 

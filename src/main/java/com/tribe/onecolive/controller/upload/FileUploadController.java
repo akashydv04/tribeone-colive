@@ -9,7 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -21,14 +20,14 @@ public class FileUploadController {
     private static final String UPLOAD_DIR = "uploads/";
 
     @PostMapping
-    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<String> uploadFile(@RequestParam MultipartFile file) {
         if (file.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please select a file to upload.");
         }
 
         try {
             // Ensure the upload directory exists
-            Path uploadPath = Paths.get(UPLOAD_DIR);
+            Path uploadPath = Path.of(UPLOAD_DIR);
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
@@ -57,7 +56,7 @@ public class FileUploadController {
 
     @GetMapping("/{filename}")
     public ResponseEntity<byte[]> getFile(@PathVariable String filename) throws IOException {
-        Path filePath = Paths.get(UPLOAD_DIR + filename);
+        Path filePath = Path.of(UPLOAD_DIR + filename);
         
         if (!Files.exists(filePath)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
@@ -75,7 +74,7 @@ public class FileUploadController {
     public ResponseEntity<List<String>> getAllImages() throws IOException {
         List<String> imageFiles = new ArrayList<>();
 
-        try (Stream<Path> paths = Files.list(Paths.get(UPLOAD_DIR))) {
+        try (Stream<Path> paths = Files.list(Path.of(UPLOAD_DIR))) {
             paths.filter(Files::isRegularFile).forEach(path -> imageFiles.add(path.getFileName().toString()));
         }
 

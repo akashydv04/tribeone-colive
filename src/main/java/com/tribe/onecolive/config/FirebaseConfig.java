@@ -13,7 +13,7 @@ import java.io.IOException;
 public class FirebaseConfig {
 
     @Bean
-    public FirebaseApp initializeFirebaseApp() throws IOException {
+    FirebaseApp initializeFirebaseApp() throws IOException {
         String serviceAccountPath = System.getenv("FIREBASE_SERVICE_ACCOUNT_PATH");
         if (serviceAccountPath == null) {
             serviceAccountPath = "src/main/resources/firebaseService.json";
