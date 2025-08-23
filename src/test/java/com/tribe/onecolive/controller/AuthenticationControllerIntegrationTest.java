@@ -1,9 +1,7 @@
 package com.tribe.onecolive.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.model.*;
-import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.AuthenticationService;
 import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.PasswordResetService;

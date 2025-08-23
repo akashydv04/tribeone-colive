@@ -29,8 +29,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFoundException(UserNotFoundException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "User Not Found",
+            "Resource not found",
             ex.getMessage(),
+            "USER_NOT_FOUND",
             HttpStatus.NOT_FOUND.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
@@ -39,18 +40,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleUserAlreadyExistsException(UserAlreadyExistsException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "User Already Exists",
+            "User already exists",
             ex.getMessage(),
-            HttpStatus.BAD_REQUEST.value()
+            "USER_ALREADY_EXISTS",
+            HttpStatus.CONFLICT.value()
         );
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(InvalidCredentialsException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Invalid Credentials",
-            ex.getMessage(),
+            "Invalid credentials",
+            "The email or password you entered is incorrect.",
+            "INVALID_CREDENTIALS",
             HttpStatus.UNAUTHORIZED.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
@@ -59,8 +62,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentialsException(org.springframework.security.authentication.BadCredentialsException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Invalid Credentials",
-            "Authentication failed",
+            "Invalid credentials",
+            "The email or password you entered is incorrect.",
+            "BAD_CREDENTIALS",
             HttpStatus.UNAUTHORIZED.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
@@ -69,8 +73,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(org.springframework.security.core.AuthenticationException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Authentication Failed",
-            "Authentication failed",
+            "Session expired",
+            "Your session has expired. Please log in again.",
+            "TOKEN_EXPIRED",
             HttpStatus.UNAUTHORIZED.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
@@ -79,8 +84,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoHandlerFoundException(NoHandlerFoundException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Not Found",
-            "The requested URL was not found on this server.",
+            "Resource not found",
+            "The requested resource could not be found.",
+            "ENDPOINT_NOT_FOUND",
             HttpStatus.NOT_FOUND.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
@@ -101,8 +107,9 @@ public class GlobalExceptionHandler {
             .collect(Collectors.joining(", "));
             
         ErrorResponse errorResponse = new ErrorResponse(
-            "Validation Failed",
+            "Validation failed",
             errorMessage,
+            "VALIDATION_ERROR",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -115,8 +122,9 @@ public class GlobalExceptionHandler {
             .collect(Collectors.joining(", "));
             
         ErrorResponse errorResponse = new ErrorResponse(
-            "Validation Failed",
+            "Validation failed",
             errorMessage,
+            "CONSTRAINT_VIOLATION",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -125,8 +133,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Malformed JSON Request",
-            "Request body is missing or malformed",
+            "Invalid request format",
+            "The server response could not be processed.",
+            "INVALID_REQUEST_FORMAT",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -135,8 +144,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Missing Request Parameter",
+            "Missing required parameter",
             "Required parameter '" + ex.getParameterName() + "' is missing",
+            "MISSING_PARAMETER",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -145,8 +155,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Invalid Parameter Type",
+            "Invalid parameter type",
             "Parameter '" + ex.getName() + "' should be of type " + ex.getRequiredType().getSimpleName(),
+            "INVALID_PARAMETER_TYPE",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -155,8 +166,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Method Not Allowed",
+            "Method not allowed",
             "HTTP method '" + ex.getMethod() + "' is not supported for this endpoint",
+            "METHOD_NOT_ALLOWED",
             HttpStatus.METHOD_NOT_ALLOWED.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.METHOD_NOT_ALLOWED);
@@ -165,8 +177,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Access Denied",
-            "You do not have permission to access this resource",
+            "Access forbidden",
+            "You do not have permission to perform this action.",
+            "ACCESS_DENIED",
             HttpStatus.FORBIDDEN.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
@@ -175,8 +188,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
-            "Invalid Request",
+            "Invalid argument",
             ex.getMessage(),
+            "INVALID_ARGUMENT",
             HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -184,21 +198,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex, WebRequest request) {
-        // Handle authentication-related runtime exceptions
+        // Check if the exception message indicates authentication failure
         if (ex.getMessage() != null && ex.getMessage().contains("User not authenticated")) {
             ErrorResponse errorResponse = new ErrorResponse(
-                "Unauthorized",
-                "Authentication required",
+                "Session expired",
+                "Your session has expired. Please log in again.",
+                "TOKEN_EXPIRED",
                 HttpStatus.UNAUTHORIZED.value()
             );
             return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
         }
         
-        // Handle other runtime exceptions as internal server errors
-        ex.printStackTrace();
         ErrorResponse errorResponse = new ErrorResponse(
-            "Internal Server Error",
-            "An unexpected error occurred: " + ex.getMessage(),
+            "An unexpected error occurred",
+            ex.getMessage() != null ? ex.getMessage() : "Unknown error",
+            "INTERNAL_SERVER_ERROR",
             HttpStatus.INTERNAL_SERVER_ERROR.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -210,8 +224,9 @@ public class GlobalExceptionHandler {
         ex.printStackTrace();
         
         ErrorResponse errorResponse = new ErrorResponse(
-            "Internal Server Error",
-            "An unexpected error occurred: " + ex.getMessage(),
+            "An unexpected error occurred",
+            ex.getMessage() != null ? ex.getMessage() : "Unknown error",
+            "INTERNAL_SERVER_ERROR",
             HttpStatus.INTERNAL_SERVER_ERROR.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -220,8 +235,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePostNotFoundException(PostNotFoundException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "Resource not found",
                 ex.getMessage(),
-                request.getDescription(false),
+                "POST_NOT_FOUND",
                 HttpStatus.NOT_FOUND.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
@@ -230,39 +246,42 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidPostDataException.class)
     public ResponseEntity<ErrorResponse> handleInvalidPostDataException(InvalidPostDataException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "Invalid post data",
                 ex.getMessage(),
-                request.getDescription(false),
+                "INVALID_POST_DATA",
                 HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(NewUserNotAllowedException.class)
-    public ResponseEntity<Object> handleNewUserNotAllowedException(NewUserNotAllowedException ex) {
+    public ResponseEntity<ErrorResponse> handleNewUserNotAllowedException(NewUserNotAllowedException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "New user registration not allowed",
                 ex.getMessage(),
-                "",
-                HttpStatus.BAD_REQUEST.value()
+                "NEW_USER_NOT_ALLOWED",
+                HttpStatus.FORBIDDEN.value()
         );
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(errorResponse);
+        return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(MaxLimitException.class)
     public ResponseEntity<ErrorResponse> handleMaximumLimitException(MaxLimitException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "Maximum limit exceeded",
                 ex.getMessage(),
-                request.getDescription(false),
-                HttpStatus.ALREADY_REPORTED.value()
+                "MAXIMUM_LIMIT_EXCEEDED",
+                HttpStatus.BAD_REQUEST.value()
         );
-        return new ResponseEntity<>(errorResponse, HttpStatus.ALREADY_REPORTED);
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
     
     @ExceptionHandler(PaymentException.class)
     public ResponseEntity<ErrorResponse> handlePaymentException(PaymentException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "Payment processing failed",
                 ex.getMessage(),
-                request.getDescription(false),
+                "PAYMENT_ERROR",
                 HttpStatus.BAD_REQUEST.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
@@ -271,10 +290,55 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
+                "Resource not found",
                 ex.getMessage(),
-                request.getDescription(false),
+                "RESOURCE_NOT_FOUND",
                 HttpStatus.NOT_FOUND.value()
         );
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(RoomOccupancyException.class)
+    public ResponseEntity<ErrorResponse> handleRoomOccupancyException(RoomOccupancyException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                "Room occupancy error",
+                ex.getMessage(),
+                "ROOM_OCCUPANCY_ERROR",
+                HttpStatus.CONFLICT.value()
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(RoomNotAvailableException.class)
+    public ResponseEntity<ErrorResponse> handleRoomNotAvailableException(RoomNotAvailableException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                "Room not available",
+                ex.getMessage(),
+                "ROOM_NOT_AVAILABLE",
+                HttpStatus.CONFLICT.value()
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(PropertyValidationException.class)
+    public ResponseEntity<ErrorResponse> handlePropertyValidationException(PropertyValidationException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                "Property validation error",
+                ex.getMessage(),
+                "PROPERTY_VALIDATION_ERROR",
+                HttpStatus.BAD_REQUEST.value()
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(TenantValidationException.class)
+    public ResponseEntity<ErrorResponse> handleTenantValidationException(TenantValidationException ex, WebRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                "Tenant validation error",
+                ex.getMessage(),
+                "TENANT_VALIDATION_ERROR",
+                HttpStatus.BAD_REQUEST.value()
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 }

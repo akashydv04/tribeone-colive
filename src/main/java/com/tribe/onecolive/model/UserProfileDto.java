@@ -1,7 +1,5 @@
 package com.tribe.onecolive.model;
 
-import java.util.Date;
-
 public class UserProfileDto {
     private Long id;
     private String fullName;

@@ -1,5 +1,6 @@
 package com.tribe.onecolive;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.Role;
@@ -13,8 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Optional;
 import java.util.Set;
 import java.util.HashSet;
@@ -177,14 +176,18 @@ public abstract class BaseTest {
     /**
      * Convert object to JSON string
      */
-    protected String toJson(Object object) throws Exception {
-        return objectMapper.writeValueAsString(object);
+    protected String toJson(Object object) {
+        try {
+            return objectMapper.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error converting object to JSON", e);
+        }
     }
 
     /**
      * Convert JSON string to object
      */
-    protected <T> T fromJson(String json, Class<T> clazz) throws Exception {
+    protected <T> T fromJson(String json, Class<T> clazz) throws JsonProcessingException {
         return objectMapper.readValue(json, clazz);
     }
 

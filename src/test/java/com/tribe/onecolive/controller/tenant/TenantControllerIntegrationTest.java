@@ -3,10 +3,7 @@ package com.tribe.onecolive.controller.tenant;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
-import com.tribe.onecolive.model.RegisterUserDto;
-import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
-import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import org.junit.jupiter.api.Test;
@@ -17,8 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;

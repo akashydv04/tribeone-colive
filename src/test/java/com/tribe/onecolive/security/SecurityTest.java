@@ -1,10 +1,7 @@
 package com.tribe.onecolive.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.model.LoginUserDto;
-import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.TokenBlacklistService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

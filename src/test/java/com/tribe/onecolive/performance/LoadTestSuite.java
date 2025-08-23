@@ -3,12 +3,7 @@ package com.tribe.onecolive.performance;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.config.TestConfig;
-import com.tribe.onecolive.model.LoginUserDto;
-import com.tribe.onecolive.model.RegisterUserDto;
-import com.tribe.onecolive.model.Role;
-import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.repository.UserRepository;
-import com.tribe.onecolive.util.TestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +18,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.*;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;

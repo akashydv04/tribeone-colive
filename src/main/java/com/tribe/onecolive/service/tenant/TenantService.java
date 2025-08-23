@@ -58,15 +58,73 @@ public class TenantService {
         details.setUserId(user.getId());
         details.setRoomId(addTenantRequest.getRoomId());
         details.setRoomOccupancy(addTenantRequest.getRoomOccupancy());
-        details.setRoomRentAmount(addTenantRequest.getRentAmount() == null ? 0.0 : addTenantRequest.getRentAmount());
-        details.setTotalPendingAmount(addTenantRequest.getRentAmount() == null ? 0.0 : addTenantRequest.getRentAmount());
+        
+        // Fetch room rent from PropertyService and adjust based on occupancy
+        Double roomRent = calculateAdjustedRoomRent(addTenantRequest);
+        details.setRoomRentAmount(roomRent);
+        details.setTotalPendingAmount(roomRent);
         details.setIsRentPaid(false);
 
         if(isTenantExists(addTenantRequest)){
             details.setId(tenantId);
         }
 
+        // Mark the room as booked in PropertyService
+        if (addTenantRequest.getPropertyId() != null && addTenantRequest.getRoomId() != null) {
+            propertyService.markRoomAsBooked(addTenantRequest.getPropertyId().toString(), addTenantRequest.getRoomId());
+        }
+
         return tenantDetailsRepository.save(details);
+    }
+
+    /**
+     * Calculate adjusted room rent based on property rent and occupancy
+     * @param addTenantRequest The tenant request containing property ID and occupancy
+     * @return Adjusted room rent amount
+     */
+    private Double calculateAdjustedRoomRent(AddTenantRequest addTenantRequest) {
+        // If rent amount is already provided in the request, use it
+        if (addTenantRequest.getRentAmount() != null && addTenantRequest.getRentAmount() > 0) {
+            return addTenantRequest.getRentAmount();
+        }
+        
+        // Fetch base room rent from PropertyService
+        Double baseRoomRent = 0.0;
+        if (addTenantRequest.getPropertyId() != null) {
+            baseRoomRent = propertyService.getRoomRentByPropertyId(addTenantRequest.getPropertyId().toString());
+        }
+        
+        // Adjust rent based on occupancy
+        String occupancy = addTenantRequest.getRoomOccupancy();
+        if (occupancy != null && baseRoomRent > 0) {
+            switch (occupancy.toLowerCase()) {
+                case "single":
+                case "1":
+                    return baseRoomRent; // Full rent for single occupancy
+                case "double":
+                case "2":
+                    return baseRoomRent / 2.0; // Half rent for double occupancy
+                case "triple":
+                case "3":
+                    return baseRoomRent / 3.0; // One-third rent for triple occupancy
+                case "quad":
+                case "4":
+                    return baseRoomRent / 4.0; // One-fourth rent for quad occupancy
+                default:
+                    // Try to parse as number
+                    try {
+                        int occupancyCount = Integer.parseInt(occupancy);
+                        if (occupancyCount > 0) {
+                            return baseRoomRent / occupancyCount;
+                        }
+                    } catch (NumberFormatException e) {
+                        // If parsing fails, return base rent
+                    }
+                    return baseRoomRent;
+            }
+        }
+        
+        return baseRoomRent;
     }
 
     private boolean isTenantExists(AddTenantRequest request) {
