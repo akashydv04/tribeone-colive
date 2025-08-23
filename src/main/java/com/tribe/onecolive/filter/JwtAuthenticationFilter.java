@@ -23,7 +23,6 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final HandlerExceptionResolver handlerExceptionResolver;
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
@@ -36,7 +35,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
-        this.handlerExceptionResolver = handlerExceptionResolver;
         this.tokenBlacklistService = tokenBlacklistService;
     }
 
@@ -97,7 +95,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // Return 401 Unauthorized for JWT-related exceptions
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
-            response.getWriter().write("{\"message\": \"Authentication failed.\", \"error\": \"" + exception.getMessage() + "\"}");
+            
+            String jsonResponse;
+            if (exception.getMessage().contains("blacklisted")) {
+                jsonResponse = "{\"message\": \"Token has been blacklisted\", \"details\": \"Your session has been invalidated. Please log in again.\", \"error_code\": \"TOKEN_BLACKLISTED\", \"status_code\": 401}";
+            } else if (exception.getMessage().contains("expired")) {
+                jsonResponse = "{\"message\": \"Session expired\", \"details\": \"Your session has expired. Please log in again.\", \"error_code\": \"TOKEN_EXPIRED\", \"status_code\": 401}";
+            } else {
+                jsonResponse = "{\"message\": \"Authentication failed\", \"details\": \"" + exception.getMessage() + "\", \"error_code\": \"AUTHENTICATION_FAILED\", \"status_code\": 401}";
+            }
+            
+            response.getWriter().write(jsonResponse);
             return;
         }
     }

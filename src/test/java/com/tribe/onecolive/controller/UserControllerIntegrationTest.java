@@ -1,10 +1,8 @@
 package com.tribe.onecolive.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.controller.banking.BankingService;
 import com.tribe.onecolive.model.*;
-import com.tribe.onecolive.model.banking.BankDetailsResponse;
 import com.tribe.onecolive.model.userinfo.UserInfo;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.UserService;
@@ -24,7 +22,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doNothing;

@@ -5,9 +5,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.util.*;
-import java.time.YearMonth;
-import java.time.LocalDate;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.tribe.onecolive.controller.property_owner.PropertyOwnerTransactionRepository;
 import com.tribe.onecolive.controller.rent.Rent;
 import com.tribe.onecolive.controller.rent.RentRepository;
 import com.tribe.onecolive.controller.rent.RentRequestDTO;
@@ -35,9 +31,6 @@ class RentServiceTest {
 
     @Mock
     private TenantRepository tenantRepository;
-
-    @Mock
-    private PropertyOwnerTransactionRepository transactionRepository;
 
     @Mock
     private UserRepository userRepository;

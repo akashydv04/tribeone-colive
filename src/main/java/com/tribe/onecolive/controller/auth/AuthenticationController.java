@@ -141,31 +141,53 @@ public class AuthenticationController {
 
     // Refresh token endpoint
     @PostMapping("/refresh-token")
-    public ResponseEntity<LoginResponse> refreshToken(@RequestBody TokenRefreshRequest tokenRefreshRequest) {
+    public ResponseEntity<?> refreshToken(@RequestBody TokenRefreshRequest tokenRefreshRequest) {
         String refreshToken = tokenRefreshRequest.getRefreshToken();
 
-        // Validate refresh token
-        if (jwtService.isTokenExpired(refreshToken)) {
-            return ResponseEntity.badRequest().body(null); // Refresh token expired
+        try {
+            // Validate refresh token
+            if (jwtService.isTokenExpired(refreshToken)) {
+                ErrorResponse errorResponse = new ErrorResponse(
+                    "Session expired",
+                    "Your session has expired. Please log in again.",
+                    "TOKEN_EXPIRED",
+                    HttpStatus.UNAUTHORIZED.value()
+                );
+                return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            String username = jwtService.extractUsername(refreshToken);
+            UserDetails userDetails = authenticationService.loadUserByUsername(username);
+
+            if (!jwtService.isTokenValid(refreshToken, userDetails)) {
+                ErrorResponse errorResponse = new ErrorResponse(
+                    "Invalid token",
+                    "The refresh token is invalid or has been revoked.",
+                    "INVALID_TOKEN",
+                    HttpStatus.UNAUTHORIZED.value()
+                );
+                return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            // Generate a new access token
+            String newAccessToken = jwtService.generateToken(userDetails);
+
+            // Create the response
+            LoginResponse loginResponse = new LoginResponse();
+            loginResponse.setToken(newAccessToken);
+            loginResponse.setExpiresIn(jwtService.getExpirationTime());
+            loginResponse.setRole(authenticationService.getLoggedInRole(userDetails.getUsername()));
+
+            return ResponseEntity.ok(loginResponse);
+        } catch (Exception e) {
+            ErrorResponse errorResponse = new ErrorResponse(
+                "Authentication failed",
+                "Unable to refresh token: " + e.getMessage(),
+                "AUTHENTICATION_FAILED",
+                HttpStatus.UNAUTHORIZED.value()
+            );
+            return ResponseEntity.badRequest().body(errorResponse);
         }
-
-        String username = jwtService.extractUsername(refreshToken);
-        UserDetails userDetails = authenticationService.loadUserByUsername(username);
-
-        if (!jwtService.isTokenValid(refreshToken, userDetails)) {
-            return ResponseEntity.badRequest().body(null); // Invalid refresh token
-        }
-
-        // Generate a new access token
-        String newAccessToken = jwtService.generateToken(userDetails);
-
-        // Create the response
-        LoginResponse loginResponse = new LoginResponse();
-        loginResponse.setToken(newAccessToken);
-        loginResponse.setExpiresIn(jwtService.getExpirationTime());
-        loginResponse.setRole(authenticationService.getLoggedInRole(userDetails.getUsername()));
-
-        return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/validate-token")

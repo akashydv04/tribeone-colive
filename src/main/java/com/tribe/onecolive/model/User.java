@@ -14,7 +14,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import java.util.Collection;
-import java.util.Collections; // Use Collections to return an empty list
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import java.util.stream.Collectors;
 

@@ -16,7 +16,6 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**

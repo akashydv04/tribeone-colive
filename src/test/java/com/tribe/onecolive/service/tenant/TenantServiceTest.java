@@ -205,9 +205,4 @@ class TenantServiceTest {
         assertEquals("Properties retrieved successfully", result.getMessage());
         verify(propertyService).getPropertiesByUserId();
     }
-
-    private void validateTenantDetails(AddTenantRequest request) {
-        // This method exists in the actual service but is private
-        // We're testing it indirectly through saveTenantDetails
-    }
 }

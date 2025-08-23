@@ -1,6 +1,10 @@
 package com.tribe.onecolive.model.property;
 
 import jakarta.persistence.*;
+import com.tribe.onecolive.model.room.Room;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "list_property", indexes = {
@@ -54,6 +58,10 @@ public class PropertyDetailsDTO {
 
     @Column(name = "price_per_rooms")
     private String pricePerRooms;
+    
+    @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private List<Room> rooms = new ArrayList<>();
 
     public PropertyDetailsDTO() {
     }
@@ -185,5 +193,40 @@ public class PropertyDetailsDTO {
 
     public void setPricePerRooms(String pricePerRooms) {
         this.pricePerRooms = pricePerRooms;
+    }
+    
+    public List<Room> getRooms() {
+        return rooms;
+    }
+    
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
+    
+    // Utility methods for room management
+    public void addRoom(Room room) {
+        rooms.add(room);
+        room.setProperty(this);
+    }
+    
+    public void removeRoom(Room room) {
+        rooms.remove(room);
+        room.setProperty(null);
+    }
+    
+    public int getTotalRoomsCount() {
+        return rooms.size();
+    }
+    
+    public long getAvailableRoomsCount() {
+        return rooms.stream()
+                .filter(Room::isAvailable)
+                .count();
+    }
+    
+    public long getOccupiedRoomsCount() {
+        return rooms.stream()
+                .filter(room -> !room.isAvailable())
+                .count();
     }
 }

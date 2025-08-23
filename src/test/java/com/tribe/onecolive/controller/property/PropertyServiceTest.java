@@ -14,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;

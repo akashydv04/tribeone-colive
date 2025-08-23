@@ -1,7 +1,6 @@
 package com.tribe.onecolive.security;
 
 import com.tribe.onecolive.BaseTest;
-import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.service.JwtService;
 import com.tribe.onecolive.service.TokenBlacklistService;
 import io.jsonwebtoken.Claims;
@@ -19,9 +18,6 @@ import org.springframework.test.context.ActiveProfiles;
 import javax.crypto.SecretKey;
 import io.jsonwebtoken.io.Decoders;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
