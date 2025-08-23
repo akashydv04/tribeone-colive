@@ -213,7 +213,7 @@ private void createTransactionRecord(TenantDetails tenant, RentRequestDTO reques
             .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
 
         Optional<User> tenantUser = userRepository.findByEmail(tenant.getEmail());
-        if (!tenantUser.isPresent()) {
+        if (tenantUser.isEmpty()) {
             throw new IllegalArgumentException("Tenant user not found");
         }
 
