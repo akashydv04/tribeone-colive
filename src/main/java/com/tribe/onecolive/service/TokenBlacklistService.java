@@ -1,19 +1,18 @@
 package com.tribe.onecolive.service;
 
-import org.springframework.stereotype.Service;
-
 import java.util.HashSet;
 import java.util.Set;
+import org.springframework.stereotype.Service;
 
 @Service
 public class TokenBlacklistService {
-    private final Set<String> blacklistedTokens = new HashSet<>();
+  private final Set<String> blacklistedTokens = new HashSet<>();
 
-    public void blacklistToken(String token) {
-        blacklistedTokens.add(token);
-    }
+  public void blacklistToken(String token) {
+    blacklistedTokens.add(token);
+  }
 
-    public boolean isTokenBlacklisted(String token) {
-        return blacklistedTokens.contains(token);
-    }
+  public boolean isTokenBlacklisted(String token) {
+    return blacklistedTokens.contains(token);
+  }
 }

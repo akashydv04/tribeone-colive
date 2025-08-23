@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface BankingRepository extends JpaRepository<BankDetailsDB, Long> {
-    BankDetailsDB findByAccountNumber(String accountNumber);
-    BankDetailsDB findByOwnerUser(User ownerUser);
+  BankDetailsDB findByAccountNumber(String accountNumber);
+
+  BankDetailsDB findByOwnerUser(User ownerUser);
 }

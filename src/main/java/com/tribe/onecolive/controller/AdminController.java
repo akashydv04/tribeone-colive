@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin")
 public class AdminController {
 
-    @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('APP_ADMIN')")
-    public String getAdminDashboard() {
-        return "Admin Dashboard";
-    }
+  @GetMapping("/dashboard")
+  @PreAuthorize("hasRole('APP_ADMIN')")
+  public String getAdminDashboard() {
+    return "Admin Dashboard";
+  }
 }

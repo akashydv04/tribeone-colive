@@ -1,48 +1,49 @@
 package com.tribe.onecolive.model;
 
 public class LoginResponse {
-    private String token;
-    private String refreshToken;
-    private long expiresIn;
-    private String role;
-    private boolean isNewUser;
+  private String token;
+  private String refreshToken;
+  private long expiresIn;
+  private String role;
+  private boolean isNewUser;
 
-    public String getRefreshToken() {
-        return refreshToken;
-    }
-    public void setRefreshToken(String refreshToken) {
-        this.refreshToken = refreshToken;
-    }
+  public String getRefreshToken() {
+    return refreshToken;
+  }
 
-    public String getToken() {
-        return token;
-    }
+  public void setRefreshToken(String refreshToken) {
+    this.refreshToken = refreshToken;
+  }
 
-    public void setToken(String token) {
-        this.token = token;
-    }
+  public String getToken() {
+    return token;
+  }
 
-    public long getExpiresIn() {
-        return expiresIn;
-    }
+  public void setToken(String token) {
+    this.token = token;
+  }
 
-    public void setExpiresIn(long expiresIn) {
-        this.expiresIn = expiresIn;
-    }
+  public long getExpiresIn() {
+    return expiresIn;
+  }
 
-    public String getRole() {
-        return role;
-    }
+  public void setExpiresIn(long expiresIn) {
+    this.expiresIn = expiresIn;
+  }
 
-    public void setRole(String role) {
-        this.role = role;
-    }
+  public String getRole() {
+    return role;
+  }
 
-    public boolean isNewUser() {
-        return isNewUser;
-    }
-    public void setNewUser(boolean isNewUser) {
-        this.isNewUser = isNewUser;
-    }
-    
+  public void setRole(String role) {
+    this.role = role;
+  }
+
+  public boolean isNewUser() {
+    return isNewUser;
+  }
+
+  public void setNewUser(boolean isNewUser) {
+    this.isNewUser = isNewUser;
+  }
 }
