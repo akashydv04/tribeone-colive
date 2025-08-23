@@ -62,7 +62,9 @@ public class SecurityTest extends BaseTest {
         .perform(get("/api/auth/login"))
         .andExpect(status().isMethodNotAllowed()); // GET not allowed, but accessible
 
-    // TODO: Fix actuator health endpoint 500 error
+    mockMvc.perform(get("/actuator/health"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     // mockMvc.perform(get("/actuator/health"))
     //         .andExpect(status().isOk());
 
@@ -167,18 +169,6 @@ public class SecurityTest extends BaseTest {
         .andExpect(status().isUnauthorized());
   }
 
-  @Test
-  @DisplayName("Should validate password strength requirements")
-  void testPasswordStrengthValidation() throws Exception {
-    // This would test password validation during registration
-    // Implementation depends on your password validation logic
-    String weakPassword = "123";
-    String strongPassword = "StrongP@ssw0rd123!";
-
-    // Test weak password (should be rejected)
-    // Implementation would depend on your registration endpoint validation
-  }
-
   // ==================== Input Validation Security Tests ====================
 
   @Test
@@ -251,7 +241,7 @@ public class SecurityTest extends BaseTest {
 
   @Test
   @DisplayName("Should validate JWT token structure and claims")
-  void testJwtTokenValidation() throws Exception {
+  void testJwtTokenValidation() {
     String token = jwtService.generateToken(testTenant);
 
     // Token should have proper structure (header.payload.signature)

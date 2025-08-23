@@ -362,4 +362,16 @@ public class GlobalExceptionHandler {
             HttpStatus.BAD_REQUEST.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
   }
+
+  @ExceptionHandler(RoomValidationException.class)
+  public ResponseEntity<ErrorResponse> handleRoomValidationException(
+      RoomValidationException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Room validation error",
+            ex.getMessage(),
+            "ROOM_VALIDATION_ERROR",
+            HttpStatus.BAD_REQUEST.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+  }
 }
