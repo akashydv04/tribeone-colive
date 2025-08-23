@@ -1,11 +1,17 @@
 package com.tribe.onecolive.controller.tenant;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -14,190 +20,200 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.UUID;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.junit.jupiter.api.Assertions.*;
-
 /**
- * Integration tests for TenantController.
- * Tests the complete flow from HTTP request to database operations.
+ * Integration tests for TenantController. Tests the complete flow from HTTP request to database
+ * operations.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 class TenantControllerIntegrationTest extends BaseTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+  @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private TenantRepository tenantRepository;
+  @Autowired private TenantRepository tenantRepository;
 
-    @Test
-    void testAddTenant_Success() throws Exception {
-        // Clear existing tenant data to avoid conflicts
-        tenantRepository.deleteAll();
-        
-        // Prepare test data with all required fields using unique values
-        String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
-        String email = "newtenant" + uniqueId + "@test.com";
-        // Generate a 10-digit mobile number using only numeric characters
-        String mobileNumber = "98765" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000));
-        
-        System.out.println("Generated test data:");
-        System.out.println("Email: " + email);
-        System.out.println("Mobile: " + mobileNumber);
-        
-        AddTenantRequest request = new AddTenantRequest();
-        request.setTenantName("New Tenant " + uniqueId);
-        request.setEmail(email);
-        request.setMobileNumber(mobileNumber);
-        request.setDateOfBirth("1990-01-01");
-        request.setAddress("123 Main St");
-        request.setJobAddress("456 Work St");
-        request.setOccupation("Software Engineer");
-        request.setGender("Male");
-        request.setAddressProofType("Aadhar");
-        request.setRoomId("Room-101");
-        request.setRoomOccupancy("Single");
-        request.setIncome(75000.0);
-        request.setEmergencyContactName("Emergency Contact");
-        request.setEmergencyContactNumber("98766" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000)));
-        request.setPropertyId(1L);
-        request.setRoomNumber("101");
-        request.setRentAmount(15000.0);
+  @Test
+  void testAddTenant_Success() throws Exception {
+    // Clear existing tenant data to avoid conflicts
+    tenantRepository.deleteAll();
 
-        // Execute request and capture response
-        MvcResult result = mockMvc.perform(post("/api/tenant")
-                .header("Authorization", getAdminAuthHeader())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(request)))
-                .andDo(print()) // Print the full request/response
-                .andReturn();
-                
-        // Print actual response details for debugging
-        System.out.println("Response Status: " + result.getResponse().getStatus());
-        System.out.println("Response Body: " + result.getResponse().getContentAsString());
-        
-        // Verify status
-        assertEquals(201, result.getResponse().getStatus());
+    // Prepare test data with all required fields using unique values
+    String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+    String email = "newtenant" + uniqueId + "@test.com";
+    // Generate a 10-digit mobile number using only numeric characters
+    String mobileNumber = "98765" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000));
 
-        // Verify response
-        String responseContent = result.getResponse().getContentAsString();
-        TenantDetails response = fromJson(responseContent, TenantDetails.class);
-        assertNotNull(response);
-        assertEquals("New Tenant " + uniqueId, response.getTenantName());
-        assertEquals(email, response.getEmail());
-    }
+    System.out.println("Generated test data:");
+    System.out.println("Email: " + email);
+    System.out.println("Mobile: " + mobileNumber);
 
-    @Test
-    void testAddTenant_DuplicateEmail_ShouldReturnBadRequest() throws Exception {
-        // Create existing tenant first
-        TenantDetails existingTenant = new TenantDetails();
-        existingTenant.setTenantName("Existing Tenant");
-        existingTenant.setEmail("duplicate@test.com");
-        existingTenant.setMobileNumber("9876543210");
-        tenantRepository.save(existingTenant);
+    AddTenantRequest request = new AddTenantRequest();
+    request.setTenantName("New Tenant " + uniqueId);
+    request.setEmail(email);
+    request.setMobileNumber(mobileNumber);
+    request.setDateOfBirth("1990-01-01");
+    request.setAddress("123 Main St");
+    request.setJobAddress("456 Work St");
+    request.setOccupation("Software Engineer");
+    request.setGender("Male");
+    request.setAddressProofType("Aadhar");
+    request.setRoomId("Room-101");
+    request.setRoomOccupancy("Single");
+    request.setIncome(75000.0);
+    request.setEmergencyContactName("Emergency Contact");
+    request.setEmergencyContactNumber(
+        "98766" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000)));
+    request.setPropertyId(1L);
+    request.setRoomNumber("101");
+    request.setRentAmount(15000.0);
 
-        // Prepare test data with duplicate email and all required fields
-        AddTenantRequest request = new AddTenantRequest();
-        request.setTenantName("Duplicate Tenant");
-        request.setEmail("duplicate@test.com");
-        request.setMobileNumber("9876543211");
-        request.setDateOfBirth("1990-01-01");
-        request.setAddress("123 Main St");
-        request.setJobAddress("456 Work St");
-        request.setOccupation("Software Engineer");
-        request.setGender("Male");
-        request.setAddressProofType("Aadhar");
-        request.setRoomId("Room-102");
-        request.setRoomOccupancy("Single");
-        request.setIncome(75000.0);
-        request.setEmergencyContactName("Emergency Contact");
-        request.setEmergencyContactNumber("9876543212");
-        request.setPropertyId(1L);
-        request.setRoomNumber("102");
-        request.setRentAmount(15000.0);
+    // Execute request and capture response
+    MvcResult result =
+        mockMvc
+            .perform(
+                post("/api/tenant")
+                    .header("Authorization", getAdminAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(toJson(request)))
+            .andDo(print()) // Print the full request/response
+            .andReturn();
 
-        // Execute request
-        MvcResult result = mockMvc.perform(post("/api/tenant")
-                .header("Authorization", getAdminAuthHeader())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(request)))
-                .andExpect(status().isBadRequest())
-                .andReturn();
+    // Print actual response details for debugging
+    System.out.println("Response Status: " + result.getResponse().getStatus());
+    System.out.println("Response Body: " + result.getResponse().getContentAsString());
 
-        // Verify response indicates duplicate email error
-        String responseContent = result.getResponse().getContentAsString();
-        assertTrue(responseContent.contains("duplicate") || responseContent.contains("exists") || responseContent.contains("already"));
-    }
+    // Verify status
+    assertEquals(201, result.getResponse().getStatus());
 
-    @Test
-    void testGetAvailableRooms_Success() throws Exception {
-        // Prepare test data
-        CommonRequest request = new CommonRequest();
-        request.setPropertyId("1");
+    // Verify response
+    String responseContent = result.getResponse().getContentAsString();
+    TenantDetails response = fromJson(responseContent, TenantDetails.class);
+    assertNotNull(response);
+    assertEquals("New Tenant " + uniqueId, response.getTenantName());
+    assertEquals(email, response.getEmail());
+  }
 
-        // Execute request
-        MvcResult result = mockMvc.perform(get("/api/tenant/getAvailableRooms")
-                .header("Authorization", getTenantAuthHeader())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(request)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andReturn();
+  @Test
+  void testAddTenant_DuplicateEmail_ShouldReturnBadRequest() throws Exception {
+    // Create existing tenant first
+    TenantDetails existingTenant = new TenantDetails();
+    existingTenant.setTenantName("Existing Tenant");
+    existingTenant.setEmail("duplicate@test.com");
+    existingTenant.setMobileNumber("9876543210");
+    tenantRepository.save(existingTenant);
 
-        // Verify response
-        String responseContent = result.getResponse().getContentAsString();
-        APIResponse<?> response = fromJson(responseContent, APIResponse.class);
-        assertTrue(response.isSuccess());
-        assertEquals("Available rooms fetched successfully", response.getMessage());
-        assertNotNull(response.getData());
-    }
+    // Prepare test data with duplicate email and all required fields
+    AddTenantRequest request = new AddTenantRequest();
+    request.setTenantName("Duplicate Tenant");
+    request.setEmail("duplicate@test.com");
+    request.setMobileNumber("9876543211");
+    request.setDateOfBirth("1990-01-01");
+    request.setAddress("123 Main St");
+    request.setJobAddress("456 Work St");
+    request.setOccupation("Software Engineer");
+    request.setGender("Male");
+    request.setAddressProofType("Aadhar");
+    request.setRoomId("Room-102");
+    request.setRoomOccupancy("Single");
+    request.setIncome(75000.0);
+    request.setEmergencyContactName("Emergency Contact");
+    request.setEmergencyContactNumber("9876543212");
+    request.setPropertyId(1L);
+    request.setRoomNumber("102");
+    request.setRentAmount(15000.0);
 
-    @Test
-    void testGetPropertyList_Success() throws Exception {
-        // Execute request
-        MvcResult result = mockMvc.perform(get("/api/tenant/getPropertyList")
-                .header("Authorization", getTenantAuthHeader())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andReturn();
+    // Execute request
+    MvcResult result =
+        mockMvc
+            .perform(
+                post("/api/tenant")
+                    .header("Authorization", getAdminAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(toJson(request)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
 
-        // Verify response
-        String responseContent = result.getResponse().getContentAsString();
-        APIResponse<?> response = fromJson(responseContent, APIResponse.class);
-        assertTrue(response.isSuccess());
-        assertNotNull(response.getData());
-    }
+    // Verify response indicates duplicate email error
+    String responseContent = result.getResponse().getContentAsString();
+    assertTrue(
+        responseContent.contains("duplicate")
+            || responseContent.contains("exists")
+            || responseContent.contains("already"));
+  }
 
-    @Test
-    void testGetAllTenants_Success() throws Exception {
-        // Execute request
-        MvcResult result = mockMvc.perform(get("/api/tenant")
-                .header("Authorization", getAdminAuthHeader())
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andReturn();
+  @Test
+  void testGetAvailableRooms_Success() throws Exception {
+    // Prepare test data
+    CommonRequest request = new CommonRequest();
+    request.setPropertyId("1");
 
-        // Verify response structure
-        String responseContent = result.getResponse().getContentAsString();
-        assertNotNull(responseContent);
-        assertTrue(responseContent.startsWith("["));
-    }
+    // Execute request
+    MvcResult result =
+        mockMvc
+            .perform(
+                get("/api/tenant/getAvailableRooms")
+                    .header("Authorization", getTenantAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(toJson(request)))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
 
+    // Verify response
+    String responseContent = result.getResponse().getContentAsString();
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
+    assertEquals("Available rooms fetched successfully", response.getMessage());
+    assertNotNull(response.getData());
+  }
 
-    @Test
-    void testInvalidToken_ShouldReturnUnauthorized() throws Exception {
-        // Execute request with invalid token
-        mockMvc.perform(get("/api/tenant")
+  @Test
+  void testGetPropertyList_Success() throws Exception {
+    // Execute request
+    MvcResult result =
+        mockMvc
+            .perform(
+                get("/api/tenant/getPropertyList")
+                    .header("Authorization", getTenantAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    // Verify response
+    String responseContent = result.getResponse().getContentAsString();
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
+    assertNotNull(response.getData());
+  }
+
+  @Test
+  void testGetAllTenants_Success() throws Exception {
+    // Execute request
+    MvcResult result =
+        mockMvc
+            .perform(
+                get("/api/tenant")
+                    .header("Authorization", getAdminAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    // Verify response structure
+    String responseContent = result.getResponse().getContentAsString();
+    assertNotNull(responseContent);
+    assertTrue(responseContent.startsWith("["));
+  }
+
+  @Test
+  void testInvalidToken_ShouldReturnUnauthorized() throws Exception {
+    // Execute request with invalid token
+    mockMvc
+        .perform(
+            get("/api/tenant")
                 .header("Authorization", "Bearer invalid_token")
                 .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isUnauthorized());
-    }
-
-    }
+        .andExpect(status().isUnauthorized());
+  }
+}

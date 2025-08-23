@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/manager")
 public class ManagerController {
 
-    @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('APP_MANAGER')")
-    public String getManagerDashboard() {
-        return "Manager Dashboard";
-    }
+  @GetMapping("/dashboard")
+  @PreAuthorize("hasRole('APP_MANAGER')")
+  public String getManagerDashboard() {
+    return "Manager Dashboard";
+  }
 }

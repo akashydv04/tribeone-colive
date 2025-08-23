@@ -2,88 +2,94 @@ package com.tribe.onecolive.model.property_owner;
 
 public class PropertyOwnerTransactionRequest {
 
-    private double amount;
-    
-    private String paymentId;
-    
-    private String transactionStatus;
-    
-    private String transactionDate;
-    
-    private Long propertyOwnerId;
-    
-    private Long tenantId;
-    
-    private Long propertyId;
+  private double amount;
 
-    public PropertyOwnerTransactionRequest() {
-    }
+  private String paymentId;
 
-    public PropertyOwnerTransactionRequest(double amount, String paymentId, String transactionStatus, String transactionDate, Long propertyOwnerId, Long tenantId, Long propertyId) {
-        this.amount = amount;
-        this.paymentId = paymentId;
-        this.transactionStatus = transactionStatus;
-        this.transactionDate = transactionDate;
-        this.propertyOwnerId = propertyOwnerId;
-        this.tenantId = tenantId;
-        this.propertyId = propertyId;
-    }
+  private String transactionStatus;
 
-    // Getters and setters
+  private String transactionDate;
 
-    public double getAmount() {
-        return amount;
-    }
+  private Long propertyOwnerId;
 
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
+  private Long tenantId;
 
-    public String getPaymentId() {
-        return paymentId;
-    }
+  private Long propertyId;
 
-    public void setPaymentId(String paymentId) {
-        this.paymentId = paymentId;
-    }
+  public PropertyOwnerTransactionRequest() {}
 
-    public String getTransactionStatus() {
-        return transactionStatus;
-    }
+  public PropertyOwnerTransactionRequest(
+      double amount,
+      String paymentId,
+      String transactionStatus,
+      String transactionDate,
+      Long propertyOwnerId,
+      Long tenantId,
+      Long propertyId) {
+    this.amount = amount;
+    this.paymentId = paymentId;
+    this.transactionStatus = transactionStatus;
+    this.transactionDate = transactionDate;
+    this.propertyOwnerId = propertyOwnerId;
+    this.tenantId = tenantId;
+    this.propertyId = propertyId;
+  }
 
-    public void setTransactionStatus(String transactionStatus) {
-        this.transactionStatus = transactionStatus;
-    }
+  // Getters and setters
 
-    public String getTransactionDate() {
-        return transactionDate;
-    }
+  public double getAmount() {
+    return amount;
+  }
 
-    public void setTransactionDate(String transactionDate) {
-        this.transactionDate = transactionDate;
-    }
+  public void setAmount(double amount) {
+    this.amount = amount;
+  }
 
-    public Long getPropertyOwnerId() {
-        return propertyOwnerId;
-    }
+  public String getPaymentId() {
+    return paymentId;
+  }
 
-    public void setPropertyOwnerId(Long propertyOwnerId) {
-        this.propertyOwnerId = propertyOwnerId;
-    }
+  public void setPaymentId(String paymentId) {
+    this.paymentId = paymentId;
+  }
 
-    public Long getTenantId() {
-        return tenantId;
-    }
+  public String getTransactionStatus() {
+    return transactionStatus;
+  }
 
-    public void setTenantId(Long tenantId) {
-        this.tenantId = tenantId;
-    }
+  public void setTransactionStatus(String transactionStatus) {
+    this.transactionStatus = transactionStatus;
+  }
 
-    public Long getPropertyId() {
-        return propertyId;
-    }
+  public String getTransactionDate() {
+    return transactionDate;
+  }
 
-    public void setPropertyId(Long propertyId) {
-        this.propertyId = propertyId;
-    }
+  public void setTransactionDate(String transactionDate) {
+    this.transactionDate = transactionDate;
+  }
+
+  public Long getPropertyOwnerId() {
+    return propertyOwnerId;
+  }
+
+  public void setPropertyOwnerId(Long propertyOwnerId) {
+    this.propertyOwnerId = propertyOwnerId;
+  }
+
+  public Long getTenantId() {
+    return tenantId;
+  }
+
+  public void setTenantId(Long tenantId) {
+    this.tenantId = tenantId;
+  }
+
+  public Long getPropertyId() {
+    return propertyId;
+  }
+
+  public void setPropertyId(Long propertyId) {
+    this.propertyId = propertyId;
+  }
 }

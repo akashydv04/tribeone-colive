@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/owner")
 public class OwnerController {
 
-    @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('PROPERTY_OWNER')")
-    public String getOwnerDashboard() {
-        return "Owner Dashboard";
-    }
+  @GetMapping("/dashboard")
+  @PreAuthorize("hasRole('PROPERTY_OWNER')")
+  public String getOwnerDashboard() {
+    return "Owner Dashboard";
+  }
 }

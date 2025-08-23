@@ -1,94 +1,104 @@
 package com.tribe.onecolive.model;
 
 public class UserProfileDto {
-    private Long id;
-    private String fullName;
-    private String nickname;
-    private String dateOfBirth;
-    private String email;
-    private String mobileNumber;
-    private String gender;
-    private String profileImage;
-    private String role; // Assuming a single role for simplicity
-    
-    public UserProfileDto(Long id, String name, String nickname, String dateOfBirth, String email, String mobileNumber, String gender, String role, String profileImage){
-        this.id = id;
-        this.fullName = name;
-        this.nickname = nickname;
-        this.email = email;
-        this.mobileNumber = mobileNumber;
-        this.gender = gender;
-        this.role = role;
-        this.dateOfBirth = dateOfBirth;
-        this.profileImage = profileImage;
-    }
+  private Long id;
+  private String fullName;
+  private String nickname;
+  private String dateOfBirth;
+  private String email;
+  private String mobileNumber;
+  private String gender;
+  private String profileImage;
+  private String role; // Assuming a single role for simplicity
 
-    // Getters and setters
+  public UserProfileDto(
+      Long id,
+      String name,
+      String nickname,
+      String dateOfBirth,
+      String email,
+      String mobileNumber,
+      String gender,
+      String role,
+      String profileImage) {
+    this.id = id;
+    this.fullName = name;
+    this.nickname = nickname;
+    this.email = email;
+    this.mobileNumber = mobileNumber;
+    this.gender = gender;
+    this.role = role;
+    this.dateOfBirth = dateOfBirth;
+    this.profileImage = profileImage;
+  }
 
-    public String getProfileImage(){
-        return profileImage;
-    }
-    public void setProfileImage(String profileImage){
-        this.profileImage = profileImage;
-    }
+  // Getters and setters
 
-    public Long getId() {
-        return id;
-    }
+  public String getProfileImage() {
+    return profileImage;
+  }
 
-    public String getFullName() {
-        return fullName;
-    }
+  public void setProfileImage(String profileImage) {
+    this.profileImage = profileImage;
+  }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
+  public Long getId() {
+    return id;
+  }
 
-    public String getNickname() {
-        return nickname;
-    }
+  public String getFullName() {
+    return fullName;
+  }
 
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
-    }
+  public void setFullName(String fullName) {
+    this.fullName = fullName;
+  }
 
-    public String getDateOfBirth() {
-        return dateOfBirth == null ? "" : dateOfBirth;
-    }
+  public String getNickname() {
+    return nickname;
+  }
 
-    public void setDateOfBirth(String dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }
+  public void setNickname(String nickname) {
+    this.nickname = nickname;
+  }
 
-    public String getEmail() {
-        return email;
-    }
+  public String getDateOfBirth() {
+    return dateOfBirth == null ? "" : dateOfBirth;
+  }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+  public void setDateOfBirth(String dateOfBirth) {
+    this.dateOfBirth = dateOfBirth;
+  }
 
-    public String getMobileNumber() {
-        return mobileNumber;
-    }
+  public String getEmail() {
+    return email;
+  }
 
-    public void setMobileNumber(String mobileNumber) {
-        this.mobileNumber = mobileNumber;
-    }
+  public void setEmail(String email) {
+    this.email = email;
+  }
 
-    public String getGender() {
-        return gender;
-    }
+  public String getMobileNumber() {
+    return mobileNumber;
+  }
 
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
+  public void setMobileNumber(String mobileNumber) {
+    this.mobileNumber = mobileNumber;
+  }
 
-    public String getRole() {
-        return role;
-    }
+  public String getGender() {
+    return gender;
+  }
 
-    public void setRole(String role) {
-        this.role = role;
-    }
+  public void setGender(String gender) {
+    this.gender = gender;
+  }
+
+  public String getRole() {
+    return role;
+  }
+
+  public void setRole(String role) {
+    this.role = role;
+  }
 }

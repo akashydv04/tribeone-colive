@@ -9,8 +9,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableAsync
 @ComponentScan(basePackages = "com.tribe.onecolive")
 public class OneColiveApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(OneColiveApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(OneColiveApplication.class, args);
+  }
 }
-

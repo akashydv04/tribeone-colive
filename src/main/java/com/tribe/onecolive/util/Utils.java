@@ -1,57 +1,61 @@
 package com.tribe.onecolive.util;
 
+import com.razorpay.RazorpayException;
+import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
-
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.Calendar;
 import java.util.Locale;
-
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-
 import org.apache.commons.codec.binary.Hex;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.razorpay.RazorpayException;
-import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.repository.UserRepository;
-import com.tribe.onecolive.repository.tenant.TenantRepository;
-
 public class Utils {
   public static User getCurrentAuthenticatedUser(UserRepository userRepository) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    
+
     // Check if authentication is null or if user is anonymous
-    if (authentication == null || !authentication.isAuthenticated() || 
-        "anonymousUser".equals(authentication.getName())) {
+    if (authentication == null
+        || !authentication.isAuthenticated()
+        || "anonymousUser".equals(authentication.getName())) {
       throw new RuntimeException("User not authenticated");
     }
-    
-    String username = authentication.getName(); // Assuming username is used for identifying the user
 
-    return userRepository.findByEmail(username)
+    String username =
+        authentication.getName(); // Assuming username is used for identifying the user
+
+    return userRepository
+        .findByEmail(username)
         .orElseThrow(() -> new RuntimeException("User not found"));
   }
 
-  public static TenantDetails getTenantDetails(TenantRepository tenantDetailsRepository, String email,
-    String mobileNumber) {
-    return tenantDetailsRepository.findByEmail(email).orElseGet(() -> 
-      tenantDetailsRepository.findByMobileNumber(mobileNumber)
-        .orElseThrow(() -> new RuntimeException("Tenant not found"))
-    );
+  public static TenantDetails getTenantDetails(
+      TenantRepository tenantDetailsRepository, String email, String mobileNumber) {
+    return tenantDetailsRepository
+        .findByEmail(email)
+        .orElseGet(
+            () ->
+                tenantDetailsRepository
+                    .findByMobileNumber(mobileNumber)
+                    .orElseThrow(() -> new RuntimeException("Tenant not found")));
   }
 
-  public static boolean verifyPaymentSignature(String paymentId, String orderId, String signature, String apiSecret) throws RazorpayException {
+  public static boolean verifyPaymentSignature(
+      String paymentId, String orderId, String signature, String apiSecret)
+      throws RazorpayException {
     String payload = orderId + '|' + paymentId;
     return verifySignature(payload, signature, apiSecret);
   }
 
   public static boolean verifySignature(String payload, String expectedSignature, String secret)
-    throws RazorpayException {
+      throws RazorpayException {
     String actualSignature = getHash(payload, secret);
     return isEqual(actualSignature.getBytes(), expectedSignature.getBytes());
   }
@@ -95,11 +99,11 @@ public class Utils {
     LocalDate seventh = now.withDayOfMonth(7);
 
     if (now.isBefore(fifth)) {
-        return fifth.toString();
+      return fifth.toString();
     } else if (now.isBefore(seventh)) {
-        return seventh.toString();
+      return seventh.toString();
     } else {
-        return now.plusMonths(1).withDayOfMonth(5).toString();
+      return now.plusMonths(1).withDayOfMonth(5).toString();
     }
   }
 
@@ -122,16 +126,16 @@ public class Utils {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
     try {
-        YearMonth targetDate = YearMonth.parse(target, formatter);
-        YearMonth startDate = YearMonth.parse(start, formatter);
-        YearMonth endDate = YearMonth.parse(end, formatter);
+      YearMonth targetDate = YearMonth.parse(target, formatter);
+      YearMonth startDate = YearMonth.parse(start, formatter);
+      YearMonth endDate = YearMonth.parse(end, formatter);
 
-        return (targetDate.equals(startDate) || targetDate.isAfter(startDate)) &&
-               (targetDate.equals(endDate) || targetDate.isBefore(endDate));
+      return (targetDate.equals(startDate) || targetDate.isAfter(startDate))
+          && (targetDate.equals(endDate) || targetDate.isBefore(endDate));
     } catch (Exception e) {
-        // You might want to log or throw the exception depending on use case
-        System.out.println("Invalid date format: " + e.getMessage());
-        return false;
+      // You might want to log or throw the exception depending on use case
+      System.out.println("Invalid date format: " + e.getMessage());
+      return false;
     }
   }
 
@@ -140,6 +144,4 @@ public class Utils {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     return currentDate.format(formatter);
   }
-
-
 }
