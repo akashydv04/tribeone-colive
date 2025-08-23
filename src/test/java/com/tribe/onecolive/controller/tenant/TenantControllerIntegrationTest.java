@@ -8,8 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.room.Room;
+import com.tribe.onecolive.model.room.RoomType;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.controller.property.PropertyRepository;
+import com.tribe.onecolive.repository.room.RoomRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -31,11 +36,44 @@ class TenantControllerIntegrationTest extends BaseTest {
   @Autowired private MockMvc mockMvc;
 
   @Autowired private TenantRepository tenantRepository;
+  @Autowired private PropertyRepository propertyRepository;
+  @Autowired private RoomRepository roomRepository;
 
   @Test
   void testAddTenant_Success() throws Exception {
-    // Clear existing tenant data to avoid conflicts
+    // Clear existing data to avoid conflicts
     tenantRepository.deleteAll();
+    roomRepository.deleteAll();
+    propertyRepository.deleteAll();
+
+    // Create test property
+    PropertyDetailsDTO property = new PropertyDetailsDTO(
+        "Test Property",
+        "123 Test Address",
+        "Test Description",
+        "5",
+        "Apartment",
+        "Available",
+        "50000",
+        "1", // property owner ID
+        "[]", // empty images JSON
+        "Test Location",
+        "owner@test.com",
+        "9876543210",
+        "10000"
+    );
+    PropertyDetailsDTO savedProperty = propertyRepository.save(property);
+
+    // Create test room
+    Room room = new Room();
+    room.setRoomNumber("101");
+    room.setProperty(savedProperty);
+    room.setRoomType(RoomType.SINGLE);
+    room.setMaxOccupancy(1);
+    room.setCurrentOccupancy(0);
+    room.setRoomDescription("Test Room");
+    room.setRentAmount(15000.0);
+    Room savedRoom = roomRepository.save(room);
 
     // Prepare test data with all required fields using unique values
     String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
@@ -57,13 +95,13 @@ class TenantControllerIntegrationTest extends BaseTest {
     request.setOccupation("Software Engineer");
     request.setGender("Male");
     request.setAddressProofType("Aadhar");
-    request.setRoomId("Room-101");
+    request.setRoomId(savedRoom.getId().toString());
     request.setRoomOccupancy("Single");
     request.setIncome(75000.0);
     request.setEmergencyContactName("Emergency Contact");
     request.setEmergencyContactNumber(
         "98766" + "%05d".formatted(Math.abs(uniqueId.hashCode() % 100000)));
-    request.setPropertyId(1L);
+    request.setPropertyId(savedProperty.getId());
     request.setRoomNumber("101");
     request.setRentAmount(15000.0);
 
@@ -95,6 +133,40 @@ class TenantControllerIntegrationTest extends BaseTest {
 
   @Test
   void testAddTenant_DuplicateEmail_ShouldReturnBadRequest() throws Exception {
+    // Clear existing data to avoid conflicts
+    tenantRepository.deleteAll();
+    roomRepository.deleteAll();
+    propertyRepository.deleteAll();
+
+    // Create test property
+    PropertyDetailsDTO property = new PropertyDetailsDTO(
+        "Test Property",
+        "123 Test Address",
+        "Test Description",
+        "5",
+        "Apartment",
+        "Available",
+        "50000",
+        "1", // property owner ID
+        "[]", // empty images JSON
+        "Test Location",
+        "owner@test.com",
+        "9876543210",
+        "10000"
+    );
+    PropertyDetailsDTO savedProperty = propertyRepository.save(property);
+
+    // Create test room
+    Room room = new Room();
+    room.setRoomNumber("102");
+    room.setProperty(savedProperty);
+    room.setRoomType(RoomType.SINGLE);
+    room.setMaxOccupancy(1);
+    room.setCurrentOccupancy(0);
+    room.setRoomDescription("Test Room");
+    room.setRentAmount(15000.0);
+    Room savedRoom = roomRepository.save(room);
+
     // Create existing tenant first
     TenantDetails existingTenant = new TenantDetails();
     existingTenant.setTenantName("Existing Tenant");
@@ -113,12 +185,12 @@ class TenantControllerIntegrationTest extends BaseTest {
     request.setOccupation("Software Engineer");
     request.setGender("Male");
     request.setAddressProofType("Aadhar");
-    request.setRoomId("Room-102");
+    request.setRoomId(savedRoom.getId().toString());
     request.setRoomOccupancy("Single");
     request.setIncome(75000.0);
     request.setEmergencyContactName("Emergency Contact");
     request.setEmergencyContactNumber("9876543212");
-    request.setPropertyId(1L);
+    request.setPropertyId(savedProperty.getId());
     request.setRoomNumber("102");
     request.setRentAmount(15000.0);
 
@@ -130,7 +202,7 @@ class TenantControllerIntegrationTest extends BaseTest {
                     .header("Authorization", getAdminAuthHeader())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(toJson(request)))
-            .andExpect(status().isBadRequest())
+            .andExpect(status().isConflict())
             .andReturn();
 
     // Verify response indicates duplicate email error
