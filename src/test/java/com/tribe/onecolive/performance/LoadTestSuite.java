@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.config.TestConfig;
-import com.tribe.onecolive.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
@@ -35,17 +34,14 @@ public class LoadTestSuite extends BaseTest {
 
   @Autowired private WebApplicationContext webApplicationContext;
 
-  @Autowired private UserRepository userRepository;
-
   private MockMvc mockMvc;
-  private ObjectMapper objectMapper;
   private String authToken;
 
   @BeforeEach
   @Override
   protected void setUp() {
     mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-    objectMapper = new ObjectMapper();
+    new ObjectMapper();
 
     // Get admin token from BaseTest
     authToken = getAdminAuthHeader().replace("Bearer ", "");

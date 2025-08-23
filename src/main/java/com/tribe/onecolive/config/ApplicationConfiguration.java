@@ -48,15 +48,10 @@ public class ApplicationConfiguration {
   }
 
   @Bean
-  AuthenticationProvider authenticationProvider() {
-    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-
-    authProvider.setUserDetailsService(userDetailsService());
-    authProvider.setPasswordEncoder(passwordEncoder());
-
-    // Fix: Set hideUserNotFoundExceptions to false to avoid hiding user not found exceptions
-    authProvider.setHideUserNotFoundExceptions(false);
-
-    return authProvider;
-  }
+    public AuthenticationProvider authenticationProvider() {
+        // Using the modern constructor that takes UserDetailsService to avoid deprecated methods
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService());
+        authProvider.setPasswordEncoder(passwordEncoder());
+        return authProvider;
+    }
 }

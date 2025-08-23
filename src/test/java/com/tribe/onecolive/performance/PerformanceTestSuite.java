@@ -18,8 +18,6 @@ public class PerformanceTestSuite {
 
   private static final int SMALL_LOAD = 100;
   private static final int MEDIUM_LOAD = 1000;
-  private static final int LARGE_LOAD = 10000;
-
   @BeforeEach
   void setUp() {
     // Force garbage collection before each test
@@ -102,7 +100,7 @@ public class PerformanceTestSuite {
 
   @Test
   @DisplayName("Test Concurrent Processing Performance")
-  void testConcurrentProcessingPerformance() throws Exception {
+  void testConcurrentProcessingPerformance() throws InterruptedException, ExecutionException, TimeoutException {
     ExecutorService executor = Executors.newFixedThreadPool(10);
     List<CompletableFuture<Long>> futures = new ArrayList<>();
 

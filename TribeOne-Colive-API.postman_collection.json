@@ -1,8 +1,8 @@
 {
 	"info": {
 		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-		"name": "TribeOne Colive API",
-		"description": "API Learning Project - Complete collection for TribeOne Colive application",
+		"name": "TribeOne Colive API - Updated",
+		"description": "Complete API collection for TribeOne Colive application with all current endpoints",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "12345678"
 	},
@@ -26,18 +26,10 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/signup",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"signup"
-							]
-						},
-						"description": "Register a new user account"
-					},
-					"response": []
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "signup"]
+						}
+					}
 				},
 				{
 					"name": "Login User",
@@ -66,22 +58,14 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123!\"\n}"
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/auth/signin",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"signin"
-							]
-						},
-						"description": "Authenticate user and get access token"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
 				},
 				{
 					"name": "Refresh Token",
@@ -112,77 +96,93 @@
 							"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/auth/refresh",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"refresh"
-							]
-						},
-						"description": "Refresh access token using refresh token"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/auth/refresh-token",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "refresh-token"]
+						}
+					}
 				},
 				{
-					"name": "Forgot Password",
+					"name": "Change Password",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"john.doe@example.com\"\n}"
+							"raw": "{\n  \"currentPassword\": \"{{testPassword}}\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/auth/forgot-password",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"forgot-password"
-							]
+							"raw": "{{baseUrl}}/api/auth/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "change-password"]
+						}
+					}
+				},
+				{
+					"name": "Request Password Reset",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
 						},
-						"description": "Request password reset email"
-					},
-					"response": []
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/reset-password/request",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "reset-password", "request"]
+						}
+					}
 				},
 				{
 					"name": "Reset Password",
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"token\": \"reset-token-here\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/reset-password",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"reset-password"
-							]
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "reset-password"]
+						}
+					}
+				},
+				{
+					"name": "Validate Token",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Reset password using reset token"
-					},
-					"response": []
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/validate-token",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "validate-token"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "logout"]
+						}
+					}
 				}
 			]
 		},
@@ -194,128 +194,101 @@
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
 							"raw": "{{baseUrl}}/api/users",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users"
-							]
-						},
-						"description": "Retrieve all users"
-					},
-					"response": []
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users"]
+						}
+					}
 				},
 				{
 					"name": "Get User by ID",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
 							"raw": "{{baseUrl}}/api/users/{{userId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users",
-								"{{userId}}"
-							]
-						},
-						"description": "Retrieve a specific user by ID"
-					},
-					"response": []
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "{{userId}}"]
+						}
+					}
 				},
 				{
-					"name": "Update User",
+					"name": "Get User Profile",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"method": "PUT",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/users/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Get User Info",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/users/userInfo",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "userInfo"]
+						}
+					}
+				},
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phoneNumber\": \"+1234567890\",\n  \"role\": \"TENANT\"\n}"
+							"raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"email\": \"jane.smith@example.com\",\n  \"password\": \"SecurePassword123!\",\n  \"phoneNumber\": \"+1234567891\",\n  \"role\": \"TENANT\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/users/{{userId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users",
-								"{{userId}}"
-							]
-						},
-						"description": "Update user information"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/users/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "register"]
+						}
+					}
 				},
 				{
-					"name": "Delete User",
+					"name": "Upload User File",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
 								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
+									"key": "file",
+									"type": "file",
+									"src": []
 								}
 							]
 						},
-						"method": "DELETE",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/users/{{userId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users",
-								"{{userId}}"
-							]
-						},
-						"description": "Delete a user account"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/users/upload",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "upload"]
+						}
+					}
 				}
 			]
 		},
@@ -323,73 +296,59 @@
 			"name": "Banking",
 			"item": [
 				{
-					"name": "Add Bank Account",
+					"name": "Add Bank Details",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"accountNumber\": \"1234567890\",\n  \"bankName\": \"Example Bank\",\n  \"accountHolderName\": \"John Doe\",\n  \"ifscCode\": \"EXPL0001234\",\n  \"accountType\": \"SAVINGS\"\n}"
+							"raw": "{\n  \"accountNumber\": \"1234567890\",\n  \"ifscCode\": \"HDFC0001234\",\n  \"bankName\": \"HDFC Bank\",\n  \"accountHolderName\": \"John Doe\",\n  \"accountType\": \"SAVINGS\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/banking/add",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"banking",
-								"add"
-							]
-						},
-						"description": "Add a new bank account"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/bank/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "bank", "add"]
+						}
+					}
 				},
 				{
 					"name": "Get Bank Details",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/banking/details",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"banking",
-								"details"
-							]
+							"raw": "{{baseUrl}}/api/bank/details",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "bank", "details"]
+						}
+					}
+				},
+				{
+					"name": "Edit Bank Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Get user's bank account details"
-					},
-					"response": []
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"accountNumber\": \"1234567890\",\n  \"ifscCode\": \"HDFC0001234\",\n  \"bankName\": \"HDFC Bank\",\n  \"accountHolderName\": \"John Doe Updated\",\n  \"accountType\": \"CURRENT\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/bank/edit",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "bank", "edit"]
+						}
+					}
 				}
 			]
 		},
@@ -397,112 +356,194 @@
 			"name": "Tenant Management",
 			"item": [
 				{
-					"name": "Create Tenant Profile",
+					"name": "Create Tenant",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"occupation\": \"Software Engineer\",\n  \"company\": \"Tech Corp\",\n  \"monthlyIncome\": 75000,\n  \"emergencyContactName\": \"Jane Doe\",\n  \"emergencyContactPhone\": \"+1234567891\",\n  \"preferredRoomType\": \"SINGLE\",\n  \"moveInDate\": \"2024-01-15\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/tenant/profile",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"tenant",
-								"profile"
-							]
-						},
-						"description": "Create tenant profile"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/tenant",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant"]
+						}
+					}
 				},
 				{
-					"name": "Get Tenant Profile",
+					"name": "Get Tenant by ID",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/tenant/profile",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"tenant",
-								"profile"
-							]
-						},
-						"description": "Get tenant profile information"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/tenant/{{tenantId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "{{tenantId}}"]
+						}
+					}
 				},
 				{
-					"name": "Update Tenant Profile",
+					"name": "Get Self Tenant",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"method": "PUT",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/self",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "self"]
+						}
+					}
+				},
+				{
+					"name": "Get Available Rooms",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"occupation\": \"Senior Software Engineer\",\n  \"company\": \"Tech Corp\",\n  \"monthlyIncome\": 85000,\n  \"emergencyContactName\": \"Jane Doe\",\n  \"emergencyContactPhone\": \"+1234567891\",\n  \"preferredRoomType\": \"SINGLE\",\n  \"moveInDate\": \"2024-01-15\"\n}"
+							"raw": "{\n  \"propertyId\": \"1\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/tenant/profile",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"tenant",
-								"profile"
-							]
+							"raw": "{{baseUrl}}/api/tenant/getAvailableRooms",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "getAvailableRooms"]
+						}
+					}
+				},
+				{
+					"name": "Get Property List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Update tenant profile information"
-					},
-					"response": []
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/getPropertyList",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "getPropertyList"]
+						}
+					}
+				},
+				{
+					"name": "Raise Complaint",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"AC Not Working\",\n  \"description\": \"Air conditioning unit in room 101 is not cooling properly\",\n  \"category\": \"MAINTENANCE\",\n  \"priority\": \"HIGH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/raiseComplaint",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "raiseComplaint"]
+						}
+					}
+				},
+				{
+					"name": "Update Complaint",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"complaintId\": \"1\",\n  \"status\": \"IN_PROGRESS\",\n  \"resolution\": \"Technician assigned\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/updateComplaint",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "updateComplaint"]
+						}
+					}
+				},
+				{
+					"name": "Get Complaints by Tenant",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/getComplaintListByTenant",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "getComplaintListByTenant"]
+						}
+					}
+				},
+				{
+					"name": "Get Complaints by Owner",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/getComplaintListByOwner",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "getComplaintListByOwner"]
+						}
+					}
+				},
+				{
+					"name": "Update Tenant Rent Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"rentAmount\": 15000,\n  \"dueDate\": \"2024-02-01\",\n  \"securityDeposit\": 30000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tenant/updateTenantRentDetails",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tenant", "updateTenantRentDetails"]
+						}
+					}
+				},
+				{
+					"name": "Tenant Dashboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/home/tenant/dashboard/{{tenantId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "home", "tenant", "dashboard", "{{tenantId}}"]
+						}
+					}
 				}
 			]
 		},
@@ -514,167 +555,215 @@
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
+						"header": [{"key": "Content-Type", "value": "application/json"}],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"AC Repair\",\n  \"description\": \"Air conditioning unit not working properly\",\n  \"category\": \"MAINTENANCE\",\n  \"priority\": \"HIGH\"\n}"
+							"raw": "{\n  \"title\": \"Plumbing Issue\",\n  \"description\": \"Leaking faucet in bathroom\",\n  \"category\": \"MAINTENANCE\",\n  \"priority\": \"MEDIUM\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/service-requests",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"service-requests"
-							]
-						},
-						"description": "Create a new service request"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/serviceRequest",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "serviceRequest"]
+						}
+					}
 				},
 				{
-					"name": "Get All Service Requests",
+					"name": "Get Service Request by Tenant",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/service-requests",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"service-requests"
-							]
-						},
-						"description": "Get all service requests"
-					},
-					"response": []
+							"raw": "{{baseUrl}}/api/serviceRequest/{{tenantId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "serviceRequest", "{{tenantId}}"]
+						}
+					}
 				},
 				{
-					"name": "Get Service Request by ID",
+					"name": "Get Service Requests by Owner",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/service-requests/{{requestId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"service-requests",
-								"{{requestId}}"
-							]
+							"raw": "{{baseUrl}}/api/serviceRequest/getServiceRequestsByOwner",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "serviceRequest", "getServiceRequestsByOwner"]
+						}
+					}
+				},
+				{
+					"name": "Get Service Requests by Tenant",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Get service request by ID"
-					},
-					"response": []
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/serviceRequest/getServiceRequestsByTenant",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "serviceRequest", "getServiceRequestsByTenant"]
+						}
+					}
+				},
+				{
+					"name": "Update Service Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"requestId\": \"1\",\n  \"status\": \"COMPLETED\",\n  \"resolution\": \"Issue resolved successfully\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/serviceRequest/updateServiceRequest",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "serviceRequest", "updateServiceRequest"]
+						}
+					}
 				}
 			]
 		},
 		{
-			"name": "Admin",
+			"name": "Posts",
 			"item": [
 				{
-					"name": "Admin Dashboard",
+					"name": "Get All Posts",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/admin/dashboard",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"admin",
-								"dashboard"
-							]
+							"raw": "{{baseUrl}}/api/posts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "posts"]
+						}
+					}
+				},
+				{
+					"name": "Get Post by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Access admin dashboard"
-					},
-					"response": []
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/posts/{{postId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "posts", "{{postId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get My Posts",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/posts/my-posts",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "posts", "my-posts"]
+						}
+					}
 				}
 			]
 		},
 		{
-			"name": "Manager",
+			"name": "Payments",
 			"item": [
 				{
-					"name": "Manager Dashboard",
+					"name": "Get Payment History",
 					"request": {
 						"auth": {
 							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{accessToken}}",
-									"type": "string"
-								}
-							]
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
 						"method": "GET",
-						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/manager/dashboard",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"manager",
-								"dashboard"
-							]
+							"raw": "{{baseUrl}}/api/payments",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "payments"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Rent Management",
+			"item": [
+				{
+					"name": "Get Rent Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
 						},
-						"description": "Access manager dashboard"
-					},
-					"response": []
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/rent",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "rent"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Roles",
+			"item": [
+				{
+					"name": "Get All Roles",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/roles",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "roles"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Dashboard",
+			"item": [
+				{
+					"name": "Owner Dashboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/home/owner/dashboard/{{ownerId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "home", "owner", "dashboard", "{{ownerId}}"]
+						}
+					}
 				}
 			]
 		},
@@ -685,39 +774,12 @@
 					"name": "Application Health",
 					"request": {
 						"method": "GET",
-						"header": [],
 						"url": {
 							"raw": "{{baseUrl}}/actuator/health",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"actuator",
-								"health"
-							]
-						},
-						"description": "Check application health status"
-					},
-					"response": []
-				},
-				{
-					"name": "Application Info",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/actuator/info",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"actuator",
-								"info"
-							]
-						},
-						"description": "Get application information"
-					},
-					"response": []
+							"host": ["{{baseUrl}}"],
+							"path": ["actuator", "health"]
+						}
+					}
 				}
 			]
 		}
@@ -739,12 +801,32 @@
 			"type": "string"
 		},
 		{
+			"key": "testEmail",
+			"value": "test@example.com",
+			"type": "string"
+		},
+		{
+			"key": "testPassword",
+			"value": "TestPassword123!",
+			"type": "string"
+		},
+		{
 			"key": "userId",
 			"value": "1",
 			"type": "string"
 		},
 		{
-			"key": "requestId",
+			"key": "tenantId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "ownerId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "postId",
 			"value": "1",
 			"type": "string"
 		}

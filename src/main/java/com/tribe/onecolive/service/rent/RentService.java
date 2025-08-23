@@ -17,79 +17,212 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RentService {
   @Autowired private RentRepository rentRepository;
-
   @Autowired private TenantRepository tenantRepository;
-
   @Autowired private PropertyOwnerTransactionRepository transactionRepository;
-
   @Autowired private UserRepository userRepository;
+  @Autowired private com.tribe.onecolive.service.room.RoomService roomService;
+  @Autowired private com.tribe.onecolive.controller.property.PropertyRepository propertyRepository;
 
   public Rent addRent(RentRequestDTO request) {
     try {
-      // Validate input parameters
       validateRentRequest(request);
-
-      TenantDetails tenant =
-          tenantRepository
-              .findById(request.getTenantId())
-              .orElseThrow(
-                  () ->
-                      new ResourceNotFoundException(
-                          "Tenant not found with id: " + request.getTenantId()));
-
-      // Create and populate Rent object
+      TenantDetails tenant = tenantRepository.findById(request.getTenantId())
+          .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + request.getTenantId()));
+      
       Rent rent = createRentObject(request, tenant);
-
-      // Check for existing unpaid rent with same notes
       updateRentIdIfExisting(rent, request);
-
-      // Update tenant details based on payment status
+      
       if (request.getIsPaid() != null && request.getIsPaid()) {
-        // If rent is being marked as paid, reduce pending amount
         updateTenantDetails(tenant, request.getAmount());
       } else {
-        // If adding unpaid rent, increase pending amount
         tenant.setTotalPendingAmount(tenant.getTotalPendingAmount() + request.getAmount());
         tenant.setIsRentPaid(false);
         tenantRepository.save(tenant);
       }
-
-      // Create transaction record
+      
       createTransactionRecord(tenant, request);
-
-      // Save and return rent
       return rentRepository.save(rent);
-
-    } catch (ResourceNotFoundException e) {
-      throw e;
-    } catch (IllegalArgumentException e) {
-      throw e;
     } catch (Exception e) {
-      throw new RuntimeException("Error processing rent payment: " + e.getMessage(), e);
+      throw new RuntimeException("Error adding rent: " + e.getMessage(), e);
+    }
+  }
+
+  /**
+   * Automated rent generation - runs monthly on the 1st day
+   */
+  @Scheduled(cron = "0 0 0 1 * ?")
+  @Transactional
+  public void generateMonthlyRentForAllTenants() {
+    try {
+      List<TenantDetails> activeTenants = tenantRepository.findAll().stream()
+          .filter(tenant -> tenant.getRoomId() != null && !tenant.getRoomId().isEmpty())
+          .collect(Collectors.toList());
+
+      YearMonth currentMonth = YearMonth.now();
+      
+      for (TenantDetails tenant : activeTenants) {
+        generateRentForTenant(tenant, currentMonth);
+      }
+      
+      System.out.println("Monthly rent generated for " + activeTenants.size() + " tenants");
+    } catch (Exception e) {
+      System.err.println("Error generating monthly rent: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Generate rent for a specific tenant for a given month
+   */
+  public void generateRentForTenant(TenantDetails tenant, YearMonth month) {
+    try {
+      String monthKey = "Monthly rent for " + month.toString();
+      List<Rent> existingRents = rentRepository.findByTenantId(tenant.getId());
+      
+      boolean rentExists = existingRents.stream()
+          .anyMatch(rent -> rent.getNotes() != null && rent.getNotes().contains(month.toString()));
+      
+      if (rentExists) {
+        return;
+      }
+
+      Double rentAmount = calculateTenantRent(tenant);
+      
+      Rent rent = new Rent();
+      rent.setTenant(tenant);
+      rent.setAmount(rentAmount);
+      rent.setRentAmount(rentAmount);
+      rent.setNotes(monthKey);
+      rent.setIsPaid(false);
+      rent.setDueDate(month.atDay(5).toString());
+      
+      rentRepository.save(rent);
+      
+      tenant.setTotalPendingAmount(tenant.getTotalPendingAmount() + rentAmount);
+      tenant.setIsRentPaid(false);
+      tenantRepository.save(tenant);
+      
+    } catch (Exception e) {
+      System.err.println("Error generating rent for tenant " + tenant.getId() + ": " + e.getMessage());
+    }
+  }
+
+  /**
+   * Calculate rent amount for a tenant based on room and occupancy
+   */
+  private Double calculateTenantRent(TenantDetails tenant) {
+    try {
+      if (tenant.getRoomId() == null || tenant.getRoomId().isEmpty()) {
+        return 0.0;
+      }
+      
+      Long roomId = Long.parseLong(tenant.getRoomId());
+      Optional<com.tribe.onecolive.model.room.Room> roomOpt = roomService.findRoomById(roomId);
+      
+      if (roomOpt.isPresent()) {
+        com.tribe.onecolive.model.room.Room room = roomOpt.get();
+        
+        if (room.getProperty() != null) {
+          return calculateComprehensiveRent(roomId, room.getProperty().getId(), room.getCurrentOccupancy());
+        } else {
+          return room.getRentAmount() / Math.max(1, room.getCurrentOccupancy());
+        }
+      }
+      
+      return tenant.getRoomRentAmount() != null ? tenant.getRoomRentAmount() : 0.0;
+      
+    } catch (Exception e) {
+      System.err.println("Error calculating rent for tenant " + tenant.getId() + ": " + e.getMessage());
+      return tenant.getRoomRentAmount() != null ? tenant.getRoomRentAmount() : 0.0;
+    }
+  }
+
+  /**
+   * Payment reminder system - runs weekly on Mondays
+   */
+  @Scheduled(cron = "0 0 9 * * MON")
+  public void sendPaymentReminders() {
+    try {
+      List<TenantDetails> tenantsWithPendingRent = tenantRepository.findAll().stream()
+          .filter(tenant -> tenant.getTotalPendingAmount() > 0)
+          .collect(Collectors.toList());
+
+      for (TenantDetails tenant : tenantsWithPendingRent) {
+        sendPaymentReminder(tenant);
+      }
+      
+      System.out.println("Payment reminders sent to " + tenantsWithPendingRent.size() + " tenants");
+    } catch (Exception e) {
+      System.err.println("Error sending payment reminders: " + e.getMessage());
+    }
+  }
+
+  private void sendPaymentReminder(TenantDetails tenant) {
+    try {
+      System.out.println("Payment reminder sent to tenant: " + tenant.getTenantName() + 
+                        " (ID: " + tenant.getId() + ") - Pending amount: ₹" + tenant.getTotalPendingAmount());
+    } catch (Exception e) {
+      System.err.println("Error sending reminder to tenant " + tenant.getId() + ": " + e.getMessage());
+    }
+  }
+
+  /**
+   * Get payment tracking dashboard data
+   */
+  public Map<String, Object> getPaymentTrackingDashboard() {
+    try {
+      List<TenantDetails> allTenants = tenantRepository.findAll();
+      List<Rent> allRents = rentRepository.findAll();
+      
+      double totalPendingAmount = allTenants.stream()
+          .mapToDouble(tenant -> tenant.getTotalPendingAmount())
+          .sum();
+      
+      double totalCollectedThisMonth = allRents.stream()
+          .filter(rent -> rent.getIsPaid() && 
+                         rent.getPaymentDate() != null &&
+                         rent.getPaymentDate().startsWith(String.valueOf(LocalDate.now().getYear()) + "-" + 
+                                                          String.format("%02d", LocalDate.now().getMonthValue())))
+          .mapToDouble(Rent::getAmount)
+          .sum();
+      
+      long tenantsWithPendingRent = allTenants.stream()
+          .filter(tenant -> tenant.getTotalPendingAmount() > 0)
+          .count();
+      
+      long totalActiveTenants = allTenants.stream()
+          .filter(tenant -> tenant.getRoomId() != null && !tenant.getRoomId().isEmpty())
+          .count();
+      
+      Map<String, Object> dashboard = new HashMap<>();
+      dashboard.put("totalPendingAmount", totalPendingAmount);
+      dashboard.put("totalCollectedThisMonth", totalCollectedThisMonth);
+      dashboard.put("tenantsWithPendingRent", tenantsWithPendingRent);
+      dashboard.put("totalActiveTenants", totalActiveTenants);
+      dashboard.put("collectionRate", totalActiveTenants > 0 ? 
+                   ((totalActiveTenants - tenantsWithPendingRent) * 100.0 / totalActiveTenants) : 0.0);
+      
+      return dashboard;
+      
+    } catch (Exception e) {
+      throw new RuntimeException("Error generating payment tracking dashboard: " + e.getMessage(), e);
     }
   }
 
   private void validateRentRequest(RentRequestDTO request) {
-    if (request == null) {
-      throw new IllegalArgumentException("Rent request cannot be null");
-    }
     if (request.getTenantId() == null) {
-      throw new IllegalArgumentException("Tenant ID cannot be null");
+      throw new IllegalArgumentException("Tenant ID is required");
     }
-    if (request.getAmount() == null) {
-      throw new IllegalArgumentException("Amount cannot be null");
-    }
-    if (request.getAmount() < 0) {
-      throw new IllegalArgumentException("Amount cannot be negative");
-    }
-    if (request.getNotes() == null || request.getNotes().trim().isEmpty()) {
-      throw new IllegalArgumentException("Notes cannot be null or empty");
+    if (request.getAmount() == null || request.getAmount() <= 0) {
+      throw new IllegalArgumentException("Valid amount is required");
     }
   }
 
@@ -108,53 +241,38 @@ public class RentService {
   }
 
   private void updateRentIdIfExisting(Rent rent, RentRequestDTO request) {
-    List<Rent> rentList = rentRepository.findByTenantId(request.getTenantId());
-    if (rentList != null && !rentList.isEmpty()) {
-      rentList.stream()
-          .filter(r -> r.getNotes().contains(request.getNotes()) && !r.getIsPaid())
-          .findFirst()
-          .ifPresent(r -> rent.setId(r.getId()));
+    List<Rent> existingRents = rentRepository.findByTenantId(request.getTenantId());
+    for (Rent existingRent : existingRents) {
+      if (existingRent.getNotes().equals(request.getNotes()) && !existingRent.getIsPaid()) {
+        rent.setId(existingRent.getId());
+        break;
+      }
     }
   }
 
   private void updateTenantDetails(TenantDetails tenant, Double amount) {
-    tenant.setIsRentPaid(true);
-    double updatedAmount = tenant.getTotalPendingAmount() - amount;
-    if (updatedAmount < 0) {
-      throw new IllegalArgumentException("Payment amount exceeds total pending amount");
+    tenant.setTotalPendingAmount(Math.max(0, tenant.getTotalPendingAmount() - amount));
+    if (tenant.getTotalPendingAmount() == 0) {
+      tenant.setIsRentPaid(true);
     }
-    tenant.setTotalPendingAmount(updatedAmount);
     tenantRepository.save(tenant);
   }
 
   private void createTransactionRecord(TenantDetails tenant, RentRequestDTO request) {
-    User user = Utils.getCurrentAuthenticatedUser(userRepository);
-    if (user == null) {
-      throw new IllegalStateException("No authenticated user found");
-    }
-
-    PropertyOwnerTransactionDetails transactionDetails = new PropertyOwnerTransactionDetails();
-    transactionDetails.setTenantId(tenant.getId());
-    transactionDetails.setAmount(request.getAmount());
-    transactionDetails.setTransactionDate(request.getPaymentDate());
-    transactionDetails.setTransactionStatus("PAID");
-    transactionDetails.setPaymentId(request.getPaymentId());
-    transactionDetails.setPropertyId(user.getId());
-    transactionDetails.setPropertyOwnerId(user.getId());
-
-    try {
-      transactionRepository.save(transactionDetails);
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to save transaction details: " + e.getMessage(), e);
+    if (request.getIsPaid() != null && request.getIsPaid()) {
+      PropertyOwnerTransactionDetails transaction = new PropertyOwnerTransactionDetails();
+      transaction.setTenantId(tenant.getId());
+      transaction.setAmount(request.getAmount());
+      transaction.setTransactionStatus("RENT_PAYMENT");
+      transaction.setTransactionDate(LocalDateTime.now().toString());
+      transaction.setPaymentId(request.getPaymentId());
+      transactionRepository.save(transaction);
     }
   }
 
   public Rent updateRent(Long id, Rent updatedRent) {
-    Rent rent =
-        rentRepository
-            .findById(id)
-            .orElseThrow(
-                () -> new ResourceNotFoundException("Rent record not found with id: " + id));
+    Rent rent = rentRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Rent record not found with id: " + id));
 
     rent.setAmount(updatedRent.getAmount());
     rent.setDueDate(updatedRent.getDueDate());
@@ -188,13 +306,10 @@ public class RentService {
       rentMap.put(noteMonth, rent);
     }
 
-    TenantDetails tenant =
-        tenantRepository
-            .findById(tenantId)
-            .orElseThrow(
-                () -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
+    TenantDetails tenant = tenantRepository.findById(tenantId)
+        .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
 
-    String onboardingDateStr = ""; // Format: yyyy-MM-dd
+    String onboardingDateStr = "";
     if (!user.getLoggedInRole().equalsIgnoreCase("property_owner")) {
       onboardingDateStr = user.dateOfOnboarding();
     } else {
@@ -204,7 +319,6 @@ public class RentService {
       }
     }
 
-    // Validate onboarding date string
     if (onboardingDateStr == null || onboardingDateStr.length() < 7) {
       throw new IllegalArgumentException("Invalid onboarding date format");
     }
@@ -214,15 +328,12 @@ public class RentService {
   }
 
   public void initializeRentRecordsForNewTenant(Long tenantId) {
-    TenantDetails tenant =
-        tenantRepository
-            .findById(tenantId)
-            .orElseThrow(
-                () -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
+    TenantDetails tenant = tenantRepository.findById(tenantId)
+        .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
 
     Optional<User> tenantUser = userRepository.findByEmail(tenant.getEmail());
     if (tenantUser.isEmpty()) {
-      throw new IllegalArgumentException("Tenant user not found");
+      throw new IllegalArgumentException("User not found for tenant email: " + tenant.getEmail());
     }
 
     String onboardingDateStr = tenantUser.get().dateOfOnboarding();
@@ -231,62 +342,181 @@ public class RentService {
     }
 
     YearMonth start = YearMonth.parse(onboardingDateStr.substring(0, 7));
-    Map<String, Rent> rentMap = new HashMap<>(); // Empty map for new tenant
-
-    generateRentRecordsForTenant(tenant, start, rentMap);
+    generateRentRecordsForTenant(tenant, start, new HashMap<>());
   }
 
-  private List<Rent> generateRentRecordsForTenant(
-      TenantDetails tenant, YearMonth start, Map<String, Rent> rentMap) {
-    YearMonth end = YearMonth.now();
+  private List<Rent> generateRentRecordsForTenant(TenantDetails tenant, YearMonth start, Map<String, Rent> rentMap) {
+    List<Rent> rentRecords = new ArrayList<>();
+    YearMonth current = start;
+    YearMonth now = YearMonth.now();
+    Double totalPendingAmount = 0.0;
 
-    List<Rent> finalRentList = new ArrayList<>();
-    double totalPendingAmount = 0.0;
+    while (!current.isAfter(now)) {
+      String monthKey = current.getMonth().name().toLowerCase() + " " + current.getYear();
+      Rent rent = rentMap.get(monthKey);
 
-    while (!start.isAfter(end)) {
-      String monthName = start.getMonth().name().toLowerCase();
-
-      Rent existingRent = rentMap.get(monthName);
-      if (existingRent != null) {
-        finalRentList.add(existingRent);
-        // Add to pending amount if not paid
-        if (!existingRent.getIsPaid()) {
-          totalPendingAmount += existingRent.getAmount();
-        }
-      } else {
-        // Create new unpaid rent record
-        Rent newRent = new Rent();
-        newRent.setTenant(tenant);
-        newRent.setAmount(tenant.getRoomRentAmount());
-        newRent.setRentAmount(tenant.getRoomRentAmount());
-
-        // Set due date to 5th of the month
-        LocalDate dueDate = start.atDay(5);
-        newRent.setDueDate(dueDate.toString());
-
-        newRent.setIsPaid(false);
-        newRent.setNotes(monthName + " rent");
-
-        // Save the new rent record
-        Rent savedRent = rentRepository.save(newRent);
-        if (savedRent != null) {
-          finalRentList.add(savedRent);
-          // Add to pending amount since it's unpaid
-          totalPendingAmount += savedRent.getAmount();
-        } else {
-          // Fallback for test scenarios where save returns null
-          finalRentList.add(newRent);
-          totalPendingAmount += newRent.getAmount();
-        }
+      if (rent == null) {
+        rent = new Rent();
+        rent.setTenant(tenant);
+        rent.setAmount(tenant.getRoomRentAmount());
+        rent.setRentAmount(tenant.getRoomRentAmount());
+        rent.setNotes(current.getMonth().name() + " " + current.getYear() + " rent");
+        rent.setDueDate(current.atDay(5).toString());
+        rent.setIsPaid(false);
+        totalPendingAmount += tenant.getRoomRentAmount();
+      } else if (!rent.getIsPaid()) {
+        totalPendingAmount += rent.getAmount();
       }
 
-      start = start.plusMonths(1);
+      rentRecords.add(rent);
+      current = current.plusMonths(1);
     }
 
-    // Update tenant's total pending amount
-    tenant.setTotalPendingAmount(totalPendingAmount);
-    tenantRepository.save(tenant);
+    if (totalPendingAmount > 0) {
+      tenant.setTotalPendingAmount(totalPendingAmount);
+      tenant.setIsRentPaid(false);
+      tenantRepository.save(tenant);
+    }
 
-    return finalRentList;
+    return rentRecords;
+  }
+
+  public Double calculateComprehensiveRent(Long roomId, Long propertyId, int currentOccupancy) {
+    try {
+      var roomOpt = roomService.findRoomById(roomId);
+      if (roomOpt.isEmpty()) {
+        throw new IllegalArgumentException("Room not found with ID: " + roomId);
+      }
+      
+      var room = roomOpt.get();
+      Double baseRent = room.getRentAmount();
+      
+      if (baseRent == null || baseRent <= 0) {
+        throw new IllegalArgumentException("Invalid base rent amount for room");
+      }
+      
+      Double roomTypeMultiplier = getRoomTypeMultiplier(room.getRoomType());
+      Double occupancyMultiplier = getOccupancyMultiplier(room.getRoomType(), currentOccupancy);
+      Double propertyMultiplier = getPropertyPricingMultiplier(propertyId);
+      Double seasonalMultiplier = getSeasonalMultiplier();
+      
+      Double finalRent = baseRent * roomTypeMultiplier * occupancyMultiplier * propertyMultiplier * seasonalMultiplier;
+      
+      return Math.round(finalRent * 100.0) / 100.0;
+      
+    } catch (Exception e) {
+      throw new RuntimeException("Error calculating comprehensive rent: " + e.getMessage(), e);
+    }
+  }
+
+  private Double getRoomTypeMultiplier(com.tribe.onecolive.model.room.RoomType roomType) {
+    if (roomType == null) {
+      return 1.0;
+    }
+    
+    switch (roomType) {
+      case SINGLE:
+        return 1.2;
+      case DOUBLE:
+        return 1.0;
+      default:
+        return 1.0;
+    }
+  }
+
+  private Double getOccupancyMultiplier(com.tribe.onecolive.model.room.RoomType roomType, int currentOccupancy) {
+    if (roomType == null || currentOccupancy <= 0) {
+      return 1.0;
+    }
+    
+    switch (roomType) {
+      case SINGLE:
+        return currentOccupancy == 1 ? 1.0 : 0.8;
+      case DOUBLE:
+        if (currentOccupancy == 1) {
+          return 1.3;
+        } else if (currentOccupancy == 2) {
+          return 1.0;
+        } else {
+          return 0.9;
+        }
+      default:
+        return 1.0 / Math.max(1, currentOccupancy);
+    }
+  }
+
+  private Double getPropertyPricingMultiplier(Long propertyId) {
+    try {
+      var propertyOpt = propertyRepository.findById(propertyId);
+      if (propertyOpt.isEmpty()) {
+        return 1.0;
+      }
+      
+      var property = propertyOpt.get();
+      String location = property.getPropertyLocation();
+      
+      if (location == null) {
+        return 1.0;
+      }
+      
+      location = location.toLowerCase();
+      if (location.contains("prime") || location.contains("central") || location.contains("downtown")) {
+        return 1.3;
+      } else if (location.contains("suburb") || location.contains("outskirt")) {
+        return 0.9;
+      } else {
+        return 1.0;
+      }
+      
+    } catch (Exception e) {
+      System.err.println("Error getting property pricing multiplier: " + e.getMessage());
+      return 1.0;
+    }
+  }
+
+  private Double getSeasonalMultiplier() {
+    Month currentMonth = LocalDate.now().getMonth();
+    
+    switch (currentMonth) {
+      case JUNE:
+      case JULY:
+      case AUGUST:
+        return 1.1;
+      case DECEMBER:
+      case JANUARY:
+        return 0.95;
+      default:
+        return 1.0;
+    }
+  }
+
+  public void updateTenantRentWithComprehensiveCalculation(Long tenantId) {
+    try {
+      TenantDetails tenant = tenantRepository.findById(tenantId)
+          .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
+      
+      if (tenant.getRoomId() == null) {
+        throw new IllegalArgumentException("Tenant is not assigned to any room");
+      }
+      
+      Long roomId = Long.parseLong(tenant.getRoomId());
+      var roomOpt = roomService.findRoomById(roomId);
+      
+      if (roomOpt.isEmpty()) {
+        throw new IllegalArgumentException("Room not found for tenant");
+      }
+      
+      var room = roomOpt.get();
+      Long propertyId = room.getProperty().getId();
+      int currentOccupancy = room.getCurrentOccupancy();
+      
+      Double newRent = calculateComprehensiveRent(roomId, propertyId, currentOccupancy);
+      
+      tenant.setRoomRentAmount(newRent);
+      tenantRepository.save(tenant);
+      
+    } catch (Exception e) {
+      throw new RuntimeException("Error updating tenant rent: " + e.getMessage(), e);
+    }
   }
 }

@@ -5,10 +5,14 @@ import com.tribe.onecolive.exception.RoomOccupancyException;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.room.Room;
 import com.tribe.onecolive.model.room.RoomStatus;
+import com.tribe.onecolive.exception.RoomValidationException;
 import com.tribe.onecolive.model.room.RoomType;
 import com.tribe.onecolive.model.room.dto.RoomDetailsResponse;
 import com.tribe.onecolive.repository.room.RoomRepository;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +54,67 @@ public class RoomService {
   /** Get all available rooms for a property */
   public List<Room> getAvailableRoomsByProperty(Long propertyId) {
     return roomRepository.findRoomsWithAvailableSpace(propertyId);
+  }
+
+  public Room getRoomDetails(Long roomId) {
+    return roomRepository.findById(roomId)
+        .orElseThrow(() -> new RoomValidationException("Room not found with id: " + roomId));
+  }
+
+  public Room updateRoomStatus(Long roomId, RoomStatus status) {
+    Room room = getRoomDetails(roomId);
+    room.setStatus(status);
+    return roomRepository.save(room);
+  }
+
+  public List<Room> getRoomsByStatus(RoomStatus status) {
+    return roomRepository.findByStatus(status);
+  }
+
+  public Map<String, Object> getRoomOccupancyStatistics(Long roomId) {
+    Room room = getRoomDetails(roomId);
+    Map<String, Object> stats = new HashMap<>();
+    stats.put("roomId", roomId);
+    stats.put("roomNumber", room.getRoomNumber());
+    stats.put("capacity", room.getMaxOccupancy());
+    stats.put("currentOccupancy", room.getCurrentOccupancy());
+    stats.put("availableSpots", room.getAvailableSpots());
+    stats.put("occupancyRate", (double) room.getCurrentOccupancy() / room.getMaxOccupancy() * 100);
+    stats.put("status", room.getStatus());
+    stats.put("isAvailable", room.canAccommodateMoreTenants());
+    return stats;
+  }
+
+  public Map<String, Object> bulkUpdateRoomStatus(Long propertyId, RoomStatus status, String roomNumbers) {
+    List<Room> roomsToUpdate;
+    
+    if (roomNumbers != null && !roomNumbers.trim().isEmpty()) {
+      // Update specific rooms by room numbers
+      String[] roomNumberArray = roomNumbers.split(",");
+      roomsToUpdate = new ArrayList<>();
+      for (String roomNumber : roomNumberArray) {
+        Room room = roomRepository.findByPropertyIdAndRoomNumber(propertyId, roomNumber.trim())
+            .orElseThrow(() -> new RuntimeException("Room not found: " + roomNumber.trim()));
+        roomsToUpdate.add(room);
+      }
+    } else {
+      // Update all rooms in the property
+      roomsToUpdate = roomRepository.findByPropertyId(propertyId);
+    }
+    
+    // Update status for all selected rooms
+    for (Room room : roomsToUpdate) {
+      room.setStatus(status);
+    }
+    
+    List<Room> updatedRooms = roomRepository.saveAll(roomsToUpdate);
+    
+    Map<String, Object> result = new HashMap<>();
+    result.put("updatedCount", updatedRooms.size());
+    result.put("updatedRooms", updatedRooms);
+    result.put("newStatus", status);
+    
+    return result;
   }
 
   /** Get all available rooms for a property as DTOs */
@@ -128,8 +193,6 @@ public class RoomService {
         roomRepository.save(room);
       }
     } else if (newRoomCount < currentRoomCount) {
-      // Remove rooms (only if they are not occupied)
-      int roomsToRemove = currentRoomCount - newRoomCount;
       List<Room> roomsToDelete = existingRooms.subList(newRoomCount, currentRoomCount);
 
       for (Room room : roomsToDelete) {
@@ -165,7 +228,7 @@ public class RoomService {
   public void validateRoomAssignment(Long roomId, Long tenantId) {
     Optional<Room> roomOpt = roomRepository.findById(roomId);
     if (roomOpt.isEmpty()) {
-      throw new IllegalArgumentException("Room not found with ID: " + roomId);
+      throw new RoomValidationException("Room not found with ID: " + roomId);
     }
 
     Room room = roomOpt.get();
@@ -176,7 +239,7 @@ public class RoomService {
     }
 
     if (room.getTenantIds().contains(tenantId)) {
-      throw new IllegalArgumentException("Tenant is already assigned to this room");
+      throw new RoomValidationException("Tenant is already assigned to this room");
     }
   }
 
