@@ -178,19 +178,14 @@ public class RentControllerIntegrationTest extends BaseTest {
     request.setTenantId(null);
     request.setAmount(null);
 
-    try {
-      mockMvc
-          .perform(
-              post("/api/rent")
-                  .contentType(MediaType.APPLICATION_JSON)
-                  .header("Authorization", getAdminAuthHeader())
-                  .content(toJson(request)))
-          .andDo(print())
-          .andExpect(status().isBadRequest());
-    } catch (AssertionError e) {
-      System.out.println("Test failed with assertion error: " + e.getMessage());
-      throw e;
-    }
+    mockMvc
+        .perform(
+            post("/api/rent")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", getAdminAuthHeader())
+                .content(toJson(request)))
+        .andDo(print())
+        .andExpect(status().isBadRequest());
   }
 
   @Test

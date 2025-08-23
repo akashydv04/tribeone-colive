@@ -225,7 +225,6 @@ class RentServiceTest {
     when(tenantRepository.findById(1L)).thenReturn(Optional.of(testTenant));
     when(rentRepository.findByTenantId(1L)).thenReturn(new ArrayList<>());
     when(userRepository.findByEmail(testTenant.getEmail())).thenReturn(Optional.of(tenantUser));
-    when(rentRepository.save(any(Rent.class))).thenReturn(testRent);
 
     try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
       mockedUtils

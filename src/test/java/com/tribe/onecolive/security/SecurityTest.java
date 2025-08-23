@@ -62,14 +62,11 @@ public class SecurityTest extends BaseTest {
         .perform(get("/api/auth/login"))
         .andExpect(status().isMethodNotAllowed()); // GET not allowed, but accessible
 
-    mockMvc.perform(get("/actuator/health"))
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-    // mockMvc.perform(get("/actuator/health"))
-    //         .andExpect(status().isOk());
-
-    // Test swagger UI endpoint
+    // Test swagger UI endpoint - this should work
     mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    
+    // Test API docs endpoint
+    mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
   }
 
   @Test

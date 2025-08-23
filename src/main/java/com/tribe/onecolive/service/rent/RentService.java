@@ -51,6 +51,10 @@ public class RentService {
       
       createTransactionRecord(tenant, request);
       return rentRepository.save(rent);
+    } catch (ResourceNotFoundException e) {
+      throw e; // Re-throw ResourceNotFoundException directly
+    } catch (IllegalArgumentException e) {
+      throw e; // Re-throw IllegalArgumentException directly for validation errors
     } catch (Exception e) {
       throw new RuntimeException("Error adding rent: " + e.getMessage(), e);
     }
