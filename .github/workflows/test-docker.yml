@@ -73,33 +73,47 @@ jobs:
         mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/schema.sql
         mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/test-data.sql
     
-    - name: Build test Docker image
-      run: |
-        docker build -f Dockerfile.test -t onecolive-test .
+    - name: Run unit tests
+      run: mvn clean test -Dspring.profiles.active=test
+      env:
+        SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/onecolive_test
+        SPRING_DATASOURCE_USERNAME: onecolive
+        SPRING_DATASOURCE_PASSWORD: password
+        SPRING_REDIS_HOST: 127.0.0.1
+        SPRING_REDIS_PORT: 6379
+        JWT_SECRET_KEY: test_jwt_secret_key_for_testing_only
     
-    - name: Run tests in Docker container
-      run: |
-        docker run --rm \
-          --network host \
-          -e SPRING_PROFILES_ACTIVE=test \
-          -e SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/onecolive_test \
-          -e SPRING_DATASOURCE_USERNAME=onecolive \
-          -e SPRING_DATASOURCE_PASSWORD=password \
-          -e SPRING_REDIS_HOST=127.0.0.1 \
-          -e SPRING_REDIS_PORT=6379 \
-          -v ${{ github.workspace }}/target:/app/target \
-          onecolive-test mvn clean test -Dspring.profiles.active=test
+    - name: Run integration tests
+      run: mvn verify -Dspring.profiles.active=test -Dtest.profile=integration
+      env:
+        SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/onecolive_test
+        SPRING_DATASOURCE_USERNAME: onecolive
+        SPRING_DATASOURCE_PASSWORD: password
+        SPRING_REDIS_HOST: 127.0.0.1
+        SPRING_REDIS_PORT: 6379
+        JWT_SECRET_KEY: test_jwt_secret_key_for_testing_only
     
     - name: Verify test reports
       if: always()
       run: |
-        # Test reports should already be available in target directory due to volume mount
         mkdir -p test-reports
         if [ -d "target/surefire-reports" ]; then
-          cp -r target/surefire-reports test-reports/ || echo "No surefire reports found"
+          cp -r target/surefire-reports test-reports/
+          echo "Surefire test reports copied successfully"
+        else
+          echo "No surefire reports found"
+        fi
+        if [ -d "target/failsafe-reports" ]; then
+          cp -r target/failsafe-reports test-reports/
+          echo "Failsafe test reports copied successfully"
+        else
+          echo "No failsafe reports found"
         fi
         if [ -d "target/site/jacoco" ]; then
-          cp -r target/site/jacoco test-reports/ || echo "No jacoco reports found"
+          cp -r target/site/jacoco test-reports/
+          echo "JaCoCo reports copied successfully"
+        else
+          echo "No JaCoCo reports found"
         fi
         ls -la test-reports/ || echo "No test reports directory"
     
@@ -111,6 +125,7 @@ jobs:
         path: |
           test-reports/
           target/surefire-reports/
+          target/failsafe-reports/
           target/site/jacoco/
         retention-days: 30
     
@@ -119,7 +134,7 @@ jobs:
       uses: dorny/test-reporter@v1
       with:
         name: Docker Test Results
-        path: 'test-reports/surefire-reports/TEST-*.xml,target/surefire-reports/TEST-*.xml'
+        path: 'test-reports/surefire-reports/TEST-*.xml,target/surefire-reports/TEST-*.xml,target/failsafe-reports/TEST-*.xml'
         reporter: java-junit
         fail-on-error: true
     
@@ -168,5 +183,5 @@ jobs:
     - name: Cleanup
       if: always()
       run: |
-        docker rmi onecolive-test || true
-        docker system prune -f || true
+        # Clean up any temporary files
+        rm -rf target/tmp || true
