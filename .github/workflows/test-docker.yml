@@ -35,9 +35,23 @@ jobs:
         mkdir -p target/surefire-reports
         mkdir -p target/site/jacoco
     
+    - name: Validate Docker Compose configuration
+      run: |
+        echo "Validating docker-compose.test.yml..."
+        docker-compose -f docker-compose.test.yml config
+    
     - name: Run tests with Docker Compose
       run: |
+        echo "Starting Docker Compose test execution..."
         docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit
+        COMPOSE_EXIT_CODE=$?
+        echo "Docker Compose execution completed with exit code: $COMPOSE_EXIT_CODE"
+        echo "Checking container logs..."
+        docker-compose -f docker-compose.test.yml logs app-test
+        if [ $COMPOSE_EXIT_CODE -ne 0 ]; then
+          echo "Docker Compose failed, exiting..."
+          exit $COMPOSE_EXIT_CODE
+        fi
       env:
         COMPOSE_INTERACTIVE_NO_CLI: 1
     
