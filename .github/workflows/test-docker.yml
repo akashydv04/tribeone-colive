@@ -41,6 +41,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     
     - name: Set up JDK 17
       uses: actions/setup-java@v4
@@ -71,30 +73,35 @@ jobs:
         mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/schema.sql
         mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/test-data.sql
     
-    - name: Run tests with Docker Compose
+    - name: Build test Docker image
       run: |
-        # Update docker-compose.test.yml to use GitHub Actions services
-        sed -i 's/mysql-test:3306/127.0.0.1:3306/g' docker-compose.test.yml
-        sed -i 's/redis-test/127.0.0.1/g' docker-compose.test.yml
-        
-        # Run only the app-test service since MySQL and Redis are provided by GitHub Actions
-        docker-compose -f docker-compose.test.yml build app-test
-        docker-compose -f docker-compose.test.yml run --rm \
+        docker build -f Dockerfile.test -t onecolive-test .
+    
+    - name: Run tests in Docker container
+      run: |
+        docker run --rm \
+          --network host \
+          -e SPRING_PROFILES_ACTIVE=test \
           -e SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/onecolive_test \
           -e SPRING_DATASOURCE_USERNAME=onecolive \
           -e SPRING_DATASOURCE_PASSWORD=password \
           -e SPRING_REDIS_HOST=127.0.0.1 \
           -e SPRING_REDIS_PORT=6379 \
-          app-test
+          -v ${{ github.workspace }}/target:/app/target \
+          onecolive-test mvn clean test -Dspring.profiles.active=test
     
-    - name: Copy test reports from container
+    - name: Verify test reports
       if: always()
       run: |
-        # Create a temporary container to copy files
-        CONTAINER_ID=$(docker create $(docker-compose -f docker-compose.test.yml images -q app-test))
-        docker cp $CONTAINER_ID:/app/target/surefire-reports ./test-reports/ || echo "No surefire reports found"
-        docker cp $CONTAINER_ID:/app/target/site/jacoco ./test-reports/ || echo "No jacoco reports found"
-        docker rm $CONTAINER_ID || true
+        # Test reports should already be available in target directory due to volume mount
+        mkdir -p test-reports
+        if [ -d "target/surefire-reports" ]; then
+          cp -r target/surefire-reports test-reports/ || echo "No surefire reports found"
+        fi
+        if [ -d "target/site/jacoco" ]; then
+          cp -r target/site/jacoco test-reports/ || echo "No jacoco reports found"
+        fi
+        ls -la test-reports/ || echo "No test reports directory"
     
     - name: Upload test reports
       if: always()
@@ -161,5 +168,5 @@ jobs:
     - name: Cleanup
       if: always()
       run: |
-        docker-compose -f docker-compose.test.yml down -v --remove-orphans || true
+        docker rmi onecolive-test || true
         docker system prune -f || true
