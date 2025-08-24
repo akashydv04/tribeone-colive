@@ -60,10 +60,12 @@ services:
       - test-network
     volumes:
       - ./target/surefire-reports:/app/target/surefire-reports
+      - ./target/failsafe-reports:/app/target/failsafe-reports
       - ./target/site/jacoco:/app/target/site/jacoco
     command: >
-      sh -c "mvn clean test
+      sh -c "mvn clean verify
              -Dspring.profiles.active=test
+             -Dtest.profile=integration
              -Dspring.datasource.url=jdbc:mysql://mysql-test:3306/onecolive_test
              -Dspring.datasource.username=onecolive
              -Dspring.datasource.password=password
