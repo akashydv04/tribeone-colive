@@ -42,7 +42,7 @@ jobs:
     - name: Run tests with Maven
       run: |
         echo "Starting Maven test execution..."
-        mvn clean test -B
+        mvn clean test -B -Dspring.profiles.active=test
         echo "Maven test execution completed with exit code: $?"
     
     - name: Verify test reports
