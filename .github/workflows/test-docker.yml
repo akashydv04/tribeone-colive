@@ -11,33 +11,6 @@ jobs:
   docker-tests:
     runs-on: ubuntu-latest
     
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: rootpassword
-          MYSQL_DATABASE: onecolive_test
-          MYSQL_USER: onecolive
-          MYSQL_PASSWORD: password
-        ports:
-          - 3306:3306
-        options: >
-          --health-cmd="mysqladmin ping -h localhost"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-          --health-start-period=30s
-      
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >
-          --health-cmd="redis-cli ping"
-          --health-interval=10s
-          --health-timeout=3s
-          --health-retries=5
-    
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -57,64 +30,40 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
     
-    - name: Wait for MySQL to be ready
+    - name: Run tests with Docker Compose
       run: |
-        for i in {1..30}; do
-          if mysqladmin ping -h 127.0.0.1 -P 3306 -u root -prootpassword --silent; then
-            echo "MySQL is ready"
-            break
-          fi
-          echo "Waiting for MySQL... ($i/30)"
-          sleep 2
-        done
-    
-    - name: Initialize test database
-      run: |
-        mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/schema.sql
-        mysql -h 127.0.0.1 -P 3306 -u root -prootpassword onecolive_test < src/test/resources/test-data.sql
-    
-    - name: Run unit tests
-      run: mvn clean test -Dspring.profiles.active=test
+        docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit
       env:
-        SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/onecolive_test
-        SPRING_DATASOURCE_USERNAME: onecolive
-        SPRING_DATASOURCE_PASSWORD: password
-        SPRING_REDIS_HOST: 127.0.0.1
-        SPRING_REDIS_PORT: 6379
-        JWT_SECRET_KEY: test_jwt_secret_key_for_testing_only
+        COMPOSE_INTERACTIVE_NO_CLI: 1
     
-    - name: Run integration tests
-      run: mvn verify -Dspring.profiles.active=test -Dtest.profile=integration
-      env:
-        SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/onecolive_test
-        SPRING_DATASOURCE_USERNAME: onecolive
-        SPRING_DATASOURCE_PASSWORD: password
-        SPRING_REDIS_HOST: 127.0.0.1
-        SPRING_REDIS_PORT: 6379
-        JWT_SECRET_KEY: test_jwt_secret_key_for_testing_only
-    
-    - name: Verify test reports
+    - name: Copy test reports from container
       if: always()
       run: |
+        # Create test-reports directory
         mkdir -p test-reports
+        
+        # Copy reports from Docker volumes if they exist
         if [ -d "target/surefire-reports" ]; then
           cp -r target/surefire-reports test-reports/
           echo "Surefire test reports copied successfully"
         else
           echo "No surefire reports found"
         fi
+        
         if [ -d "target/failsafe-reports" ]; then
           cp -r target/failsafe-reports test-reports/
           echo "Failsafe test reports copied successfully"
         else
           echo "No failsafe reports found"
         fi
+        
         if [ -d "target/site/jacoco" ]; then
           cp -r target/site/jacoco test-reports/
           echo "JaCoCo reports copied successfully"
         else
           echo "No JaCoCo reports found"
         fi
+        
         ls -la test-reports/ || echo "No test reports directory"
     
     - name: Upload test reports
@@ -183,5 +132,5 @@ jobs:
     - name: Cleanup
       if: always()
       run: |
-        # Clean up any temporary files
-        rm -rf target/tmp || true
+        docker-compose -f docker-compose.test.yml down -v --remove-orphans || true
+        docker system prune -f || true
