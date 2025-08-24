@@ -27,7 +27,7 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 
 # Create directories for test reports
-RUN mkdir -p target/surefire-reports target/site/jacoco
+RUN mkdir -p target/surefire-reports target/failsafe-reports target/site/jacoco
 
 # Set environment variables for testing
 ENV SPRING_PROFILES_ACTIVE=test

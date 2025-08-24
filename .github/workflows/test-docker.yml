@@ -30,6 +30,11 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
     
+    - name: Create target directories
+      run: |
+        mkdir -p target/surefire-reports
+        mkdir -p target/site/jacoco
+    
     - name: Run tests with Docker Compose
       run: |
         docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit
@@ -39,32 +44,35 @@ jobs:
     - name: Copy test reports from container
       if: always()
       run: |
+        # Debug: Check what's in the target directory
+        echo "Contents of target directory:"
+        ls -la target/ || echo "Target directory does not exist"
+        
         # Create test-reports directory
         mkdir -p test-reports
         
-        # Copy reports from Docker volumes if they exist
-        if [ -d "target/surefire-reports" ]; then
+        # Copy Surefire reports if they exist
+        if [ -d "target/surefire-reports" ] && [ "$(ls -A target/surefire-reports)" ]; then
           cp -r target/surefire-reports test-reports/
-          echo "Surefire test reports copied successfully"
+          echo "Surefire reports copied successfully"
+          ls -la test-reports/surefire-reports/
         else
-          echo "No surefire reports found"
+          echo "No Surefire reports found or directory is empty"
         fi
         
-        if [ -d "target/failsafe-reports" ]; then
-          cp -r target/failsafe-reports test-reports/
-          echo "Failsafe test reports copied successfully"
-        else
-          echo "No failsafe reports found"
-        fi
-        
-        if [ -d "target/site/jacoco" ]; then
+
+        # Copy JaCoCo reports if they exist
+        if [ -d "target/site/jacoco" ] && [ "$(ls -A target/site/jacoco)" ]; then
           cp -r target/site/jacoco test-reports/
           echo "JaCoCo reports copied successfully"
+          ls -la test-reports/jacoco/
         else
-          echo "No JaCoCo reports found"
+          echo "No JaCoCo reports found or directory is empty"
         fi
         
-        ls -la test-reports/ || echo "No test reports directory"
+        # Final debug: Show what we have in test-reports
+        echo "Final contents of test-reports directory:"
+        find test-reports -type f || echo "No files found in test-reports"
     
     - name: Upload test reports
       if: always()
@@ -74,7 +82,6 @@ jobs:
         path: |
           test-reports/
           target/surefire-reports/
-          target/failsafe-reports/
           target/site/jacoco/
         retention-days: 30
     
@@ -83,7 +90,7 @@ jobs:
       uses: dorny/test-reporter@v1
       with:
         name: Docker Test Results
-        path: 'test-reports/surefire-reports/TEST-*.xml,target/surefire-reports/TEST-*.xml,target/failsafe-reports/TEST-*.xml'
+        path: 'test-reports/surefire-reports/TEST-*.xml,target/surefire-reports/TEST-*.xml'
         reporter: java-junit
         fail-on-error: true
     
