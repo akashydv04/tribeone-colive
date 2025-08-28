@@ -58,7 +58,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+							"raw": "{\n  \"emailOrMobile\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n,\n  \"role\": \"{{testRole}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -347,6 +347,203 @@
 							"raw": "{{baseUrl}}/api/bank/edit",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "bank", "edit"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Property Management",
+			"item": [
+				{
+					"name": "Add Property",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"propertyName\": \"Sunrise Apartments\",\n  \"propertyAddress\": \"123 Main Street, City\",\n  \"propertyType\": \"APARTMENT\",\n  \"totalRooms\": 20,\n  \"amenities\": [\"WiFi\", \"Parking\", \"Gym\"],\n  \"description\": \"Modern apartment complex with all amenities\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/property/addProperty",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "addProperty"]
+						}
+					}
+				},
+				{
+					"name": "Update Property",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"propertyId\": {{propertyId}},\n  \"propertyName\": \"Updated Sunrise Apartments\",\n  \"propertyAddress\": \"123 Main Street, Updated City\",\n  \"propertyType\": \"APARTMENT\",\n  \"totalRooms\": 25,\n  \"amenities\": [\"WiFi\", \"Parking\", \"Gym\", \"Pool\"],\n  \"description\": \"Updated modern apartment complex\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/property/updateProperty",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "updateProperty"]
+						}
+					}
+				},
+				{
+					"name": "Get Properties by User ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/getPropertiesByUserId",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "getPropertiesByUserId"]
+						}
+					}
+				},
+				{
+					"name": "Get Property Availability",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/availability/{{propertyId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "availability", "{{propertyId}}"]
+						}
+					}
+				},
+				{
+					"name": "Update Property Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/status/{{propertyId}}?status={{status}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "status", "{{propertyId}}"],
+							"query": [
+								{
+									"key": "status",
+									"value": "{{status}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Room Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/room-status/{{propertyId}}/{{roomId}}?status=OCCUPIED",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "room-status", "{{propertyId}}", "{{roomId}}"],
+							"query": [
+								{
+									"key": "status",
+									"value": "OCCUPIED"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Rooms by Property",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/rooms/{{propertyId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "rooms", "{{propertyId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Property Dashboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/property/dashboard/{{propertyId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "property", "dashboard", "{{propertyId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Room Management",
+			"item": [
+				{
+					"name": "Get Room Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/room/{{roomId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "room", "{{roomId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Rooms by Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/room/status/{{status}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "room", "status", "{{status}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Available Rooms by Property",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/room/available/{{propertyId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "room", "available", "{{propertyId}}"]
 						}
 					}
 				}
@@ -728,6 +925,116 @@
 			]
 		},
 		{
+			"name": "Invoice Management",
+			"item": [
+				{
+					"name": "Get Invoice by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/{{invoiceId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "{{invoiceId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Invoice by Number",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/number/{{invoiceNumber}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "number", "{{invoiceNumber}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Invoices by Tenant",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/tenant/{{tenantId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "tenant", "{{tenantId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Invoices by Rent",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/rent/{{rentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "rent", "{{rentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Download Invoice PDF",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/download/{{fileName}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "download", "{{fileName}}"]
+						}
+					}
+				},
+				{
+					"name": "View Invoice PDF",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/view/{{fileName}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "view", "{{fileName}}"]
+						}
+					}
+				},
+				{
+					"name": "Generate Invoice for Rent",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"url": {
+							"raw": "{{baseUrl}}/api/invoices/generate/{{rentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "invoices", "generate", "{{rentId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
 			"name": "Roles",
 			"item": [
 				{
@@ -827,6 +1134,21 @@
 		},
 		{
 			"key": "postId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "invoiceId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "invoiceNumber",
+			"value": "INV-001",
+			"type": "string"
+		},
+		{
+			"key": "rentId",
 			"value": "1",
 			"type": "string"
 		}
