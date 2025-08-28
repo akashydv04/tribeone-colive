@@ -11,6 +11,7 @@ import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
+import com.tribe.onecolive.service.InvoiceService;
 import java.time.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ public class RentService {
   @Autowired private UserRepository userRepository;
   @Autowired private com.tribe.onecolive.service.room.RoomService roomService;
   @Autowired private com.tribe.onecolive.controller.property.PropertyRepository propertyRepository;
+  @Autowired private InvoiceService invoiceService;
 
   public Rent addRent(RentRequestDTO request) {
     try {
@@ -43,6 +45,17 @@ public class RentService {
       
       if (request.getIsPaid() != null && request.getIsPaid()) {
         updateTenantDetails(tenant, request.getAmount());
+        
+        // Generate invoice automatically when payment is made
+        try {
+          // Create invoice from rent and tenant data
+          com.tribe.onecolive.model.invoice.Invoice invoice = invoiceService.createInvoice(rent, tenant);
+          // Generate PDF and send emails
+          invoiceService.generatePDFInvoice(invoice);
+        } catch (Exception e) {
+          System.err.println("Error generating invoice for rent payment: " + e.getMessage());
+          // Don't fail the rent payment if invoice generation fails
+        }
       } else {
         tenant.setTotalPendingAmount(tenant.getTotalPendingAmount() + request.getAmount());
         tenant.setIsRentPaid(false);

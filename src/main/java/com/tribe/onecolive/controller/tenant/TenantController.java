@@ -175,7 +175,7 @@ public class TenantController {
 
   @GetMapping("/testMail")
   public String getMethodName() {
-    emailService.sendTenantOnboardingNotification("akashydv04@gmail.com");
+    emailService.sendTenantOnboardingNotification("akashydv0002@gmail.com");
     return new String();
   }
 
