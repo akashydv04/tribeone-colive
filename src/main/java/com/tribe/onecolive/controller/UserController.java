@@ -58,7 +58,7 @@ public class UserController {
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             // Log the exception in a real application
-            System.err.println(\"Error updating profile for user ID \" + userId + \": \" + e.getMessage());
+            System.err.println("Error updating profile for user ID " + userId + ": " + e.getMessage());
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

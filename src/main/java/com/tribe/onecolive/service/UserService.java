@@ -31,25 +31,6 @@ public class UserService {
     user.setPassword(passwordEncoder.encode(user.getPassword()));
     return userRepository.save(user);
   }
-    public String updateProfilePicture(Long userId, MultipartFile imageFile) throws IOException {
-        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-
-        // 1. Store the file and get the URL/path
-        String imageUrl = fileStorageService.storeProfileImage(imageFile);
-
-        // 2. Update the user's profile with the new image URL
-        // 2. Update the user's profile with the new image URL
-
-        user.setProfileImageUrl(imageUrl); // Assuming User entity has a setProfileImageUrl method
-        User updatedUser = userRepository.save(user);
-
-        return imageUrl;
-    }
-        user.setProfileImageUrl(imageUrl); // Assuming User entity has a setProfileImageUrl method
-        User updatedUser = userRepository.save(user);
-
-        return imageUrl;
-    }
 
   public List<User> getAllUsers() {
     return userRepository.findAll();
@@ -57,6 +38,50 @@ public class UserService {
 
   public Optional<User> getUserById(Long id) {
     return userRepository.findById(id);
+  }
+
+  public UserProfileDto updateProfile(Long userId, UpdateUserProfileDto updateProfileDto) {
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new com.tribe.onecolive.exception.UserNotFoundException(
+            "User not found with id " + userId));
+
+    if (updateProfileDto.getFullName() != null) {
+      user.setName(updateProfileDto.getFullName());
+    }
+    if (updateProfileDto.getNickname() != null) {
+      user.setNickname(updateProfileDto.getNickname());
+    }
+    if (updateProfileDto.getDateOfBirth() != null) {
+      user.setDateOfBirth(updateProfileDto.getDateOfBirth());
+    }
+    if (updateProfileDto.getEmail() != null && !updateProfileDto.getEmail().equals(user.getEmail())) {
+      userRepository.findByEmail(updateProfileDto.getEmail()).ifPresent(existing -> {
+        throw new IllegalArgumentException("Email already exists");
+      });
+      user.setEmail(updateProfileDto.getEmail());
+    }
+    if (updateProfileDto.getMobileNumber() != null
+        && !updateProfileDto.getMobileNumber().equals(user.getMobileNumber())) {
+      userRepository.findByMobileNumber(updateProfileDto.getMobileNumber()).ifPresent(existing -> {
+        throw new IllegalArgumentException("Mobile number already exists");
+      });
+      user.setMobileNumber(updateProfileDto.getMobileNumber());
+    }
+    if (updateProfileDto.getGender() != null) {
+      user.setGender(updateProfileDto.getGender());
+    }
+    if (updateProfileDto.getRole() != null) {
+      user.setRoles(updateProfileDto.getRole());
+    }
+    if (updateProfileDto.getProfileImage() != null) {
+      user.setProfileImage(updateProfileDto.getProfileImage());
+    }
+    user.setNewUser(false);
+    User savedUser = userRepository.save(user);
+    return new UserProfileDto(
+        savedUser.getId(), savedUser.getName(), savedUser.getNickname(),
+        savedUser.getDateOfBirth(), savedUser.getEmail(), savedUser.getMobileNumber(),
+        savedUser.getGender(), savedUser.getLoggedInRole(), savedUser.getProfileImage());
   }
 
   public void deleteUser(Long id) {

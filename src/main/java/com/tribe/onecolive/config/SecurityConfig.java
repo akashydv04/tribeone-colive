@@ -54,6 +54,7 @@ public class SecurityConfig {
                             environment.acceptsProfiles(Profiles.of("dev", "test"))))
                     .requestMatchers(
                         HttpMethod.GET,
+                        "/",
                         "/home",
                         "/index.html",
                         "/src/main/resources/templates/index.html",

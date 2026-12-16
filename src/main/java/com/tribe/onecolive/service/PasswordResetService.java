@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 public class PasswordResetService {
 
   private final UserRepository userRepository;
+  private final PasswordResetTokenRepository tokenRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailService emailService;
 
@@ -25,14 +26,13 @@ public class PasswordResetService {
       PasswordEncoder passwordEncoder,
       EmailService emailService) {
     this.userRepository = userRepository;
+    this.tokenRepository = tokenRepository;
     this.passwordEncoder = passwordEncoder;
     this.emailService = emailService;
   }
 
   public void requestPasswordReset(String email) {
     User user =
-  private final PasswordResetTokenRepository tokenRepository;
-
         userRepository
             .findByEmail(email)
             .orElseThrow(() -> new UserNotFoundException("User not found"));

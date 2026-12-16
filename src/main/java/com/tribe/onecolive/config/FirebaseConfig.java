@@ -24,15 +24,13 @@ public class FirebaseConfig {
 
     try (InputStream serviceAccount = new FileInputStream(serviceAccountPath)) {
       String databaseUrl = environment.getProperty("FIREBASE_DATABASE_URL");
-      if (databaseUrl == null || databaseUrl.isBlank()) {
-        throw new IllegalStateException("FIREBASE_DATABASE_URL must be configured");
-      }
 
-      FirebaseOptions options =
-          FirebaseOptions.builder()
-              .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-              .setDatabaseUrl(databaseUrl)
-              .build();
+      FirebaseOptions.Builder optionsBuilder =
+          FirebaseOptions.builder().setCredentials(GoogleCredentials.fromStream(serviceAccount));
+      if (databaseUrl != null && !databaseUrl.isBlank()) {
+        optionsBuilder.setDatabaseUrl(databaseUrl);
+      }
+      FirebaseOptions options = optionsBuilder.build();
 
       if (FirebaseApp.getApps().isEmpty()) {
         FirebaseApp.initializeApp(options);

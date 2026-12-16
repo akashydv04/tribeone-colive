@@ -72,54 +72,17 @@ public class TenantService {
       details.setId(tenantId);
     }
 
-    // Enhanced room assignment logic with proper validation
-    if (addTenantRequest.getPropertyId() != null && addTenantRequest.getRoomId() != null) {
-      try {
-        Long roomId = Long.parseLong(addTenantRequest.getRoomId());
-        
-        // Use RoomService for proper room assignment
-        roomService.assignTenantToRoom(roomId, details.getId() != null ? details.getId() : 0L);
-        
-        // Mark the room as booked in PropertyService (legacy support)
-        propertyService.markRoomAsBooked(
-            addTenantRequest.getPropertyId().toString(), addTenantRequest.getRoomId());
-            
-      } catch (NumberFormatException e) {
-        // Handle case where roomId is not a number - try to find by property and room number
-        if (addTenantRequest.getRoomNumber() != null) {
-          var roomOpt = roomService.findRoomByPropertyAndRoomNumber(
-              addTenantRequest.getPropertyId(), addTenantRequest.getRoomNumber());
-          if (roomOpt.isPresent()) {
-            var room = roomOpt.get();
-            roomService.assignTenantToRoom(room.getId(), details.getId() != null ? details.getId() : 0L);
-            
-            // Update the roomId in the request for consistency
-            addTenantRequest.setRoomId(room.getId().toString());
-            details.setRoomId(room.getId().toString());
-            
-            // Mark the room as booked in PropertyService (legacy support)
-            propertyService.markRoomAsBooked(
-                addTenantRequest.getPropertyId().toString(), room.getId().toString());
-          } else {
-            throw new RoomValidationException("Room not found with number: " + addTenantRequest.getRoomNumber());
-          }
-        } else {
-          throw new RoomValidationException("Invalid room ID format: " + addTenantRequest.getRoomId());
-        }
-      }
-    }
-
-    // Save tenant details first to get the ID
+    // Save tenant details first so the room assignment references a real tenant ID.
     TenantDetails savedTenant = tenantDetailsRepository.save(details);
-    
-    // Now update the room assignment with the actual tenant ID
+
     if (addTenantRequest.getPropertyId() != null && addTenantRequest.getRoomId() != null) {
       try {
         Long roomId = Long.parseLong(addTenantRequest.getRoomId());
         roomService.assignTenantToRoom(roomId, savedTenant.getId());
-      } catch (Exception e) {
-        // Log error but don't fail the tenant creation
-        System.err.println("Failed to update room assignment with tenant ID: " + e.getMessage());
+        savedTenant.setRoomId(roomId.toString());
+        savedTenant = tenantDetailsRepository.save(savedTenant);
+      } catch (NumberFormatException e) {
+        throw new RoomValidationException("Invalid room ID format: " + addTenantRequest.getRoomId());
       }
     }
 
@@ -288,21 +251,20 @@ public class TenantService {
   }
 
   public List<String> getAvailableRooms(CommonRequest request) {
-    // Your implementation to get available rooms
-    int totalRoomsCount = propertyService.getTotalRoomsCount(request.getPropertyId().toString());
-    List<String> availableRooms = new ArrayList<>();
-    for (int i = 1; i <= totalRoomsCount; i++) {
-      availableRooms.add("TribeOne " + i);
+    if (request == null || request.getPropertyId() == null) {
+      throw new IllegalArgumentException("Property ID is required");
     }
 
-    // Return the list of available rooms
-    List<TenantDetails> availableRoomsList = new ArrayList<TenantDetails>();
-    availableRoomsList = getTenantDetailsByCurrentUser();
-    for (TenantDetails tenant : availableRoomsList) {
-      availableRooms.remove(tenant.getRoomId());
+    Long propertyId;
+    try {
+      propertyId = Long.parseLong(request.getPropertyId());
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException("Property ID must be numeric", e);
     }
 
-    return availableRooms;
+    return roomService.getAvailableRoomsByProperty(propertyId).stream()
+        .map(room -> room.getId().toString())
+        .toList();
   }
 
   public APIResponse<Object> getPropertyList() {

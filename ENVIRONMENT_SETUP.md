@@ -53,14 +53,23 @@ This guide provides comprehensive instructions for setting up the TribeOne Coliv
    cd one-colive
    ```
 
-2. **Start services with Docker Compose**
+2. **Configure Firebase credentials**
+   Place your Firebase Admin service-account JSON in `secrets/firebaseService.json`.
+   This file is ignored by Git. If your file is elsewhere, set
+   `FIREBASE_SERVICE_ACCOUNT_FILE` in `.env` to its path. `FIREBASE_DATABASE_URL`
+   is only needed when using Firebase Realtime Database.
+
+3. **Start the API and its required services**
    ```bash
-   docker-compose -f docker-compose.dev.yml up -d
+   docker compose -f docker-compose.dev.yml up -d --build app-dev
    ```
 
-3. **Run the application**
+   The API is available at `http://localhost:8005`; do not launch a second copy
+   with Maven while the Docker container is running.
+
+4. **Alternatively, run the application directly with Maven**
    ```bash
-   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
    ```
 
 ### Manual Setup (Without Docker)
@@ -85,11 +94,13 @@ This guide provides comprehensive instructions for setting up the TribeOne Coliv
    ```
 
 3. **Set environment variables**
+   Provide a Firebase Admin service-account JSON and set its path as shown:
    ```bash
    export DB_HOST=localhost
    export DB_USERNAME=dev_user
    export DB_PASSWORD=dev_password
    export JWT_SECRET_KEY=dev_jwt_secret_key_for_development_only
+   export FIREBASE_SERVICE_ACCOUNT_PATH=secrets/firebaseService.json
    ```
 
 4. **Run the application**

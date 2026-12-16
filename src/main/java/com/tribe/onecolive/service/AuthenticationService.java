@@ -34,23 +34,48 @@ public class AuthenticationService {
   }
 
   public User signup(RegisterUserDto input) {
-    if (userRepository.findByEmail(input.getEmail()).isPresent()
-        || userRepository.findByMobileNumber(input.getMobileNumber()).isPresent()) {
-      throw new UserAlreadyExistsException("Email or mobile number already registered");
+    if (input == null) {
+      throw new IllegalArgumentException("Registration data is required.");
     }
-    if (input.getPassword() != null && input.getPassword().isBlank()) {
+
+    String email = normalize(input.getEmail());
+    String mobileNumber = normalize(input.getMobileNumber());
+    String fullName = normalize(input.getFullName());
+    String password = input.getPassword();
+
+    if (fullName == null) {
+      throw new IllegalArgumentException("Full name is required.");
+    }
+    if (email == null && mobileNumber == null) {
+      throw new IllegalArgumentException("Email or mobile number is required.");
+    }
+    if (password == null || password.isBlank()) {
       throw new IllegalArgumentException("Password should not be null or empty.");
+    }
+    if (email != null && userRepository.findByEmail(email).isPresent()
+        || mobileNumber != null && userRepository.findByMobileNumber(mobileNumber).isPresent()) {
+      throw new UserAlreadyExistsException("Email or mobile number already registered");
     }
 
     User user = new User();
-    user.setName(input.getFullName());
-    user.setEmail(input.getEmail());
-    user.setMobileNumber(input.getMobileNumber()); // Set mobile number
-    user.setRoles(input.getRoles()); // Set roles, if any
-    user.setPassword(passwordEncoder.encode(input.getPassword()));
+    user.setName(fullName);
+    user.setEmail(email);
+    user.setMobileNumber(mobileNumber);
+    user.setRoles(input.getRoles() == null || input.getRoles().isEmpty()
+        ? java.util.Set.of(Role.TENANT)
+        : input.getRoles());
+    user.setPassword(passwordEncoder.encode(password));
     user.setDateOfOnboarding(input.getDateOfOnboarding());
 
     return userRepository.save(user);
+  }
+
+  private String normalize(String value) {
+    if (value == null) {
+      return null;
+    }
+    String normalized = value.trim();
+    return normalized.isEmpty() ? null : normalized;
   }
 
   public User authenticate(LoginUserDto input) {

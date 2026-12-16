@@ -83,9 +83,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       filterChain.doFilter(request, response);
     } catch (Exception exception) {
       log.warn(
-          "api_exception event=api_exception path={} status=401 exceptionType={}",
+          "api_exception event=api_exception path={} status=401 exceptionType={} exceptionMessage={}",
           request.getRequestURI(),
-          exception.getClass().getSimpleName());
+          exception.getClass().getSimpleName(),
+          exception.getMessage());
 
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
       response.setContentType("application/json");

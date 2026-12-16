@@ -60,6 +60,7 @@ services:
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
       JWT_SECRET_KEY: dev_jwt_secret_key_for_development_only
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebaseService.json
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000
     ports:
       - "8005:8005"
@@ -67,6 +68,7 @@ services:
     volumes:
       - ./uploads:/app/uploads
       - ./logs:/app/logs
+      - ${FIREBASE_SERVICE_ACCOUNT_FILE:-./src/main/resources/firebaseService.json}:/run/secrets/firebaseService.json:ro
       - .:/workspace
     networks:
       - tribeone-dev-network

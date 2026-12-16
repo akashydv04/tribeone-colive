@@ -273,7 +273,7 @@ public class AuthenticationControllerIntegrationTest extends BaseTest {
             post("/api/auth/refresh-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(refreshRequest)))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isUnauthorized());
   }
 
   @Test
