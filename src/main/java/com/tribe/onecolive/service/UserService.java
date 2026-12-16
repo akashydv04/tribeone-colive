@@ -31,6 +31,25 @@ public class UserService {
     user.setPassword(passwordEncoder.encode(user.getPassword()));
     return userRepository.save(user);
   }
+    public String updateProfilePicture(Long userId, MultipartFile imageFile) throws IOException {
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        // 1. Store the file and get the URL/path
+        String imageUrl = fileStorageService.storeProfileImage(imageFile);
+
+        // 2. Update the user's profile with the new image URL
+        // 2. Update the user's profile with the new image URL
+
+        user.setProfileImageUrl(imageUrl); // Assuming User entity has a setProfileImageUrl method
+        User updatedUser = userRepository.save(user);
+
+        return imageUrl;
+    }
+        user.setProfileImageUrl(imageUrl); // Assuming User entity has a setProfileImageUrl method
+        User updatedUser = userRepository.save(user);
+
+        return imageUrl;
+    }
 
   public List<User> getAllUsers() {
     return userRepository.findAll();

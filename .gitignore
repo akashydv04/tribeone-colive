@@ -33,3 +33,14 @@ build/
 .vscode/
 
 .codegpt
+
+### Local secrets and runtime data ###
+.env
+.env.*
+!.env.example
+src/main/resources/firebaseService.json
+src/main/resources/serviceAccountKey.json
+uploads/
+logs/
+test-uploads/
+secrets/

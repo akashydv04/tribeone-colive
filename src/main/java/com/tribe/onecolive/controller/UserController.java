@@ -35,6 +35,34 @@ public class UserController {
 
   @Autowired private BankingService bankingService;
 
+    /**
+     * Updates general user profile details (Name, Email, Mobile Number).
+     * @param userId The ID of the user whose profile is being updated.
+     * @param updateProfileDto DTO containing the new profile information.
+     * @return ResponseEntity containing the updated UserProfileDto or an error status.
+     */
+    @Operation(summary = "Update Profile", description = "Updates general details like name, email, and mobile number.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Successfully updated profile"),
+        @ApiResponse(responseCode = "400", description = "Invalid input or resource not found")
+    })
+    public ResponseEntity<UserProfileDto> updateProfile(@PathVariable Long userId, @RequestBody UpdateUserProfileDto updateProfileDto) {
+        if (updateProfileDto == null) {
+            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
+        }
+        try {
+            // Delegate the logic to the service layer
+            UserProfileDto updatedProfile = userService.updateProfile(userId, updateProfileDto);
+            return new ResponseEntity<>(updatedProfile, HttpStatus.OK);
+        } catch (UserNotFoundException e) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            // Log the exception in a real application
+            System.err.println(\"Error updating profile for user ID \" + userId + \": \" + e.getMessage());
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
   @Operation(summary = "Register user", description = "Register a new user in the system")
   @ApiResponses(
       value = {
@@ -147,6 +175,7 @@ public class UserController {
     return new ResponseEntity<>(updatedUser, HttpStatus.OK);
   }
 
+  @org.springframework.security.access.prepost.PreAuthorize("hasRole('APP_ADMIN')")
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
     userService

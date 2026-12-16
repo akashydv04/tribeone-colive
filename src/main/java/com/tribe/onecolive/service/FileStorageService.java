@@ -10,16 +10,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
 
-    @Value("${app.file.upload-dir:uploads}")
+    @Value("${file.upload-dir:uploads}")
     private String uploadDir;
 
-    @Value("${app.server.base-url:http://localhost:8080}")
+    @Value("${app.server.base-url:http://localhost:8005}")
     private String baseUrl;
+
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+        "jpg", "jpeg", "png", "gif", "pdf", "doc", "docx");
 
     private static final String INVOICE_FOLDER = "invoices";
     private static final String PROFILE_FOLDER = "profiles";
@@ -44,6 +48,7 @@ public class FileStorageService {
 
         // Generate unique filename
         String fileExtension = getFileExtension(originalFileName);
+        validateExtension(fileExtension);
         String uniqueFileName = UUID.randomUUID().toString() + "." + fileExtension;
         
         // Store file
@@ -66,6 +71,7 @@ public class FileStorageService {
         // Generate unique filename
         String originalFileName = file.getOriginalFilename();
         String fileExtension = getFileExtension(originalFileName);
+        validateExtension(fileExtension);
         String uniqueFileName = UUID.randomUUID().toString() + "." + fileExtension;
         
         // Store file
@@ -77,9 +83,10 @@ public class FileStorageService {
     }
 
     public byte[] loadFile(String folder, String fileName) throws IOException {
-        Path filePath = Paths.get(uploadDir, folder, fileName);
-        if (!Files.exists(filePath)) {
-            throw new IOException("File not found: " + fileName);
+        Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path filePath = root.resolve(folder).resolve(fileName).normalize();
+        if (!filePath.startsWith(root) || !Files.exists(filePath)) {
+            throw new IOException("File not found");
         }
         return Files.readAllBytes(filePath);
     }
@@ -140,6 +147,12 @@ public class FileStorageService {
             return "";
         }
         return fileName.substring(lastDotIndex + 1).toLowerCase();
+    }
+
+    private void validateExtension(String extension) throws IOException {
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new IOException("Unsupported file type");
+        }
     }
 
     public void ensureDirectoryExists(String directoryPath) {

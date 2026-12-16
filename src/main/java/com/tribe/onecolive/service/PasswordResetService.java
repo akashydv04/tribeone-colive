@@ -31,6 +31,8 @@ public class PasswordResetService {
 
   public void requestPasswordReset(String email) {
     User user =
+  private final PasswordResetTokenRepository tokenRepository;
+
         userRepository
             .findByEmail(email)
             .orElseThrow(() -> new UserNotFoundException("User not found"));

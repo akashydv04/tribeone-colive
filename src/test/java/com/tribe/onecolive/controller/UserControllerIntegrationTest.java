@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 import com.tribe.onecolive.BaseTest;
 import com.tribe.onecolive.controller.banking.BankingService;
@@ -43,7 +44,7 @@ public class UserControllerIntegrationTest extends BaseTest {
 
   @BeforeEach
   void setUpMockMvc() {
-    mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+    mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).apply(springSecurity()).build();
 
     testUser = new User();
     testUser.setId(1L);
@@ -240,15 +241,27 @@ public class UserControllerIntegrationTest extends BaseTest {
     when(userService.getUserById(1L)).thenReturn(Optional.of(testUser));
     doNothing().when(userService).deleteUser(1L);
 
-    mockMvc.perform(delete("/api/users/1")).andExpect(status().isNoContent());
+    mockMvc
+        .perform(delete("/api/users/1").header("Authorization", getAdminAuthHeader()))
+        .andExpect(status().isNoContent());
   }
 
   @Test
   void testDeleteUser_NotFound() throws Exception {
     when(userService.getUserById(999L)).thenReturn(Optional.empty());
 
-    mockMvc.perform(delete("/api/users/999")).andExpect(status().isNotFound());
+    mockMvc
+        .perform(delete("/api/users/999").header("Authorization", getAdminAuthHeader()))
+        .andExpect(status().isNotFound());
   }
+
+  @Test
+  void testDeleteUser_RequiresAdminRole() throws Exception {
+    mockMvc
+        .perform(delete("/api/users/1").header("Authorization", getOwnerAuthHeader()))
+        .andExpect(status().isForbidden());
+  }
+
 
   @Test
   void testUpdateUserProfile_Success() throws Exception {

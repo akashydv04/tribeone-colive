@@ -1,11 +1,26 @@
 package com.tribe.onecolive.service;
 
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
+import java.time.Instant;
+import java.util.UUID;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.security.Key;
+import java.util.UUID;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import java.time.Instant;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,6 +49,30 @@ public class JwtService {
   // Extract username from token
   public String extractUsername(String token) {
     return extractClaim(token, Claims::getSubject);
+  }
+
+  // Generate Access Token and Refresh Token pair
+  public String generateTokenPair(UserDetails userDetails) {
+    String accessToken = generateAccessToken(userDetails);
+    String refreshToken = generateRefreshToken(userDetails);
+    // In a real application, you might return these in a DTO/Map to be handled by the client.
+    return "{\"accessToken\":\"" + accessToken + "\",\"refreshToken\":\"" + refreshToken + "\"}";
+  }
+
+  private String generateAccessToken(UserDetails userDetails) {
+    return Jwts.builder()
+        .setSubject(userDetails.getUsername())
+        .issuedAt(Date.from(Instant.now()))
+        .expiration(Date.from(Instant.now().plusSeconds(jwtExpiration)))
+        .compact();
+  }
+
+  private String generateRefreshToken(UserDetails userDetails) {
+    return Jwts.builder()
+        .setSubject(userDetails.getUsername())
+        .issuedAt(Date.from(Instant.now()))
+        .expiration(Date.from(Instant.now().plusSeconds(refreshExpiration)))
+        .compact();
   }
 
   // Extract a specific claim
