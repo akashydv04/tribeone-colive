@@ -2,7 +2,7 @@ services:
   # MySQL Database for Development
   mysql-dev:
     image: mysql:8.0
-    container_name: Keshavnest-mysql-dev
+    container_name: tribeone-mysql-dev
     environment:
       MYSQL_ROOT_PASSWORD: Keshavnest
       MYSQL_DATABASE: Keshavnest_dev
@@ -14,32 +14,38 @@ services:
       - mysql_dev_data:/var/lib/mysql
       - ./docker/mysql/init:/docker-entrypoint-initdb.d
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
     command: --default-authentication-plugin=mysql_native_password
 
   # Redis for Caching (Development)
   redis-dev:
     image: redis:7-alpine
-    container_name: Keshavnest-redis-dev
+    container_name: tribeone-redis-dev
     ports:
       - "6379:6379"
     volumes:
       - redis_dev_data:/data
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
     command: redis-server --appendonly yes
 
   # MailHog for Email Testing
   mailhog:
     image: mailhog/mailhog:latest
-    container_name: Keshavnest-mailhog
+    container_name: tribeone-mailhog
     ports:
       - "1025:1025"  # SMTP port
       - "8025:8025"  # Web UI port
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
 
   # Spring Boot Application (Development)
@@ -47,7 +53,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    container_name: Keshavnest-app-dev
+    container_name: tribeone-app-dev
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DB_HOST: mysql-dev
@@ -66,16 +72,19 @@ services:
       - "8005:8005"
       - "5005:5005"  # Debug port
     volumes:
+      - .:/app
       - ./uploads:/app/uploads
       - ./logs:/app/logs
       - ${FIREBASE_SERVICE_ACCOUNT_FILE:-./src/main/resources/firebaseService.json}:/run/secrets/firebaseService.json:ro
-      - .:/workspace
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     depends_on:
-      - mysql-dev
-      - redis-dev
-      - mailhog
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_started
+      mailhog:
+        condition: service_started
     restart: unless-stopped
     stdin_open: true
     tty: true
@@ -83,11 +92,11 @@ services:
   # Adminer for Database Management
   adminer:
     image: adminer:latest
-    container_name: Keshavnest-adminer
+    container_name: tribeone-adminer
     ports:
       - "8080:8080"
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
     environment:
       ADMINER_DEFAULT_SERVER: mysql-dev
@@ -95,14 +104,14 @@ services:
   # Prometheus for Monitoring (Development)
   prometheus:
     image: prom/prometheus:latest
-    container_name: Keshavnest-prometheus-dev
+    container_name: tribeone-prometheus-dev
     ports:
       - "9090:9090"
     volumes:
       - ./docker/prometheus/prometheus.dev.yml:/etc/prometheus/prometheus.yml
       - prometheus_dev_data:/prometheus
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -115,14 +124,14 @@ services:
   # Grafana for Visualization (Development)
   grafana:
     image: grafana/grafana:latest
-    container_name: Keshavnest-grafana-dev
+    container_name: tribeone-grafana-dev
     ports:
       - "3000:3000"
     volumes:
       - grafana_dev_data:/var/lib/grafana
       - ./docker/grafana/provisioning:/etc/grafana/provisioning
     networks:
-      - Keshavnest-dev-network
+      - tribeone-dev-network
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: admin
@@ -140,8 +149,5 @@ volumes:
     driver: local
 
 networks:
-  Keshavnest-dev-network:
+  tribeone-dev-network:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.21.0.0/16

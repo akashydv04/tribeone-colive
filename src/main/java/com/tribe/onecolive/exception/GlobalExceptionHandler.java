@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 @ControllerAdvice
@@ -158,6 +161,42 @@ public class GlobalExceptionHandler {
             "Missing required parameter",
             "Required parameter '" + ex.getParameterName() + "' is missing",
             "MISSING_PARAMETER",
+            HttpStatus.BAD_REQUEST.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceededException(
+      MaxUploadSizeExceededException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "File too large",
+            "The uploaded file exceeds the maximum permitted size.",
+            "FILE_TOO_LARGE",
+            HttpStatus.PAYLOAD_TOO_LARGE.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.PAYLOAD_TOO_LARGE);
+  }
+
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  public ResponseEntity<ErrorResponse> handleMissingServletRequestPartException(
+      MissingServletRequestPartException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Missing uploaded file",
+            "The required file part is missing from the multipart request.",
+            "MISSING_FILE_PART",
+            HttpStatus.BAD_REQUEST.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+  }
+
+  @ExceptionHandler(MultipartException.class)
+  public ResponseEntity<ErrorResponse> handleMultipartException(
+      MultipartException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Invalid multipart request",
+            "The uploaded file could not be processed. Check the multipart request format.",
+            "INVALID_MULTIPART_REQUEST",
             HttpStatus.BAD_REQUEST.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
   }

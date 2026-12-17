@@ -1,4 +1,4 @@
-# Development Dockerfile with hot reload support
+# Development Dockerfile
 FROM eclipse-temurin:17-jdk
 
 # Install Maven and curl
