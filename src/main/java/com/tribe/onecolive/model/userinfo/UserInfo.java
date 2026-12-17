@@ -2,6 +2,7 @@ package com.tribe.onecolive.model.userinfo;
 
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.banking.BankDetailsResponse.BankDetails;
+import java.util.Base64;
 
 public class UserInfo {
   private Long id;
@@ -24,7 +25,10 @@ public class UserInfo {
     this.nickname = user.getNickname();
     this.dateOfBirth = user.getDateOfBirth().toString();
     this.gender = user.getGender();
-    this.profileImage = user.getProfileImage();
+    this.profileImage =
+        user.getProfileImage() != null
+            ? Base64.getEncoder().encodeToString(user.getProfileImage())
+            : null;
     this.isNewUser =
         user.isNewUser(); // Assuming bankDetails is a BankDetailsResponse.BankDetails object
   }

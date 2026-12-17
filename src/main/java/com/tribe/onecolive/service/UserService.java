@@ -8,16 +8,17 @@ import com.tribe.onecolive.model.UserProfileDto;
 import com.tribe.onecolive.model.userinfo.UserInfo;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.util.Utils;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 
 @Service
 public class UserService {
