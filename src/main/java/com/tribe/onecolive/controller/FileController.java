@@ -148,15 +148,27 @@ public class FileController {
     @PostMapping("/upload/profile")
     public ResponseEntity<Map<String, String>> uploadProfileImage(@RequestParam("file") MultipartFile file) {
         try {
-            String fileUrl = fileStorageService.storeProfileImage(file);
+            // Get current authenticated user
+            com.tribe.onecolive.model.User user = com.tribe.onecolive.util.Utils.getCurrentAuthenticatedUser(userRepository);
+
+            // Convert MultipartFile to byte[] and store as BLOB in MySQL
+            byte[] imageBytes = file.getBytes();
+            user.setProfileImage(imageBytes);
+            userRepository.save(user);
+
             Map<String, String> response = new HashMap<>();
-            response.put("url", fileUrl);
+            // Return URL to fetch the BLOB image from database
+            response.put("url", "/api/files/profiles/user/" + user.getId());
             response.put("message", "Profile image uploaded successfully");
             return ResponseEntity.ok(response);
         } catch (IOException e) {
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", "Failed to upload profile image: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        } catch (RuntimeException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
         }
     }
 
