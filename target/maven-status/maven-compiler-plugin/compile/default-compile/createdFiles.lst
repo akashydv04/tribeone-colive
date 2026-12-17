@@ -1,5 +1,4 @@
 com/tribe/onecolive/model/tenant/request/TenantRaiseComplaintFrontRequest.class
-com/tribe/onecolive/service/AuthenticationService.class
 com/tribe/onecolive/controller/OwnerController.class
 com/tribe/onecolive/controller/ManagerController.class
 com/tribe/onecolive/controller/banking/BankingRepository.class
@@ -28,7 +27,6 @@ com/tribe/onecolive/controller/invoice/InvoiceController.class
 com/tribe/onecolive/model/APIResponse.class
 com/tribe/onecolive/controller/tenant/UpdateTenantRent.class
 com/tribe/onecolive/exception/RoomOccupancyException.class
-com/tribe/onecolive/controller/auth/AuthenticationController.class
 com/tribe/onecolive/model/room/dto/AssignTenantRequest.class
 com/tribe/onecolive/OneColiveApplication.class
 com/tribe/onecolive/exception/ResourceNotFoundException.class
@@ -97,7 +95,6 @@ com/tribe/onecolive/repository/PostRepository.class
 com/tribe/onecolive/model/Role.class
 com/tribe/onecolive/model/property_owner/PropertyOwnerTransactionDetails.class
 com/tribe/onecolive/model/ErrorResponse.class
-com/tribe/onecolive/controller/tenant/TenantController.class
 com/tribe/onecolive/model/PostPropertyRequest.class
 com/tribe/onecolive/config/WebConfig.class
 com/tribe/onecolive/model/TokenRefreshRequest.class
@@ -140,7 +137,6 @@ com/tribe/onecolive/model/room/RoomType.class
 com/tribe/onecolive/model/property_owner/PropertyOwnerTransactionRequest.class
 com/tribe/onecolive/exception/PropertyValidationException.class
 com/tribe/onecolive/model/tenant/request/TenantDetailRequest.class
-com/tribe/onecolive/service/UserService.class
 com/tribe/onecolive/exception/InvalidCredentialsException.class
 com/tribe/onecolive/model/UpdateUserProfileDto.class
 com/tribe/onecolive/exception/UserNotFoundException.class

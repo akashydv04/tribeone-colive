@@ -132,7 +132,8 @@ public class UserService {
           updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field
     }
     if (updateUserProfileDto.getProfileImage() != null) {
-      user.setProfileImage(updateUserProfileDto.getProfileImage());
+      // Convert profile image string to bytes and store as BLOB in MySQL
+      user.setProfileImage(updateUserProfileDto.getProfileImage().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
     user.setNewUser(false);
 

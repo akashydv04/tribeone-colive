@@ -157,6 +157,12 @@ public class AuthenticationService {
             .orElseThrow(() -> new RuntimeException("User not found"));
 
     // Map the User entity to UserProfileDto
+    // profileImage is stored as BLOB (byte[]) in DB, return URL to fetch it
+    String profileImageUrl =
+        user.getProfileImage() != null
+            ? "/api/files/profiles/user/" + user.getId()
+            : null;
+
     return new UserProfileDto(
         user.getId(),
         user.getName(), // Assuming user.getName() returns the full name
@@ -166,6 +172,6 @@ public class AuthenticationService {
         user.getMobileNumber(),
         user.getGender(), // Assuming user.getGender() returns gender
         user.getLoggedInRole(), // Assuming user.getLoggedInRole() returns the role
-        user.getProfileImage());
+        profileImageUrl);
   }
 }
