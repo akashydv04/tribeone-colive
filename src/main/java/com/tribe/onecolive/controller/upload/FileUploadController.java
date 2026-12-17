@@ -31,57 +31,32 @@ public class FileUploadController {
         Files.createDirectories(uploadPath);
       }
 
-      // Save the file to the upload directory
-      String filename = file.getOriginalFilename();
-      Path filePath = uploadPath.resolve(filename);
+      // Save the file to the upload directory. Handle name conflicts by appending timestamp if necessary.
+      String originalFilename = file.getOriginalFilename();
+      Path finalFilePath;
 
-      if (Files.exists(filePath)) {
-        // File already exists, append current time millisecond to the filename
-        long currentTimeMillis = System.currentTimeMillis();
-        int dotIndex = filename.lastIndexOf('.');
-        String filenameWithoutExtension = filename.substring(0, dotIndex);
-        String fileExtension = filename.substring(dotIndex);
-        filename = filenameWithoutExtension + "_" + currentTimeMillis + fileExtension;
-        filePath = uploadPath.resolve(filename);
+      // Check for conflict
+      Path potentialPath = uploadPath.resolve(originalFilename);
+      if (Files.exists(potentialPath)) {
+          // Conflict detected, generate a unique filename
+          long currentTimeMillis = System.currentTimeMillis();
+          int dotIndex = originalFilename.lastIndexOf('.');
+          String baseName = originalFilename.substring(0, Math.max(0, dotIndex));
+          String extension = originalFilename.substring(Math.min(dotIndex + 1, originalFilename.length()));
+          
+          String uniqueFilename = String.valueOf(currentTimeMillis) + "_" + baseName + extension;
+          finalFilePath = uploadPath.resolve(uniqueFilename);
+      } else {
+          // No conflict, use the original filename
+          finalFilePath = potentialPath;
       }
 
-      Files.copy(file.getInputStream(), filePath);
-
-      return ResponseEntity.ok("File uploaded successfully: " + filePath.toString());
-    } catch (IOException e) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload file.");
-    }
+      file.transferTo(finalFilePath); // Save the file bytes to the determined path
+      return ResponseEntity.ok("File uploaded successfully: " + finalFilePath.toString());
+  } catch (IOException e) {
+      e.printStackTrace();
+      // Return internal server error if saving fails
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to save file due to IO error.");
   }
-
-  @GetMapping("/{filename}")
-  public ResponseEntity<byte[]> getFile(@PathVariable String filename) throws IOException {
-    Path filePath = Path.of(UPLOAD_DIR + filename);
-
-    if (!Files.exists(filePath)) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-    }
-
-    byte[] fileBytes = Files.readAllBytes(filePath);
-    String contentType = Files.probeContentType(filePath); // Detect content type dynamically
-
-    return ResponseEntity.ok()
-        .contentType(
-            contentType != null
-                ? MediaType.parseMediaType(contentType)
-                : MediaType.APPLICATION_OCTET_STREAM)
-        .body(fileBytes);
-  }
-
-  @GetMapping("/all")
-  public ResponseEntity<List<String>> getAllImages() throws IOException {
-    List<String> imageFiles = new ArrayList<>();
-
-    try (Stream<Path> paths = Files.list(Path.of(UPLOAD_DIR))) {
-      paths
-          .filter(Files::isRegularFile)
-          .forEach(path -> imageFiles.add(path.getFileName().toString()));
-    }
-
-    return ResponseEntity.ok(imageFiles);
-  }
+}
 }

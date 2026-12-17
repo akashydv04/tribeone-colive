@@ -72,6 +72,32 @@ This guide provides comprehensive instructions for setting up the TribeOne Coliv
    ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
    ```
 
+### Development Database Credentials (Docker)
+
+The development Compose stack uses the following local-only MySQL credentials:
+
+| Setting | Value |
+|---|---|
+| Database | `tribeone_dev` |
+| Application user | `dev_user` |
+| Application password | `dev_password` |
+| MySQL root password | `tribeone` |
+| Host connection | `localhost:3306` |
+| Docker network hostname | `mysql-dev:3306` |
+
+Use the application user for normal database access. From a terminal:
+
+```bash
+docker compose -f docker-compose.dev.yml exec mysql-dev mysql -u dev_user -p tribeone_dev
+```
+
+Enter `dev_password` when prompted. To connect with Adminer, open
+`http://localhost:8080`, select MySQL, and use server `mysql-dev`, username
+`dev_user`, password `dev_password`, and database `tribeone_dev`.
+
+These credentials are for local development only; never use them in staging or
+production.
+
 ### Manual Setup (Without Docker)
 
 1. **Install and configure MySQL**
@@ -99,7 +125,7 @@ This guide provides comprehensive instructions for setting up the TribeOne Coliv
    export DB_HOST=localhost
    export DB_USERNAME=dev_user
    export DB_PASSWORD=dev_password
-   export JWT_SECRET_KEY=dev_jwt_secret_key_for_development_only
+   export JWT_SECRET_KEY=dHJpYmUtb25lLWRldi1qd3Qta2V5LWZvci1sb2NhbC11c2Utb25seS0zMi1ieXRlcyE=
    export FIREBASE_SERVICE_ACCOUNT_PATH=secrets/firebaseService.json
    ```
 

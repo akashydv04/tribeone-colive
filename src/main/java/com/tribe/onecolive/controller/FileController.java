@@ -108,13 +108,22 @@ public class FileController {
 
     @PostMapping("/upload/profile")
     public ResponseEntity<Map<String, String>> uploadProfileImage(@RequestParam("file") MultipartFile file) {
+        System.out.println("--- FILE UPLOAD REQUEST RECEIVED ---");
+        System.out.println("Original Filename: " + file.getOriginalFilename());
+        System.out.println("File Size: " + file.getSize());
+        
         try {
             String fileUrl = fileStorageService.storeProfileImage(file);
+            System.out.println("File stored successfully. URL: " + fileUrl);
+            
             Map<String, String> response = new HashMap<>();
             response.put("url", fileUrl);
             response.put("message", "Profile image uploaded successfully");
             return ResponseEntity.ok(response);
         } catch (IOException e) {
+            System.err.println("Error storing file: " + e.getMessage());
+            e.printStackTrace();
+            
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", "Failed to upload profile image: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);

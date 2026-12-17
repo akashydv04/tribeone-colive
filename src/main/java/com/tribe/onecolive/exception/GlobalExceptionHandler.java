@@ -16,6 +16,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
@@ -159,6 +160,18 @@ public class GlobalExceptionHandler {
             "MISSING_PARAMETER",
             HttpStatus.BAD_REQUEST.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceededException(
+      MaxUploadSizeExceededException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "File too large",
+            "The uploaded file exceeds the configured maximum upload size.",
+            "FILE_TOO_LARGE",
+            HttpStatus.PAYLOAD_TOO_LARGE.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.PAYLOAD_TOO_LARGE);
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)

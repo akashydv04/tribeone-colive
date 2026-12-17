@@ -74,8 +74,8 @@ public class SecurityConfig {
                     .hasRole("APP_MANAGER")
                     .requestMatchers("/api/owner/**")
                     .hasRole("PROPERTY_OWNER")
-                    .requestMatchers(HttpMethod.GET, "/api/public/**")
-                    .permitAll() // Example: Public GET endpoints
+                    .requestMatchers(HttpMethod.GET, "/api/public/**", "/api/files/profiles/**")
+                    .permitAll() // Allow public access to profile images
                     .anyRequest()
                     .authenticated())
         .sessionManagement(
