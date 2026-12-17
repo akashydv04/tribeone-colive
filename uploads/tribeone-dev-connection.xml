@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mysql_workbench_connection SYSTEM "mysql_workbench_connection.dtd">
+<mysql_workbench_connection>
+    <connection>
+        <name>tribeone-dev</name>
+        <connection_type>standard</connection_type>
+        <host>127.0.0.1</host>
+        <port>3306</port>
+        <user>dev_user</user>
+        <password>dev_password</password>
+        <default_schema>Keshavnest_dev</default_schema>
+        <ssl_mode>disabled</ssl_mode>
+    </connection>
+</mysql_workbench_connection>

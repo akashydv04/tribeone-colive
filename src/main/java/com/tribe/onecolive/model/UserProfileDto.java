@@ -8,6 +8,7 @@ public class UserProfileDto {
   private String email;
   private String mobileNumber;
   private String gender;
+  /** Profile image URL (e.g., /api/files/profiles/user/{id}) */
   private String profileImage;
   private String role; // Assuming a single role for simplicity
 

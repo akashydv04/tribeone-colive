@@ -57,8 +57,9 @@ public class User implements UserDetails {
   private String date_of_onboarding;
   private String firebaseUid;
 
-  @Column(name = "profile_image")
-  private String profileImage;
+  @Lob
+  @Column(name = "profile_image", columnDefinition = "LONGBLOB")
+  private byte[] profileImage;
 
   private boolean isNewUser;
 
@@ -72,11 +73,11 @@ public class User implements UserDetails {
     this.date_of_onboarding = date_of_onboarding;
   }
 
-  public String getProfileImage() {
+  public byte[] getProfileImage() {
     return profileImage;
   }
 
-  public void setProfileImage(String profileImage) {
+  public void setProfileImage(byte[] profileImage) {
     this.profileImage = profileImage;
   }
 

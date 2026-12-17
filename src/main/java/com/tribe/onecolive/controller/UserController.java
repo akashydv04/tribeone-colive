@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -172,10 +173,24 @@ public class UserController {
     return ResponseEntity.ok(userProfile);
   }
 
-  // upload api for user profile picture update
+  // upload api for user profile picture update (stores URL string)
   @PutMapping("/upload")
   public ResponseEntity<UserInfo> uploadProfileImage(@RequestBody ImageUrlRequest imageUrlRequest) {
     UserInfo userInfo = userService.uploadImage(imageUrlRequest.getImageUrl());
     return ResponseEntity.ok(userInfo);
+  }
+
+  /**
+   * Upload profile image as BLOB to MySQL database
+   * Example: PUT /api/users/profile-image with multipart file
+   */
+  @PutMapping(value = "/profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<User> uploadProfileImageBlob(@RequestParam("file") MultipartFile file) {
+    try {
+      User updatedUser = userService.uploadProfileImageBlob(file);
+      return ResponseEntity.ok(updatedUser);
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    }
   }
 }

@@ -1,5 +1,7 @@
 package com.tribe.onecolive.controller;
 
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -13,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/files")
@@ -20,6 +23,9 @@ public class FileController {
 
     @Autowired
     private FileStorageService fileStorageService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping("/invoices/{fileName}")
     public ResponseEntity<ByteArrayResource> downloadInvoice(@PathVariable String fileName) {
@@ -81,6 +87,39 @@ public class FileController {
 
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
+     * Serve profile image stored as BLOB in MySQL database by user ID
+     * Example: GET /api/files/profiles/user/{userId}
+     */
+    @GetMapping("/profiles/user/{userId}")
+    public ResponseEntity<ByteArrayResource> getProfileImageByUserId(@PathVariable Long userId) {
+        try {
+            Optional<User> userOptional = userRepository.findById(userId);
+            if (userOptional.isEmpty() || userOptional.get().getProfileImage() == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            User user = userOptional.get();
+            byte[] imageData = user.getProfileImage();
+
+            // Detect content type from image magic bytes (default to jpeg)
+            String contentType = detectContentType(imageData);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.CONTENT_TYPE, contentType);
+            headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=profile_" + userId + ".jpg");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(imageData.length)
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .body(new ByteArrayResource(imageData));
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -196,5 +235,41 @@ public class FileController {
             default:
                 return MediaType.APPLICATION_OCTET_STREAM_VALUE;
         }
+    }
+
+    /**
+     * Detect image content type from magic bytes (file signature).
+     * Defaults to JPEG if unknown.
+     */
+    private String detectContentType(byte[] imageData) {
+        if (imageData == null || imageData.length < 4) {
+            return MediaType.IMAGE_JPEG_VALUE;
+        }
+
+        // PNG signature: 89 50 4E 47
+        if (imageData[0] == (byte) 0x89 && imageData[1] == 0x50
+                && imageData[2] == 0x4E && imageData[3] == 0x47) {
+            return MediaType.IMAGE_PNG_VALUE;
+        }
+
+        // JPEG signature: FF D8 FF
+        if (imageData[0] == (byte) 0xFF && imageData[1] == (byte) 0xD8 && imageData[2] == (byte) 0xFF) {
+            return MediaType.IMAGE_JPEG_VALUE;
+        }
+
+        // GIF signature: 47 49 46
+        if (imageData[0] == 0x47 && imageData[1] == 0x49 && imageData[2] == 0x46) {
+            return MediaType.IMAGE_GIF_VALUE;
+        }
+
+        // WebP signature: 52 49 46 42 .... 57 45 42 50
+        if (imageData.length >= 12 && imageData[0] == 0x52 && imageData[1] == 0x49
+                && imageData[2] == 0x46 && imageData[3] == 0x42
+                && imageData[8] == 0x57 && imageData[9] == 0x45
+                && imageData[10] == 0x42 && imageData[11] == 0x50) {
+            return "image/webp";
+        }
+
+        return MediaType.IMAGE_JPEG_VALUE;
     }
 }

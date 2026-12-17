@@ -15,6 +15,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Service
 public class UserService {
@@ -147,16 +150,22 @@ public class UserService {
             .orElseThrow(() -> new RuntimeException("User not found"));
 
     // Map the User entity to UserProfileDto
+    // profileImage is stored as BLOB (byte[]) in DB, return URL to fetch it
+    String profileImageUrl =
+        user.getProfileImage() != null
+            ? "/api/files/profiles/user/" + user.getId()
+            : null;
+
     return new UserProfileDto(
-        user.getId(),
-        user.getName(), // Assuming user.getName() returns the full name
+        user.getId(), // Assuming user.getName() returns the full name
+        user.getName(),
         user.getNickname(), // Assuming there's a field for nickname in the User entity
         user.getDateOfBirth(), // Assuming user.getDateOfBirth() returns a Date object
         user.getEmail(),
         user.getMobileNumber(),
         user.getGender(), // Assuming user.getGender() returns gender
         user.getLoggedInRole(), // Assuming user.getLoggedInRole() returns the role
-        user.getProfileImage() // Assuming user.getProfileImage() returns the profile image URL
+        profileImageUrl
         );
   }
 
@@ -166,5 +175,18 @@ public class UserService {
     userRepository.save(user);
     UserInfo userInfo = new UserInfo(user);
     return userInfo;
+  }
+
+  /**
+   * Upload profile image as BLOB to MySQL database for the current authenticated user
+   */
+  public User uploadProfileImageBlob(MultipartFile file) throws IOException {
+    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+
+    // Convert MultipartFile to byte[] and store as BLOB
+    byte[] imageBytes = file.getBytes();
+    user.setProfileImage(imageBytes);
+
+    return userRepository.save(user);
   }
 }
