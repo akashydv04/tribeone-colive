@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TenantController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.tenant</a> &gt; <span class="el_source">TenantController.java</span></div><h1>TenantController.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.tenant;
+
+import com.tribe.onecolive.exception.TenantValidationException;
+import com.tribe.onecolive.exception.PropertyValidationException;
+import com.tribe.onecolive.exception.RoomValidationException;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
+import com.tribe.onecolive.model.RegisterUserDto;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.ComprehensiveTenantDashboardResponse;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.service.AuthenticationService;
+import com.tribe.onecolive.service.EmailService;
+import com.tribe.onecolive.service.tenant.TenantService;
+import com.tribe.onecolive.util.Utils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = &quot;Tenant Management&quot;, description = &quot;Tenant operations and management endpoints&quot;)
+@RestController
+@RequestMapping(&quot;/api/tenant&quot;)
+<span class="nc" id="L45">public class TenantController {</span>
+
+  @Autowired private TenantService tenantService;
+
+  @Autowired private AuthenticationService authenticationService;
+
+  @Autowired private EmailService emailService;
+
+  @Autowired private UserRepository userRepository;
+
+  @Autowired private com.tribe.onecolive.service.rent.RentService rentService;
+
+  @Operation(
+      summary = &quot;Add new tenant&quot;,
+      description = &quot;Create a new tenant and register them in the system with proper property-room assignment validation&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = &quot;201&quot;,
+            description = &quot;Tenant created successfully&quot;,
+            content =
+                @Content(
+                    mediaType = &quot;application/json&quot;,
+                    schema = @Schema(implementation = TenantDetails.class))),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid tenant data or room assignment validation failed&quot;),
+        @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Room is at maximum capacity or tenant already exists&quot;)
+      })
+  @PostMapping
+  public ResponseEntity&lt;?&gt; createPost(@RequestBody AddTenantRequest tenantRequest) {
+    try {
+      // Enhanced validation for property-room assignment
+<span class="nc" id="L76">      validateTenantRequest(tenantRequest);</span>
+      
+      // Validate room availability and capacity
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (!tenantService.validateRoomAssignment(tenantRequest)) {</span>
+<span class="nc" id="L80">          return ResponseEntity.badRequest()</span>
+<span class="nc" id="L81">              .body(new APIResponse&lt;String&gt;(false, &quot;Room assignment validation failed. Room may be at capacity or unavailable.&quot;, null));</span>
+        }
+        
+        // Check if tenant already exists
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        if (tenantService.tenantExistsByEmail(tenantRequest.getEmail())) {</span>
+<span class="nc" id="L86">          return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="nc" id="L87">              .body(new APIResponse&lt;String&gt;(false, &quot;Tenant with this email already exists.&quot;, null));</span>
+        }
+      
+<span class="nc" id="L90">      TenantDetails saveTenant = tenantService.saveTenantDetails(tenantRequest);</span>
+      
+      // Create user account for tenant
+<span class="nc" id="L93">      RegisterUserDto registerTenant = new RegisterUserDto();</span>
+<span class="nc" id="L94">      registerTenant.setEmail(tenantRequest.getEmail());</span>
+<span class="nc" id="L95">      registerTenant.setFullName(tenantRequest.getTenantName());</span>
+<span class="nc" id="L96">      registerTenant.setMobileNumber(tenantRequest.getMobileNumber());</span>
+<span class="nc" id="L97">      registerTenant.setPassword(&quot;TribeOne&quot;);</span>
+<span class="nc" id="L98">      registerTenant.setDateOfOnboarding(Utils.getCurrentDate());</span>
+<span class="nc" id="L99">      Set&lt;Role&gt; roles = new HashSet&lt;Role&gt;();</span>
+<span class="nc" id="L100">      roles.add(Role.TENANT);</span>
+<span class="nc" id="L101">      registerTenant.setRoles(roles);</span>
+<span class="nc" id="L102">      authenticationService.signup(registerTenant);</span>
+
+      // Initialize rent records for the new tenant
+      try {
+<span class="nc" id="L106">        rentService.initializeRentRecordsForNewTenant(saveTenant.getId());</span>
+<span class="nc" id="L107">      } catch (Exception e) {</span>
+        // Log the error but don't fail the tenant creation
+<span class="nc" id="L109">        System.err.println(&quot;Failed to initialize rent records for tenant: &quot; + e.getMessage());</span>
+      }
+
+<span class="nc" id="L112">      emailService.sendTenantOnboardingNotification(tenantRequest.getEmail());</span>
+
+<span class="nc" id="L114">      return new ResponseEntity&lt;&gt;(saveTenant, HttpStatus.CREATED);</span>
+      
+<span class="nc" id="L116">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L117">       return ResponseEntity.badRequest()</span>
+<span class="nc" id="L118">           .body(new APIResponse&lt;String&gt;(false, e.getMessage(), null));</span>
+<span class="nc" id="L119">     } catch (Exception e) {</span>
+<span class="nc" id="L120">       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L121">           .body(new APIResponse&lt;String&gt;(false, &quot;Failed to create tenant: &quot; + e.getMessage(), null));</span>
+     }
+  }
+  
+  /**
+   * Validate tenant request data
+   */
+  private void validateTenantRequest(AddTenantRequest request) {
+<span class="nc bnc" id="L129" title="All 4 branches missed.">    if (request.getTenantName() == null || request.getTenantName().trim().isEmpty()) {</span>
+<span class="nc" id="L130">      throw new TenantValidationException(&quot;Tenant name is required&quot;);</span>
+    }
+<span class="nc bnc" id="L132" title="All 4 branches missed.">    if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {</span>
+<span class="nc" id="L133">      throw new TenantValidationException(&quot;Email is required&quot;);</span>
+    }
+<span class="nc bnc" id="L135" title="All 4 branches missed.">    if (request.getMobileNumber() == null || request.getMobileNumber().trim().isEmpty()) {</span>
+<span class="nc" id="L136">      throw new TenantValidationException(&quot;Mobile number is required&quot;);</span>
+    }
+<span class="nc bnc" id="L138" title="All 2 branches missed.">    if (request.getPropertyId() == null) {</span>
+<span class="nc" id="L139">      throw new PropertyValidationException(&quot;Property ID is required&quot;);</span>
+    }
+<span class="nc bnc" id="L141" title="All 4 branches missed.">    if (request.getRoomId() == null || request.getRoomId().trim().isEmpty()) {</span>
+<span class="nc" id="L142">      throw new RoomValidationException(&quot;Room ID is required&quot;);</span>
+    }
+<span class="nc bnc" id="L144" title="All 4 branches missed.">    if (request.getRoomOccupancy() == null || request.getRoomOccupancy().trim().isEmpty()) {</span>
+<span class="nc" id="L145">      throw new TenantValidationException(&quot;Room occupancy type is required&quot;);</span>
+    }
+<span class="nc" id="L147">  }</span>
+
+  @Operation(
+      summary = &quot;Get available rooms&quot;,
+      description = &quot;Retrieve list of available rooms for tenants&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Available rooms retrieved successfully&quot;),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid request data&quot;)
+      })
+  @GetMapping(&quot;/getAvailableRooms&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getAvailableRooms(@RequestBody CommonRequest request) {
+<span class="nc" id="L159">    List&lt;String&gt; rooms = tenantService.getAvailableRooms(request);</span>
+<span class="nc" id="L160">    APIResponse&lt;Object&gt; response =</span>
+<span class="nc" id="L161">        new APIResponse&lt;&gt;(true, &quot;Available rooms fetched successfully&quot;, rooms);</span>
+<span class="nc" id="L162">    return new ResponseEntity&lt;&gt;(response, HttpStatus.OK);</span>
+  }
+
+  @Operation(summary = &quot;Get property list&quot;, description = &quot;Retrieve list of all properties&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property list retrieved successfully&quot;)
+      })
+  @GetMapping(&quot;/getPropertyList&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getPropertyList() {
+<span class="nc" id="L172">    APIResponse&lt;Object&gt; response = tenantService.getPropertyList();</span>
+<span class="nc" id="L173">    return new ResponseEntity&lt;&gt;(response, HttpStatus.OK);</span>
+  }
+
+  @GetMapping(&quot;/testMail&quot;)
+  public String getMethodName() {
+<span class="nc" id="L178">    emailService.sendTenantOnboardingNotification(&quot;akashydv0002@gmail.com&quot;);</span>
+<span class="nc" id="L179">    return new String();</span>
+  }
+
+  @GetMapping
+  public ResponseEntity&lt;List&lt;TenantDetails&gt;&gt; getAllTenants() {
+    // Get the currently authenticated user
+<span class="nc" id="L185">    User currentUser = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+
+    List&lt;TenantDetails&gt; tenants;
+
+    // Check if the user is a property owner
+<span class="nc bnc" id="L190" title="All 2 branches missed.">    if (currentUser.getRoles().contains(Role.PROPERTY_OWNER)) {</span>
+      // Property owners can only see their own tenants
+<span class="nc" id="L192">      tenants = tenantService.getTenantDetailsByCurrentUser();</span>
+<span class="nc" id="L193">    } else {</span>
+      // Other roles (like APP_ADMIN) can see all tenants
+<span class="nc" id="L195">      tenants = tenantService.getAllTenantDetails();</span>
+    }
+
+<span class="nc" id="L198">    return new ResponseEntity&lt;&gt;(tenants, HttpStatus.OK);</span>
+  }
+
+  @GetMapping(&quot;/self&quot;)
+  public ResponseEntity&lt;TenantDetails&gt; getTenantDetails(@RequestBody TenantDetailRequest request) {
+<span class="nc" id="L203">    TenantDetails tenants = tenantService.getTenantByEmail(request.getTenantId());</span>
+<span class="nc" id="L204">    return new ResponseEntity&lt;&gt;(tenants, HttpStatus.OK);</span>
+  }
+
+  @PutMapping(&quot;/updateTenantRentDetails&quot;)
+  public ResponseEntity&lt;APIResponse&lt;String&gt;&gt; updateTenantRentDetails(
+      @RequestBody UpdateTenantRent updateTenantRent) {
+    try {
+<span class="nc" id="L211">      tenantService.updateTenantRentDetails(</span>
+<span class="nc" id="L212">          updateTenantRent.getTenantId(),</span>
+<span class="nc" id="L213">          updateTenantRent.getRoomRentAmount(),</span>
+<span class="nc" id="L214">          updateTenantRent.getTotalPendingAmount(),</span>
+<span class="nc" id="L215">          updateTenantRent.getIsRentPaid());</span>
+<span class="nc" id="L216">      return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Tenant rent details updated successfully&quot;, null));</span>
+<span class="nc" id="L217">    } catch (Exception e) {</span>
+<span class="nc" id="L218">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L219">          .body(new APIResponse&lt;&gt;(false, &quot;Error updating tenant rent details: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  /**
+   * Assign tenant to a specific room
+   */
+  @PostMapping(&quot;/assign-room&quot;)
+  public ResponseEntity&lt;APIResponse&lt;String&gt;&gt; assignTenantToRoom(
+      @RequestParam Long tenantId,
+      @RequestParam Long roomId) {
+    try {
+<span class="nc" id="L231">      boolean success = tenantService.assignTenantToRoom(tenantId, roomId);</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">      if (success) {</span>
+<span class="nc" id="L233">        return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Tenant successfully assigned to room&quot;, null));</span>
+      } else {
+<span class="nc" id="L235">        return ResponseEntity.badRequest()</span>
+<span class="nc" id="L236">            .body(new APIResponse&lt;&gt;(false, &quot;Failed to assign tenant to room&quot;, null));</span>
+      }
+<span class="nc" id="L238">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L239">      return ResponseEntity.badRequest()</span>
+<span class="nc" id="L240">          .body(new APIResponse&lt;&gt;(false, e.getMessage(), null));</span>
+<span class="nc" id="L241">    } catch (Exception e) {</span>
+<span class="nc" id="L242">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L243">          .body(new APIResponse&lt;&gt;(false, &quot;Error assigning tenant to room: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  /**
+   * Reassign tenant from one room to another
+   */
+  @PutMapping(&quot;/reassign-room&quot;)
+  public ResponseEntity&lt;APIResponse&lt;String&gt;&gt; reassignTenantToRoom(
+      @RequestParam Long tenantId,
+      @RequestParam Long newRoomId) {
+    try {
+<span class="nc" id="L255">      boolean success = tenantService.reassignTenantToRoom(tenantId, newRoomId, &quot;System reassignment&quot;);</span>
+<span class="nc bnc" id="L256" title="All 2 branches missed.">      if (success) {</span>
+<span class="nc" id="L257">        return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Tenant successfully reassigned to new room&quot;, null));</span>
+      } else {
+<span class="nc" id="L259">        return ResponseEntity.badRequest()</span>
+<span class="nc" id="L260">            .body(new APIResponse&lt;&gt;(false, &quot;Failed to reassign tenant to new room&quot;, null));</span>
+      }
+<span class="nc" id="L262">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L263">      return ResponseEntity.badRequest()</span>
+<span class="nc" id="L264">          .body(new APIResponse&lt;&gt;(false, e.getMessage(), null));</span>
+<span class="nc" id="L265">    } catch (Exception e) {</span>
+<span class="nc" id="L266">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L267">          .body(new APIResponse&lt;&gt;(false, &quot;Error reassigning tenant to room: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  /**
+   * Vacate tenant from current room
+   */
+  @DeleteMapping(&quot;/vacate-room&quot;)
+  public ResponseEntity&lt;APIResponse&lt;String&gt;&gt; vacateTenantFromRoom(
+      @RequestParam Long tenantId) {
+    try {
+<span class="nc" id="L278">      boolean success = tenantService.vacateTenantFromRoom(tenantId);</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">      if (success) {</span>
+<span class="nc" id="L280">        return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Tenant successfully vacated from room&quot;, null));</span>
+      } else {
+<span class="nc" id="L282">        return ResponseEntity.badRequest()</span>
+<span class="nc" id="L283">            .body(new APIResponse&lt;&gt;(false, &quot;Failed to vacate tenant from room&quot;, null));</span>
+      }
+<span class="nc" id="L285">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L286">      return ResponseEntity.badRequest()</span>
+<span class="nc" id="L287">          .body(new APIResponse&lt;&gt;(false, e.getMessage(), null));</span>
+<span class="nc" id="L288">    } catch (Exception e) {</span>
+<span class="nc" id="L289">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L290">          .body(new APIResponse&lt;&gt;(false, &quot;Error vacating tenant from room: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  /**
+   * Get tenant's current room assignment details
+   */
+  @GetMapping(&quot;/room-assignment/{tenantId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getTenantRoomAssignment(
+      @PathVariable Long tenantId) {
+    try {
+<span class="nc" id="L301">      var roomAssignment = tenantService.getTenantRoomAssignment(tenantId);</span>
+<span class="nc" id="L302">      return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Tenant room assignment retrieved successfully&quot;, roomAssignment));</span>
+<span class="nc" id="L303">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L304">      return ResponseEntity.badRequest()</span>
+<span class="nc" id="L305">          .body(new APIResponse&lt;&gt;(false, e.getMessage(), null));</span>
+<span class="nc" id="L306">    } catch (Exception e) {</span>
+<span class="nc" id="L307">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L308">          .body(new APIResponse&lt;&gt;(false, &quot;Error retrieving tenant room assignment: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  /**
+   * Get all available rooms for tenant assignment
+   */
+  @GetMapping(&quot;/available-rooms-for-assignment&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getAvailableRoomsForAssignment(
+      @RequestParam Long propertyId) {
+    try {
+<span class="nc" id="L319">      var availableRooms = tenantService.getAvailableRoomsForAssignment(propertyId);</span>
+<span class="nc" id="L320">      return ResponseEntity.ok(new APIResponse&lt;&gt;(true, &quot;Available rooms retrieved successfully&quot;, availableRooms));</span>
+<span class="nc" id="L321">    } catch (Exception e) {</span>
+<span class="nc" id="L322">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L323">          .body(new APIResponse&lt;&gt;(false, &quot;Error retrieving available rooms: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  @GetMapping(&quot;/comprehensive-dashboard&quot;)
+  public APIResponse&lt;ComprehensiveTenantDashboardResponse&gt; getComprehensiveTenantDashboard() {
+    try {
+<span class="nc" id="L330">      ComprehensiveTenantDashboardResponse dashboard = tenantService.getComprehensiveTenantDashboard();</span>
+<span class="nc" id="L331">      return new APIResponse&lt;&gt;(true, &quot;Comprehensive tenant dashboard retrieved successfully&quot;, dashboard);</span>
+<span class="nc" id="L332">    } catch (Exception e) {</span>
+<span class="nc" id="L333">      return new APIResponse&lt;&gt;(false, &quot;Failed to retrieve comprehensive tenant dashboard: &quot; + e.getMessage(), null);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

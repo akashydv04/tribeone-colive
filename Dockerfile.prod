@@ -81,7 +81,7 @@ ENV SECURITY_OPTS="-Djava.security.manager=default \
 LABEL maintainer="TribeOne Development Team" \
       version="1.0.0" \
       description="TribeOne Colive API - Production" \
-      org.opencontainers.image.source="https://github.com/tribeone/one-colive"
+      org.opencontainers.image.source="https://github.com/Keshavnest/one-colive"
 
 # Run the application with security manager (commented out for now)
 # ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS $SECURITY_OPTS -jar app.jar"]

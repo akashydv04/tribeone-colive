@@ -6,8 +6,6 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,7 +14,6 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
@@ -162,18 +159,6 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
   }
 
-  @ExceptionHandler(MaxUploadSizeExceededException.class)
-  public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceededException(
-      MaxUploadSizeExceededException ex, WebRequest request) {
-    ErrorResponse errorResponse =
-        new ErrorResponse(
-            "File too large",
-            "The uploaded file exceeds the configured maximum upload size.",
-            "FILE_TOO_LARGE",
-            HttpStatus.PAYLOAD_TOO_LARGE.value());
-    return new ResponseEntity<>(errorResponse, HttpStatus.PAYLOAD_TOO_LARGE);
-  }
-
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
       MethodArgumentTypeMismatchException ex, WebRequest request) {
@@ -250,10 +235,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex, WebRequest request) {
-    log.error(
-        "api_exception event=api_exception exceptionType={} request={}",
-        ex.getClass().getSimpleName(),
-        request.getDescription(false));
+    // Log the actual exception for debugging
+    ex.printStackTrace();
 
     ErrorResponse errorResponse =
         new ErrorResponse(

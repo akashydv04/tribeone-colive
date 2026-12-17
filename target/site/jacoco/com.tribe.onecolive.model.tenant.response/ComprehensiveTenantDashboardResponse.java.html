@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ComprehensiveTenantDashboardResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.tenant.response</a> &gt; <span class="el_source">ComprehensiveTenantDashboardResponse.java</span></div><h1>ComprehensiveTenantDashboardResponse.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.tenant.response;
+
+import com.tribe.onecolive.model.property.v2.PropertyResponseDTO;
+import com.tribe.onecolive.model.room.v2.RoomResponseDTO;
+import com.tribe.onecolive.model.tenant.v2.TenantResponseDTO;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+public class ComprehensiveTenantDashboardResponse {
+  
+  // Tenant basic information
+  private Long tenantId;
+  private String tenantName;
+  private String email;
+  private String phoneNumber;
+  private LocalDate moveInDate;
+  private String tenantStatus;
+  
+  // Property information
+  private PropertyResponseDTO property;
+  
+  // Room information
+  private RoomResponseDTO room;
+  
+  // Rent and payment information
+  private RentSummary rentSummary;
+  
+  // Dashboard statistics
+  private DashboardStats dashboardStats;
+  
+  // Recent activities
+  private List&lt;RecentActivity&gt; recentActivities;
+  
+  // Additional collections for comprehensive dashboard
+  private List&lt;TenantResponseDTO&gt; tenants;
+  private List&lt;PropertyResponseDTO&gt; propertyDetails;
+  private List&lt;PropertyResponseDTO&gt; propertySummaries;
+  private List&lt;RoomResponseDTO&gt; roomDetails;
+  private List&lt;RoomResponseDTO&gt; roomSummaries;
+  private Map&lt;String, Object&gt; rentCollectionSummary;
+  
+  // Summary statistics
+  private Integer totalTenants;
+  private Integer activeTenantsCount;
+  private Double totalRentCollected;
+  private Double totalPendingRent;
+  private Double occupancyRate;
+  
+  // Constructors
+<span class="nc" id="L52">  public ComprehensiveTenantDashboardResponse() {}</span>
+  
+  // Getters and Setters
+  public Long getTenantId() {
+<span class="nc" id="L56">    return tenantId;</span>
+  }
+  
+  public void setTenantId(Long tenantId) {
+<span class="nc" id="L60">    this.tenantId = tenantId;</span>
+<span class="nc" id="L61">  }</span>
+  
+  public String getTenantName() {
+<span class="nc" id="L64">    return tenantName;</span>
+  }
+  
+  public void setTenantName(String tenantName) {
+<span class="nc" id="L68">    this.tenantName = tenantName;</span>
+<span class="nc" id="L69">  }</span>
+  
+  public String getEmail() {
+<span class="nc" id="L72">    return email;</span>
+  }
+  
+  public void setEmail(String email) {
+<span class="nc" id="L76">    this.email = email;</span>
+<span class="nc" id="L77">  }</span>
+  
+  public String getPhoneNumber() {
+<span class="nc" id="L80">    return phoneNumber;</span>
+  }
+  
+  public void setPhoneNumber(String phoneNumber) {
+<span class="nc" id="L84">    this.phoneNumber = phoneNumber;</span>
+<span class="nc" id="L85">  }</span>
+  
+  public LocalDate getMoveInDate() {
+<span class="nc" id="L88">    return moveInDate;</span>
+  }
+  
+  public void setMoveInDate(LocalDate moveInDate) {
+<span class="nc" id="L92">    this.moveInDate = moveInDate;</span>
+<span class="nc" id="L93">  }</span>
+  
+  public String getTenantStatus() {
+<span class="nc" id="L96">    return tenantStatus;</span>
+  }
+  
+  public void setTenantStatus(String tenantStatus) {
+<span class="nc" id="L100">    this.tenantStatus = tenantStatus;</span>
+<span class="nc" id="L101">  }</span>
+  
+  public PropertyResponseDTO getProperty() {
+<span class="nc" id="L104">    return property;</span>
+  }
+  
+  public void setProperty(PropertyResponseDTO property) {
+<span class="nc" id="L108">    this.property = property;</span>
+<span class="nc" id="L109">  }</span>
+  
+  public RoomResponseDTO getRoom() {
+<span class="nc" id="L112">    return room;</span>
+  }
+  
+  public void setRoom(RoomResponseDTO room) {
+<span class="nc" id="L116">    this.room = room;</span>
+<span class="nc" id="L117">  }</span>
+  
+  public RentSummary getRentSummary() {
+<span class="nc" id="L120">    return rentSummary;</span>
+  }
+  
+  public void setRentSummary(RentSummary rentSummary) {
+<span class="nc" id="L124">    this.rentSummary = rentSummary;</span>
+<span class="nc" id="L125">  }</span>
+  
+  public DashboardStats getDashboardStats() {
+<span class="nc" id="L128">    return dashboardStats;</span>
+  }
+  
+  public void setDashboardStats(DashboardStats dashboardStats) {
+<span class="nc" id="L132">    this.dashboardStats = dashboardStats;</span>
+<span class="nc" id="L133">  }</span>
+  
+  public List&lt;RecentActivity&gt; getRecentActivities() {
+<span class="nc" id="L136">    return recentActivities;</span>
+  }
+  
+  public void setRecentActivities(List&lt;RecentActivity&gt; recentActivities) {
+<span class="nc" id="L140">    this.recentActivities = recentActivities;</span>
+<span class="nc" id="L141">  }</span>
+  
+  public List&lt;TenantResponseDTO&gt; getTenants() {
+<span class="nc" id="L144">    return tenants;</span>
+  }
+  
+  public void setTenants(List&lt;TenantResponseDTO&gt; tenants) {
+<span class="nc" id="L148">    this.tenants = tenants;</span>
+<span class="nc" id="L149">  }</span>
+  
+  public List&lt;PropertyResponseDTO&gt; getPropertyDetails() {
+<span class="nc" id="L152">    return propertyDetails;</span>
+  }
+  
+  public void setPropertyDetails(List&lt;PropertyResponseDTO&gt; propertyDetails) {
+<span class="nc" id="L156">    this.propertyDetails = propertyDetails;</span>
+<span class="nc" id="L157">  }</span>
+  
+  public List&lt;PropertyResponseDTO&gt; getPropertySummaries() {
+<span class="nc" id="L160">    return propertySummaries;</span>
+  }
+  
+  public void setPropertySummaries(List&lt;PropertyResponseDTO&gt; propertySummaries) {
+<span class="nc" id="L164">    this.propertySummaries = propertySummaries;</span>
+<span class="nc" id="L165">  }</span>
+  
+  public List&lt;RoomResponseDTO&gt; getRoomDetails() {
+<span class="nc" id="L168">    return roomDetails;</span>
+  }
+  
+  public void setRoomDetails(List&lt;RoomResponseDTO&gt; roomDetails) {
+<span class="nc" id="L172">    this.roomDetails = roomDetails;</span>
+<span class="nc" id="L173">  }</span>
+  
+  public List&lt;RoomResponseDTO&gt; getRoomSummaries() {
+<span class="nc" id="L176">    return roomSummaries;</span>
+  }
+  
+  public void setRoomSummaries(List&lt;RoomResponseDTO&gt; roomSummaries) {
+<span class="nc" id="L180">    this.roomSummaries = roomSummaries;</span>
+<span class="nc" id="L181">  }</span>
+  
+  public Map&lt;String, Object&gt; getRentCollectionSummary() {
+<span class="nc" id="L184">    return rentCollectionSummary;</span>
+  }
+  
+  public void setRentCollectionSummary(Map&lt;String, Object&gt; rentCollectionSummary) {
+<span class="nc" id="L188">    this.rentCollectionSummary = rentCollectionSummary;</span>
+<span class="nc" id="L189">  }</span>
+  
+  public Integer getTotalTenants() {
+<span class="nc" id="L192">    return totalTenants;</span>
+  }
+  
+  public void setTotalTenants(Integer totalTenants) {
+<span class="nc" id="L196">    this.totalTenants = totalTenants;</span>
+<span class="nc" id="L197">  }</span>
+  
+  public Integer getActiveTenantsCount() {
+<span class="nc" id="L200">    return activeTenantsCount;</span>
+  }
+  
+  public void setActiveTenantsCount(Integer activeTenantsCount) {
+<span class="nc" id="L204">    this.activeTenantsCount = activeTenantsCount;</span>
+<span class="nc" id="L205">  }</span>
+  
+  public Double getTotalRentCollected() {
+<span class="nc" id="L208">    return totalRentCollected;</span>
+  }
+  
+  public void setTotalRentCollected(Double totalRentCollected) {
+<span class="nc" id="L212">    this.totalRentCollected = totalRentCollected;</span>
+<span class="nc" id="L213">  }</span>
+  
+  public Double getTotalPendingRent() {
+<span class="nc" id="L216">    return totalPendingRent;</span>
+  }
+  
+  public void setTotalPendingRent(Double totalPendingRent) {
+<span class="nc" id="L220">    this.totalPendingRent = totalPendingRent;</span>
+<span class="nc" id="L221">  }</span>
+  
+  public Double getOccupancyRate() {
+<span class="nc" id="L224">    return occupancyRate;</span>
+  }
+  
+  public void setOccupancyRate(Double occupancyRate) {
+<span class="nc" id="L228">    this.occupancyRate = occupancyRate;</span>
+<span class="nc" id="L229">  }</span>
+  
+  // Inner classes for structured data
+<span class="nc" id="L232">  public static class RentSummary {</span>
+    private Double currentMonthRent;
+    private Double totalPendingAmount;
+    private Boolean isCurrentMonthPaid;
+    private String paymentDueDate;
+    private Double securityDeposit;
+    private List&lt;Map&lt;String, Object&gt;&gt; recentPayments;
+    private List&lt;Map&lt;String, Object&gt;&gt; upcomingPayments;
+    
+    // Getters and Setters
+    public Double getCurrentMonthRent() {
+<span class="nc" id="L243">      return currentMonthRent;</span>
+    }
+    
+    public void setCurrentMonthRent(Double currentMonthRent) {
+<span class="nc" id="L247">      this.currentMonthRent = currentMonthRent;</span>
+<span class="nc" id="L248">    }</span>
+    
+    public Double getTotalPendingAmount() {
+<span class="nc" id="L251">      return totalPendingAmount;</span>
+    }
+    
+    public void setTotalPendingAmount(Double totalPendingAmount) {
+<span class="nc" id="L255">      this.totalPendingAmount = totalPendingAmount;</span>
+<span class="nc" id="L256">    }</span>
+    
+    public Boolean getIsCurrentMonthPaid() {
+<span class="nc" id="L259">      return isCurrentMonthPaid;</span>
+    }
+    
+    public void setIsCurrentMonthPaid(Boolean isCurrentMonthPaid) {
+<span class="nc" id="L263">      this.isCurrentMonthPaid = isCurrentMonthPaid;</span>
+<span class="nc" id="L264">    }</span>
+    
+    public String getPaymentDueDate() {
+<span class="nc" id="L267">      return paymentDueDate;</span>
+    }
+    
+    public void setPaymentDueDate(String paymentDueDate) {
+<span class="nc" id="L271">      this.paymentDueDate = paymentDueDate;</span>
+<span class="nc" id="L272">    }</span>
+    
+    public Double getSecurityDeposit() {
+<span class="nc" id="L275">      return securityDeposit;</span>
+    }
+    
+    public void setSecurityDeposit(Double securityDeposit) {
+<span class="nc" id="L279">      this.securityDeposit = securityDeposit;</span>
+<span class="nc" id="L280">    }</span>
+    
+    public List&lt;Map&lt;String, Object&gt;&gt; getRecentPayments() {
+<span class="nc" id="L283">      return recentPayments;</span>
+    }
+    
+    public void setRecentPayments(List&lt;Map&lt;String, Object&gt;&gt; recentPayments) {
+<span class="nc" id="L287">      this.recentPayments = recentPayments;</span>
+<span class="nc" id="L288">    }</span>
+    
+    public List&lt;Map&lt;String, Object&gt;&gt; getUpcomingPayments() {
+<span class="nc" id="L291">      return upcomingPayments;</span>
+    }
+    
+    public void setUpcomingPayments(List&lt;Map&lt;String, Object&gt;&gt; upcomingPayments) {
+<span class="nc" id="L295">      this.upcomingPayments = upcomingPayments;</span>
+<span class="nc" id="L296">    }</span>
+  }
+  
+<span class="nc" id="L299">  public static class DashboardStats {</span>
+    private Long pendingComplaintCount;
+    private Long pendingServiceRequestCount;
+    private Integer daysInProperty;
+    private Double totalAmountPaid;
+    private Integer totalPaymentsMade;
+    private String paymentStatus;
+    
+    // Getters and Setters
+    public Long getPendingComplaintCount() {
+<span class="nc" id="L309">      return pendingComplaintCount;</span>
+    }
+    
+    public void setPendingComplaintCount(Long pendingComplaintCount) {
+<span class="nc" id="L313">      this.pendingComplaintCount = pendingComplaintCount;</span>
+<span class="nc" id="L314">    }</span>
+    
+    public Long getPendingServiceRequestCount() {
+<span class="nc" id="L317">      return pendingServiceRequestCount;</span>
+    }
+    
+    public void setPendingServiceRequestCount(Long pendingServiceRequestCount) {
+<span class="nc" id="L321">      this.pendingServiceRequestCount = pendingServiceRequestCount;</span>
+<span class="nc" id="L322">    }</span>
+    
+    public Integer getDaysInProperty() {
+<span class="nc" id="L325">      return daysInProperty;</span>
+    }
+    
+    public void setDaysInProperty(Integer daysInProperty) {
+<span class="nc" id="L329">      this.daysInProperty = daysInProperty;</span>
+<span class="nc" id="L330">    }</span>
+    
+    public Double getTotalAmountPaid() {
+<span class="nc" id="L333">      return totalAmountPaid;</span>
+    }
+    
+    public void setTotalAmountPaid(Double totalAmountPaid) {
+<span class="nc" id="L337">      this.totalAmountPaid = totalAmountPaid;</span>
+<span class="nc" id="L338">    }</span>
+    
+    public Integer getTotalPaymentsMade() {
+<span class="nc" id="L341">      return totalPaymentsMade;</span>
+    }
+    
+    public void setTotalPaymentsMade(Integer totalPaymentsMade) {
+<span class="nc" id="L345">      this.totalPaymentsMade = totalPaymentsMade;</span>
+<span class="nc" id="L346">    }</span>
+    
+    public String getPaymentStatus() {
+<span class="nc" id="L349">      return paymentStatus;</span>
+    }
+    
+    public void setPaymentStatus(String paymentStatus) {
+<span class="nc" id="L353">      this.paymentStatus = paymentStatus;</span>
+<span class="nc" id="L354">    }</span>
+  }
+  
+  public static class RecentActivity {
+    private String activityType;
+    private String description;
+    private LocalDateTime timestamp;
+    private String status;
+    
+<span class="nc" id="L363">    public RecentActivity() {}</span>
+    
+<span class="nc" id="L365">    public RecentActivity(String activityType, String description, LocalDateTime timestamp, String status) {</span>
+<span class="nc" id="L366">      this.activityType = activityType;</span>
+<span class="nc" id="L367">      this.description = description;</span>
+<span class="nc" id="L368">      this.timestamp = timestamp;</span>
+<span class="nc" id="L369">      this.status = status;</span>
+<span class="nc" id="L370">    }</span>
+    
+    // Getters and Setters
+    public String getActivityType() {
+<span class="nc" id="L374">      return activityType;</span>
+    }
+    
+    public void setActivityType(String activityType) {
+<span class="nc" id="L378">      this.activityType = activityType;</span>
+<span class="nc" id="L379">    }</span>
+    
+    public String getDescription() {
+<span class="nc" id="L382">      return description;</span>
+    }
+    
+    public void setDescription(String description) {
+<span class="nc" id="L386">      this.description = description;</span>
+<span class="nc" id="L387">    }</span>
+    
+    public LocalDateTime getTimestamp() {
+<span class="nc" id="L390">      return timestamp;</span>
+    }
+    
+    public void setTimestamp(LocalDateTime timestamp) {
+<span class="nc" id="L394">      this.timestamp = timestamp;</span>
+<span class="nc" id="L395">    }</span>
+    
+    public String getStatus() {
+<span class="nc" id="L398">      return status;</span>
+    }
+    
+    public void setStatus(String status) {
+<span class="nc" id="L402">      this.status = status;</span>
+<span class="nc" id="L403">    }</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UpdateUserProfileDto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model</a> &gt; <span class="el_source">UpdateUserProfileDto.java</span></div><h1>UpdateUserProfileDto.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model;
+
+import java.util.Set;
+
+<span class="nc" id="L5">public class UpdateUserProfileDto {</span>
+
+  private String fullName;
+  private String nickname;
+  private String dateOfBirth;
+  private String email;
+  private String mobileNumber;
+  private String gender;
+  private String profileImage;
+  private Set&lt;Role&gt; role; // Assuming a single role for simplicity
+
+  // Getters and setters
+
+  public String getProfileImage() {
+<span class="nc" id="L19">    return profileImage;</span>
+  }
+
+  public void setProfileImage(String profileImage) {
+<span class="nc" id="L23">    this.profileImage = profileImage;</span>
+<span class="nc" id="L24">  }</span>
+
+  public String getFullName() {
+<span class="nc" id="L27">    return fullName;</span>
+  }
+
+  public void setFullName(String fullName) {
+<span class="nc" id="L31">    this.fullName = fullName;</span>
+<span class="nc" id="L32">  }</span>
+
+  public String getNickname() {
+<span class="nc" id="L35">    return nickname;</span>
+  }
+
+  public void setNickname(String nickname) {
+<span class="nc" id="L39">    this.nickname = nickname;</span>
+<span class="nc" id="L40">  }</span>
+
+  public String getDateOfBirth() {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">    return dateOfBirth == null ? &quot;&quot; : dateOfBirth;</span>
+  }
+
+  public void setDateOfBirth(String dateOfBirth) {
+<span class="nc" id="L47">    this.dateOfBirth = dateOfBirth;</span>
+<span class="nc" id="L48">  }</span>
+
+  public String getEmail() {
+<span class="nc" id="L51">    return email;</span>
+  }
+
+  public void setEmail(String email) {
+<span class="nc" id="L55">    this.email = email;</span>
+<span class="nc" id="L56">  }</span>
+
+  public String getMobileNumber() {
+<span class="nc" id="L59">    return mobileNumber;</span>
+  }
+
+  public void setMobileNumber(String mobileNumber) {
+<span class="nc" id="L63">    this.mobileNumber = mobileNumber;</span>
+<span class="nc" id="L64">  }</span>
+
+  public String getGender() {
+<span class="nc" id="L67">    return gender;</span>
+  }
+
+  public void setGender(String gender) {
+<span class="nc" id="L71">    this.gender = gender;</span>
+<span class="nc" id="L72">  }</span>
+
+  public Set&lt;Role&gt; getRole() {
+<span class="nc" id="L75">    return role;</span>
+  }
+
+  public void setRole(Set&lt;Role&gt; role) {
+<span class="nc" id="L79">    this.role = role;</span>
+<span class="nc" id="L80">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

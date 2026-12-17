@@ -8,7 +8,6 @@ import com.tribe.onecolive.exception.PostNotFoundException;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.User;
-import com.tribe.onecolive.model.room.Room;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.UserRepository;
@@ -34,8 +33,6 @@ class TenantServiceTest {
 
   @Mock private PropertyService propertyService;
 
-  @Mock private com.tribe.onecolive.service.room.RoomService roomService;
-
   @InjectMocks private TenantService tenantService;
 
   private User testUser;
@@ -55,7 +52,7 @@ class TenantServiceTest {
     testTenant.setEmail("john@example.com");
     testTenant.setMobileNumber("9876543210");
     testTenant.setUserId(1L);
-    testTenant.setRoomId("1");
+    testTenant.setRoomId("TribeOne 1");
     testTenant.setRoomOccupancy("Single");
 
     addTenantRequest = new AddTenantRequest();
@@ -179,16 +176,16 @@ class TenantServiceTest {
       CommonRequest request = new CommonRequest();
       request.setPropertyId("1");
 
-      Room room2 = new Room();
-      room2.setId(2L);
-      Room room3 = new Room();
-      room3.setId(3L);
-      when(roomService.getAvailableRoomsByProperty(1L)).thenReturn(Arrays.asList(room2, room3));
+      when(propertyService.getTotalRoomsCount("1")).thenReturn(3);
+      when(tenantRepository.findByUserId(1L)).thenReturn(Arrays.asList(testTenant));
 
       List<String> result = tenantService.getAvailableRooms(request);
 
       assertNotNull(result);
-      assertEquals(Arrays.asList("2", "3"), result);
+      assertEquals(2, result.size()); // 3 total rooms - 1 occupied = 2 available
+      assertFalse(result.contains("TribeOne 1")); // This room is occupied
+      assertTrue(result.contains("TribeOne 2"));
+      assertTrue(result.contains("TribeOne 3"));
     }
   }
 

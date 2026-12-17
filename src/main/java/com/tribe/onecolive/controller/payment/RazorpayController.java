@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,21 +19,15 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/payments")
 public class RazorpayController {
 
-  @Value("${payment.razorpay.key-id:}")
-  private String razorpayKey;
-
-  @Value("${payment.razorpay.key-secret:}")
-  private String razorpaySecret;
-
-  @Value("${payment.razorpay.enabled:false}")
-  private boolean paymentsEnabled;
+  private static final String RAZORPAY_KEY = "rzp_test_nH69t8Lcfftlq1";
+  private static final String RAZORPAY_SECRET = "p153BRwRiXCEeY8k704lbbuj";
 
   @PostMapping("/verify")
   public ResponseEntity<PaymentSuccessful> verifyPayment(
       @RequestBody PaymentRequest paymentRequest) {
     try {
-      ensurePaymentsConfigured();
-      RazorpayClient razorpayClient = new RazorpayClient(razorpayKey, razorpaySecret);
+      // Initialize Razorpay client
+      RazorpayClient razorpayClient = new RazorpayClient(RAZORPAY_KEY, RAZORPAY_SECRET);
 
       String paymentId = paymentRequest.getPaymentId();
       String orderId = paymentRequest.getOrderId();
@@ -42,7 +35,7 @@ public class RazorpayController {
 
       // Generate signature based on paymentId and orderId
       boolean isValidSign =
-          Utils.verifyPaymentSignature(paymentId, orderId, signature, razorpaySecret);
+          Utils.verifyPaymentSignature(paymentId, orderId, signature, RAZORPAY_SECRET);
 
       // Check if generated signature matches the sent signature
       if (!isValidSign) {
@@ -94,8 +87,7 @@ public class RazorpayController {
   public ResponseEntity<Map<String, Object>> createOrder(@RequestBody Map<String, Object> data)
       throws JSONException {
     try {
-      ensurePaymentsConfigured();
-      RazorpayClient razorpayClient = new RazorpayClient(razorpayKey, razorpaySecret);
+      RazorpayClient razorpayClient = new RazorpayClient(RAZORPAY_KEY, RAZORPAY_SECRET);
 
       JSONObject orderRequest = new JSONObject();
       orderRequest.put("amount", data.get("amount")); // Amount in paise
@@ -111,13 +103,6 @@ public class RazorpayController {
       return ResponseEntity.ok(response);
     } catch (RazorpayException e) {
       return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
-    }
-  }
-
-  private void ensurePaymentsConfigured() {
-    if (!paymentsEnabled || razorpayKey == null || razorpayKey.isBlank()
-        || razorpaySecret == null || razorpaySecret.isBlank()) {
-      throw new PaymentException("Payment processing is not enabled for this environment");
     }
   }
 }

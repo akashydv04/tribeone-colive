@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TenantRequestDTO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.tenant.v2</a> &gt; <span class="el_source">TenantRequestDTO.java</span></div><h1>TenantRequestDTO.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.tenant.v2;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+
+public class TenantRequestDTO {
+
+  @NotNull(message = &quot;Property ID is required&quot;) private Long propertyId;
+
+  @NotBlank(message = &quot;Room unique ID is required&quot;)
+  private String roomUniqueId;
+
+  @NotBlank(message = &quot;Tenant name is required&quot;)
+  @Size(min = 2, max = 100, message = &quot;Tenant name must be between 2 and 100 characters&quot;)
+  private String tenantName;
+
+  @NotBlank(message = &quot;Email is required&quot;)
+  @Email(message = &quot;Please provide a valid email address&quot;)
+  private String email;
+
+  @NotBlank(message = &quot;Phone number is required&quot;)
+  @Pattern(regexp = &quot;^[+]?[0-9]{10,15}$&quot;, message = &quot;Please provide a valid phone number&quot;)
+  private String phoneNumber;
+
+  @NotNull(message = &quot;Age is required&quot;) @Min(value = 18, message = &quot;Tenant must be at least 18 years old&quot;)
+  @Max(value = 100, message = &quot;Age cannot exceed 100&quot;)
+  private Integer age;
+
+  @NotBlank(message = &quot;Gender is required&quot;)
+  @Pattern(regexp = &quot;^(Male|Female|Other)$&quot;, message = &quot;Gender must be Male, Female, or Other&quot;)
+  private String gender;
+
+  private String occupation;
+  private String emergencyContact;
+  private String emergencyContactPhone;
+
+  @NotNull(message = &quot;Move-in date is required&quot;) @Future(message = &quot;Move-in date must be in the future&quot;)
+  private LocalDate moveInDate;
+
+  private LocalDate moveOutDate;
+
+  @NotNull(message = &quot;Security deposit is required&quot;) @DecimalMin(value = &quot;0.0&quot;, inclusive = true, message = &quot;Security deposit cannot be negative&quot;)
+  private Double securityDeposit;
+
+  // Optional: Override calculated rent amount
+  @DecimalMin(value = &quot;0.0&quot;, inclusive = false, message = &quot;Rent amount must be greater than 0&quot;)
+  private Double customRentAmount;
+
+  private String specialRequests;
+  private String documents; // JSON string or comma-separated list
+
+  // Lease terms
+  @Min(value = 1, message = &quot;Lease duration must be at least 1 month&quot;)
+  @Max(value = 60, message = &quot;Lease duration cannot exceed 60 months&quot;)
+<span class="nc" id="L55">  private Integer leaseDurationMonths = 12; // Default to 12 months</span>
+
+<span class="nc" id="L57">  private Boolean agreesToTerms = false;</span>
+
+  // Constructors
+<span class="nc" id="L60">  public TenantRequestDTO() {}</span>
+
+<span class="nc" id="L62">  public TenantRequestDTO(</span>
+      Long propertyId,
+      String roomUniqueId,
+      String tenantName,
+      String email,
+      String phoneNumber,
+      Integer age,
+      String gender,
+      LocalDate moveInDate,
+      Double securityDeposit) {
+<span class="nc" id="L72">    this.propertyId = propertyId;</span>
+<span class="nc" id="L73">    this.roomUniqueId = roomUniqueId;</span>
+<span class="nc" id="L74">    this.tenantName = tenantName;</span>
+<span class="nc" id="L75">    this.email = email;</span>
+<span class="nc" id="L76">    this.phoneNumber = phoneNumber;</span>
+<span class="nc" id="L77">    this.age = age;</span>
+<span class="nc" id="L78">    this.gender = gender;</span>
+<span class="nc" id="L79">    this.moveInDate = moveInDate;</span>
+<span class="nc" id="L80">    this.securityDeposit = securityDeposit;</span>
+<span class="nc" id="L81">  }</span>
+
+  // Getters and Setters
+  public Long getPropertyId() {
+<span class="nc" id="L85">    return propertyId;</span>
+  }
+
+  public void setPropertyId(Long propertyId) {
+<span class="nc" id="L89">    this.propertyId = propertyId;</span>
+<span class="nc" id="L90">  }</span>
+
+  public String getRoomUniqueId() {
+<span class="nc" id="L93">    return roomUniqueId;</span>
+  }
+
+  public void setRoomUniqueId(String roomUniqueId) {
+<span class="nc" id="L97">    this.roomUniqueId = roomUniqueId;</span>
+<span class="nc" id="L98">  }</span>
+
+  public String getTenantName() {
+<span class="nc" id="L101">    return tenantName;</span>
+  }
+
+  public void setTenantName(String tenantName) {
+<span class="nc" id="L105">    this.tenantName = tenantName;</span>
+<span class="nc" id="L106">  }</span>
+
+  public String getEmail() {
+<span class="nc" id="L109">    return email;</span>
+  }
+
+  public void setEmail(String email) {
+<span class="nc" id="L113">    this.email = email;</span>
+<span class="nc" id="L114">  }</span>
+
+  public String getPhoneNumber() {
+<span class="nc" id="L117">    return phoneNumber;</span>
+  }
+
+  public void setPhoneNumber(String phoneNumber) {
+<span class="nc" id="L121">    this.phoneNumber = phoneNumber;</span>
+<span class="nc" id="L122">  }</span>
+
+  public Integer getAge() {
+<span class="nc" id="L125">    return age;</span>
+  }
+
+  public void setAge(Integer age) {
+<span class="nc" id="L129">    this.age = age;</span>
+<span class="nc" id="L130">  }</span>
+
+  public String getGender() {
+<span class="nc" id="L133">    return gender;</span>
+  }
+
+  public void setGender(String gender) {
+<span class="nc" id="L137">    this.gender = gender;</span>
+<span class="nc" id="L138">  }</span>
+
+  public String getOccupation() {
+<span class="nc" id="L141">    return occupation;</span>
+  }
+
+  public void setOccupation(String occupation) {
+<span class="nc" id="L145">    this.occupation = occupation;</span>
+<span class="nc" id="L146">  }</span>
+
+  public String getEmergencyContact() {
+<span class="nc" id="L149">    return emergencyContact;</span>
+  }
+
+  public void setEmergencyContact(String emergencyContact) {
+<span class="nc" id="L153">    this.emergencyContact = emergencyContact;</span>
+<span class="nc" id="L154">  }</span>
+
+  public String getEmergencyContactPhone() {
+<span class="nc" id="L157">    return emergencyContactPhone;</span>
+  }
+
+  public void setEmergencyContactPhone(String emergencyContactPhone) {
+<span class="nc" id="L161">    this.emergencyContactPhone = emergencyContactPhone;</span>
+<span class="nc" id="L162">  }</span>
+
+  public LocalDate getMoveInDate() {
+<span class="nc" id="L165">    return moveInDate;</span>
+  }
+
+  public void setMoveInDate(LocalDate moveInDate) {
+<span class="nc" id="L169">    this.moveInDate = moveInDate;</span>
+<span class="nc" id="L170">  }</span>
+
+  public LocalDate getMoveOutDate() {
+<span class="nc" id="L173">    return moveOutDate;</span>
+  }
+
+  public void setMoveOutDate(LocalDate moveOutDate) {
+<span class="nc" id="L177">    this.moveOutDate = moveOutDate;</span>
+<span class="nc" id="L178">  }</span>
+
+  public Double getSecurityDeposit() {
+<span class="nc" id="L181">    return securityDeposit;</span>
+  }
+
+  public void setSecurityDeposit(Double securityDeposit) {
+<span class="nc" id="L185">    this.securityDeposit = securityDeposit;</span>
+<span class="nc" id="L186">  }</span>
+
+  public Double getCustomRentAmount() {
+<span class="nc" id="L189">    return customRentAmount;</span>
+  }
+
+  public void setCustomRentAmount(Double customRentAmount) {
+<span class="nc" id="L193">    this.customRentAmount = customRentAmount;</span>
+<span class="nc" id="L194">  }</span>
+
+  public String getSpecialRequests() {
+<span class="nc" id="L197">    return specialRequests;</span>
+  }
+
+  public void setSpecialRequests(String specialRequests) {
+<span class="nc" id="L201">    this.specialRequests = specialRequests;</span>
+<span class="nc" id="L202">  }</span>
+
+  public String getDocuments() {
+<span class="nc" id="L205">    return documents;</span>
+  }
+
+  public void setDocuments(String documents) {
+<span class="nc" id="L209">    this.documents = documents;</span>
+<span class="nc" id="L210">  }</span>
+
+  public Integer getLeaseDurationMonths() {
+<span class="nc" id="L213">    return leaseDurationMonths;</span>
+  }
+
+  public void setLeaseDurationMonths(Integer leaseDurationMonths) {
+<span class="nc" id="L217">    this.leaseDurationMonths = leaseDurationMonths;</span>
+<span class="nc" id="L218">  }</span>
+
+  public Boolean getAgreesToTerms() {
+<span class="nc" id="L221">    return agreesToTerms;</span>
+  }
+
+  public void setAgreesToTerms(Boolean agreesToTerms) {
+<span class="nc" id="L225">    this.agreesToTerms = agreesToTerms;</span>
+<span class="nc" id="L226">  }</span>
+
+  @Override
+  public String toString() {
+<span class="nc" id="L230">    return &quot;TenantRequestDTO{&quot;</span>
+        + &quot;propertyId=&quot;
+<span class="nc" id="L232">        + propertyId</span>
+        + &quot;, roomUniqueId='&quot;
+<span class="nc" id="L234">        + roomUniqueId</span>
+        + '\''
+        + &quot;, tenantName='&quot;
+<span class="nc" id="L237">        + tenantName</span>
+        + '\''
+        + &quot;, email='&quot;
+<span class="nc" id="L240">        + email</span>
+        + '\''
+        + &quot;, phoneNumber='&quot;
+<span class="nc" id="L243">        + phoneNumber</span>
+        + '\''
+        + &quot;, age=&quot;
+<span class="nc" id="L246">        + age</span>
+        + &quot;, gender='&quot;
+<span class="nc" id="L248">        + gender</span>
+        + '\''
+        + &quot;, moveInDate=&quot;
+<span class="nc" id="L251">        + moveInDate</span>
+        + &quot;, securityDeposit=&quot;
+<span class="nc" id="L253">        + securityDeposit</span>
+        + &quot;, leaseDurationMonths=&quot;
+<span class="nc" id="L255">        + leaseDurationMonths</span>
+        + '}';
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

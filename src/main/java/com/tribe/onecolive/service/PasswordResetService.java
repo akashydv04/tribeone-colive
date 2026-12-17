@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 public class PasswordResetService {
 
   private final UserRepository userRepository;
-  private final PasswordResetTokenRepository tokenRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailService emailService;
 
@@ -26,7 +25,6 @@ public class PasswordResetService {
       PasswordEncoder passwordEncoder,
       EmailService emailService) {
     this.userRepository = userRepository;
-    this.tokenRepository = tokenRepository;
     this.passwordEncoder = passwordEncoder;
     this.emailService = emailService;
   }

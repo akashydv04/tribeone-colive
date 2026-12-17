@@ -32,11 +32,11 @@ public class User implements UserDetails {
   private String name;
 
   @Email(message = "Email should be valid")
-  @Column(unique = true)
+  @Column(unique = true, nullable = false) // Changed nullable to false
   private String email;
 
   @Pattern(regexp = "^\\d{10}$", message = "Mobile number must be 10 digits")
-  @Column(unique = true)
+  @Column(unique = true, nullable = false) // Changed nullable to false
   private String mobileNumber;
 
   @JsonIgnore

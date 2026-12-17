@@ -25,9 +25,9 @@ public class DotenvConfig {
                 }
             });
             
+            System.out.println("Environment variables loaded from .env file");
         } catch (Exception e) {
-            // Environment variables are injected by the runtime in UAT/production.
-            // Do not print configuration values or exception details at startup.
+            System.out.println("No .env file found or error loading .env file: " + e.getMessage());
         }
     }
 }

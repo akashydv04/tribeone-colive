@@ -26,17 +26,14 @@ public class SecurityConfig {
   private final AuthenticationProvider authenticationProvider;
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final CustomAccessDeniedHandler customAccessDeniedHandler;
-  private final Environment environment;
 
   public SecurityConfig(
       JwtAuthenticationFilter jwtAuthenticationFilter,
       AuthenticationProvider authenticationProvider,
-      CustomAccessDeniedHandler customAccessDeniedHandler,
-      Environment environment) {
+      CustomAccessDeniedHandler customAccessDeniedHandler) {
     this.authenticationProvider = authenticationProvider;
     this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     this.customAccessDeniedHandler = customAccessDeniedHandler;
-    this.environment = environment;
   }
 
   @Bean
@@ -49,33 +46,26 @@ public class SecurityConfig {
                     .requestMatchers("/api/auth/**")
                     .permitAll()
                     .requestMatchers("/upload", "/upload/**")
-                    .access((authentication, context) ->
-                        new org.springframework.security.authorization.AuthorizationDecision(
-                            environment.acceptsProfiles(Profiles.of("dev", "test"))))
+                    .permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
-                        "/",
                         "/home",
                         "/index.html",
                         "/src/main/resources/templates/index.html",
                         "/src/main/resources/static/index.html")
                     .permitAll()
                     .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html")
-                    .access((authentication, context) ->
-                        new org.springframework.security.authorization.AuthorizationDecision(
-                            environment.acceptsProfiles(Profiles.of("dev", "test", "uat"))))
-                    .requestMatchers("/actuator/health", "/actuator/info")
                     .permitAll()
                     .requestMatchers("/actuator/**")
-                    .hasRole("APP_ADMIN")
+                    .permitAll()
                     .requestMatchers("/api/admin/**")
                     .hasRole("APP_ADMIN")
                     .requestMatchers("/api/manager/**")
                     .hasRole("APP_MANAGER")
                     .requestMatchers("/api/owner/**")
                     .hasRole("PROPERTY_OWNER")
-                    .requestMatchers(HttpMethod.GET, "/api/public/**", "/api/files/profiles/**")
-                    .permitAll() // Allow public access to profile images
+                    .requestMatchers(HttpMethod.GET, "/api/public/**")
+                    .permitAll() // Example: Public GET endpoints
                     .anyRequest()
                     .authenticated())
         .sessionManagement(
@@ -97,18 +87,22 @@ public class SecurityConfig {
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    String allowedOrigins = environment.getProperty("cors.allowed.origins", "");
-    configuration.setAllowedOrigins(
-        Arrays.stream(allowedOrigins.split(","))
-            .map(String::trim)
-            .filter(origin -> !origin.isBlank())
-            .toList());
+
+    // Get allowed origins from environment variable, fallback to localhost for development
+    String allowedOrigins = System.getenv("CORS_ALLOWED_ORIGINS");
+    if (allowedOrigins != null && !allowedOrigins.isEmpty()) {
+      configuration.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+    } else {
+      // Default development origins
+      configuration.setAllowedOrigins(
+          Arrays.asList("http://localhost:3000", "http://localhost:8080"));
+    }
+
     configuration.setAllowedMethods(
         Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-    configuration.setAllowedHeaders(
-        Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin", "X-Request-Id"));
+    configuration.setAllowedHeaders(Arrays.asList("*")); // Allow all headers for flexibility
     configuration.setAllowCredentials(true);
-    configuration.setMaxAge(3600L);
+    configuration.setMaxAge(3600L); // Cache preflight response for 1 hour
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);

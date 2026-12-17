@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FirebaseAuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.service</a> &gt; <span class="el_source">FirebaseAuthService.java</span></div><h1>FirebaseAuthService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.service;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseToken;
+import com.tribe.onecolive.exception.NewUserNotAllowedException;
+import com.tribe.onecolive.model.GoogleLoginDto;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+<span class="nc" id="L15">public class FirebaseAuthService {</span>
+
+  @Autowired private UserRepository userRepository;
+
+  public User signInWithGoogle(GoogleLoginDto googleLoginDto) {
+    // Verify the Google ID Token with Firebase
+    FirebaseToken decodedToken;
+    try {
+<span class="nc" id="L23">      decodedToken = FirebaseAuth.getInstance().verifyIdToken(googleLoginDto.getIdToken());</span>
+
+      // Extract user information from the token
+<span class="nc" id="L26">      String email = decodedToken.getEmail();</span>
+
+      // Check if the user already exists
+<span class="nc" id="L29">      Optional&lt;User&gt; existingUser = userRepository.findByEmail(email);</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">      if (existingUser.isPresent()) {</span>
+<span class="nc" id="L31">        existingUser.get().setNewUser(false); // User exists, no need for new registration</span>
+<span class="nc" id="L32">        return existingUser.get();</span>
+      } else {
+        // If the user does not exist, throw an error instead of registering
+<span class="nc" id="L35">        throw new NewUserNotAllowedException(</span>
+<span class="nc" id="L36">            &quot;New user registration via Google login is not allowed.&quot;);</span>
+      }
+<span class="nc" id="L38">    } catch (FirebaseAuthException e) {</span>
+<span class="nc" id="L39">      throw new RuntimeException(&quot;Google ID Token verification failed: &quot; + e.getMessage());</span>
+    }
+  }
+
+  public User signUpWithGoogle(GoogleLoginDto googleLoginDto) {
+    // Verify the Google ID Token with Firebase
+    FirebaseToken decodedToken;
+    // If user does not exist, create a new user
+<span class="nc" id="L47">    User newUser = new User();</span>
+    try {
+<span class="nc" id="L49">      decodedToken = FirebaseAuth.getInstance().verifyIdToken(googleLoginDto.getIdToken());</span>
+      // Extract user information from the token
+<span class="nc" id="L51">      String email = decodedToken.getEmail();</span>
+<span class="nc" id="L52">      String fullName = decodedToken.getName();</span>
+<span class="nc" id="L53">      String uid = decodedToken.getUid();</span>
+
+      // Check if the user already exists
+<span class="nc" id="L56">      Optional&lt;User&gt; existingUser = userRepository.findByEmail(email);</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">      if (existingUser.isPresent()) {</span>
+<span class="nc" id="L58">        existingUser.get().setNewUser(false);</span>
+<span class="nc" id="L59">        return existingUser.get(); // If user already exists, return the user</span>
+      }
+
+<span class="nc" id="L62">      newUser.setEmail(email);</span>
+<span class="nc" id="L63">      newUser.setName(fullName);</span>
+<span class="nc" id="L64">      newUser.setFirebaseUid(uid);</span>
+<span class="nc" id="L65">      newUser.setNewUser(true); // Set newUser flag to true</span>
+<span class="nc" id="L66">      newUser.setPassword(&quot;password&quot;);</span>
+
+      // You can also set other fields as needed
+<span class="nc" id="L69">      newUser.setLoggedInRole(googleLoginDto.getRole()); // Set default role</span>
+
+<span class="nc" id="L71">    } catch (FirebaseAuthException e) {</span>
+<span class="nc" id="L72">      throw new RuntimeException(e.getMessage());</span>
+    }
+<span class="nc" id="L74">    return userRepository.save(newUser);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

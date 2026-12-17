@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.exception;
+
+import com.tribe.onecolive.model.ErrorResponse;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+@ControllerAdvice
+<span class="fc" id="L27">public class GlobalExceptionHandler {</span>
+<span class="fc" id="L28">  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+  @ExceptionHandler(UserNotFoundException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleUserNotFoundException(
+      UserNotFoundException ex, WebRequest request) {
+<span class="nc" id="L33">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L34">        new ErrorResponse(</span>
+<span class="nc" id="L35">            &quot;Resource not found&quot;, ex.getMessage(), &quot;USER_NOT_FOUND&quot;, HttpStatus.NOT_FOUND.value());</span>
+<span class="nc" id="L36">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.NOT_FOUND);</span>
+  }
+
+  @ExceptionHandler(UserAlreadyExistsException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleUserAlreadyExistsException(
+      UserAlreadyExistsException ex, WebRequest request) {
+<span class="nc" id="L42">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L43">        new ErrorResponse(</span>
+<span class="nc" id="L44">            &quot;User already exists&quot;,</span>
+<span class="nc" id="L45">            ex.getMessage(),</span>
+<span class="nc" id="L46">            &quot;USER_ALREADY_EXISTS&quot;,</span>
+<span class="nc" id="L47">            HttpStatus.CONFLICT.value());</span>
+<span class="nc" id="L48">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.CONFLICT);</span>
+  }
+
+  @ExceptionHandler(InvalidCredentialsException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleInvalidCredentialsException(
+      InvalidCredentialsException ex, WebRequest request) {
+<span class="nc" id="L54">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L55">        new ErrorResponse(</span>
+<span class="nc" id="L56">            &quot;Invalid credentials&quot;,</span>
+<span class="nc" id="L57">            &quot;The email or password you entered is incorrect.&quot;,</span>
+<span class="nc" id="L58">            &quot;INVALID_CREDENTIALS&quot;,</span>
+<span class="nc" id="L59">            HttpStatus.UNAUTHORIZED.value());</span>
+<span class="nc" id="L60">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.UNAUTHORIZED);</span>
+  }
+
+  @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleBadCredentialsException(
+      org.springframework.security.authentication.BadCredentialsException ex, WebRequest request) {
+<span class="nc" id="L66">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L67">        new ErrorResponse(</span>
+<span class="nc" id="L68">            &quot;Invalid credentials&quot;,</span>
+<span class="nc" id="L69">            &quot;The email or password you entered is incorrect.&quot;,</span>
+<span class="nc" id="L70">            &quot;BAD_CREDENTIALS&quot;,</span>
+<span class="nc" id="L71">            HttpStatus.UNAUTHORIZED.value());</span>
+<span class="nc" id="L72">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.UNAUTHORIZED);</span>
+  }
+
+  @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleAuthenticationException(
+      org.springframework.security.core.AuthenticationException ex, WebRequest request) {
+<span class="nc" id="L78">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L79">        new ErrorResponse(</span>
+<span class="nc" id="L80">            &quot;Session expired&quot;,</span>
+<span class="nc" id="L81">            &quot;Your session has expired. Please log in again.&quot;,</span>
+<span class="nc" id="L82">            &quot;TOKEN_EXPIRED&quot;,</span>
+<span class="nc" id="L83">            HttpStatus.UNAUTHORIZED.value());</span>
+<span class="nc" id="L84">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.UNAUTHORIZED);</span>
+  }
+
+  @ExceptionHandler(NoHandlerFoundException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleNoHandlerFoundException(
+      NoHandlerFoundException ex, WebRequest request) {
+<span class="nc" id="L90">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L91">        new ErrorResponse(</span>
+<span class="nc" id="L92">            &quot;Resource not found&quot;,</span>
+<span class="nc" id="L93">            &quot;The requested resource could not be found.&quot;,</span>
+<span class="nc" id="L94">            &quot;ENDPOINT_NOT_FOUND&quot;,</span>
+<span class="nc" id="L95">            HttpStatus.NOT_FOUND.value());</span>
+<span class="nc" id="L96">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.NOT_FOUND);</span>
+  }
+
+  // Validation error handling
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleValidationExceptions(
+      MethodArgumentNotValidException ex, WebRequest request) {
+<span class="nc" id="L103">    Map&lt;String, String&gt; errors = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L104">    ex.getBindingResult()</span>
+<span class="nc" id="L105">        .getAllErrors()</span>
+<span class="nc" id="L106">        .forEach(</span>
+<span class="nc" id="L107">            (error) -&gt; {</span>
+<span class="nc" id="L108">              String fieldName = ((FieldError) error).getField();</span>
+<span class="nc" id="L109">              String errorMessage = error.getDefaultMessage();</span>
+<span class="nc" id="L110">              errors.put(fieldName, errorMessage);</span>
+<span class="nc" id="L111">            });</span>
+
+<span class="nc" id="L113">    String errorMessage =</span>
+<span class="nc" id="L114">        errors.entrySet().stream()</span>
+<span class="nc" id="L115">            .map(entry -&gt; entry.getKey() + &quot;: &quot; + entry.getValue())</span>
+<span class="nc" id="L116">            .collect(Collectors.joining(&quot;, &quot;));</span>
+
+<span class="nc" id="L118">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L119">        new ErrorResponse(</span>
+<span class="nc" id="L120">            &quot;Validation failed&quot;, errorMessage, &quot;VALIDATION_ERROR&quot;, HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L121">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(ConstraintViolationException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleConstraintViolationException(
+      ConstraintViolationException ex, WebRequest request) {
+<span class="nc" id="L127">    String errorMessage =</span>
+<span class="nc" id="L128">        ex.getConstraintViolations().stream()</span>
+<span class="nc" id="L129">            .map(ConstraintViolation::getMessage)</span>
+<span class="nc" id="L130">            .collect(Collectors.joining(&quot;, &quot;));</span>
+
+<span class="nc" id="L132">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L133">        new ErrorResponse(</span>
+<span class="nc" id="L134">            &quot;Validation failed&quot;,</span>
+<span class="nc" id="L135">            errorMessage,</span>
+<span class="nc" id="L136">            &quot;CONSTRAINT_VIOLATION&quot;,</span>
+<span class="nc" id="L137">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L138">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleHttpMessageNotReadableException(
+      HttpMessageNotReadableException ex, WebRequest request) {
+<span class="nc" id="L144">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L145">        new ErrorResponse(</span>
+<span class="nc" id="L146">            &quot;Invalid request format&quot;,</span>
+<span class="nc" id="L147">            &quot;The server response could not be processed.&quot;,</span>
+<span class="nc" id="L148">            &quot;INVALID_REQUEST_FORMAT&quot;,</span>
+<span class="nc" id="L149">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L150">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleMissingServletRequestParameterException(
+      MissingServletRequestParameterException ex, WebRequest request) {
+<span class="nc" id="L156">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L157">        new ErrorResponse(</span>
+<span class="nc" id="L158">            &quot;Missing required parameter&quot;,</span>
+<span class="nc" id="L159">            &quot;Required parameter '&quot; + ex.getParameterName() + &quot;' is missing&quot;,</span>
+<span class="nc" id="L160">            &quot;MISSING_PARAMETER&quot;,</span>
+<span class="nc" id="L161">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L162">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleMaxUploadSizeExceededException(
+      MaxUploadSizeExceededException ex, WebRequest request) {
+<span class="fc" id="L168">    ErrorResponse errorResponse =</span>
+<span class="fc" id="L169">        new ErrorResponse(</span>
+<span class="fc" id="L170">            &quot;File too large&quot;,</span>
+<span class="fc" id="L171">            &quot;The uploaded file exceeds the configured maximum upload size.&quot;,</span>
+<span class="fc" id="L172">            &quot;FILE_TOO_LARGE&quot;,</span>
+<span class="fc" id="L173">            HttpStatus.PAYLOAD_TOO_LARGE.value());</span>
+<span class="fc" id="L174">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.PAYLOAD_TOO_LARGE);</span>
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleMethodArgumentTypeMismatchException(
+      MethodArgumentTypeMismatchException ex, WebRequest request) {
+<span class="nc" id="L180">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L181">        new ErrorResponse(</span>
+<span class="nc" id="L182">            &quot;Invalid parameter type&quot;,</span>
+<span class="nc" id="L183">            &quot;Parameter '&quot;</span>
+<span class="nc" id="L184">                + ex.getName()</span>
+                + &quot;' should be of type &quot;
+<span class="nc" id="L186">                + ex.getRequiredType().getSimpleName(),</span>
+<span class="nc" id="L187">            &quot;INVALID_PARAMETER_TYPE&quot;,</span>
+<span class="nc" id="L188">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L189">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleHttpRequestMethodNotSupportedException(
+      HttpRequestMethodNotSupportedException ex, WebRequest request) {
+<span class="nc" id="L195">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L196">        new ErrorResponse(</span>
+<span class="nc" id="L197">            &quot;Method not allowed&quot;,</span>
+<span class="nc" id="L198">            &quot;HTTP method '&quot; + ex.getMethod() + &quot;' is not supported for this endpoint&quot;,</span>
+<span class="nc" id="L199">            &quot;METHOD_NOT_ALLOWED&quot;,</span>
+<span class="nc" id="L200">            HttpStatus.METHOD_NOT_ALLOWED.value());</span>
+<span class="nc" id="L201">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.METHOD_NOT_ALLOWED);</span>
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleAccessDeniedException(
+      AccessDeniedException ex, WebRequest request) {
+<span class="nc" id="L207">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L208">        new ErrorResponse(</span>
+<span class="nc" id="L209">            &quot;Access forbidden&quot;,</span>
+<span class="nc" id="L210">            &quot;You do not have permission to perform this action.&quot;,</span>
+<span class="nc" id="L211">            &quot;ACCESS_DENIED&quot;,</span>
+<span class="nc" id="L212">            HttpStatus.FORBIDDEN.value());</span>
+<span class="nc" id="L213">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.FORBIDDEN);</span>
+  }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleIllegalArgumentException(
+      IllegalArgumentException ex, WebRequest request) {
+<span class="nc" id="L219">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L220">        new ErrorResponse(</span>
+<span class="nc" id="L221">            &quot;Invalid argument&quot;,</span>
+<span class="nc" id="L222">            ex.getMessage(),</span>
+<span class="nc" id="L223">            &quot;INVALID_ARGUMENT&quot;,</span>
+<span class="nc" id="L224">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L225">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(RuntimeException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleRuntimeException(
+      RuntimeException ex, WebRequest request) {
+    // Check if the exception message indicates authentication failure
+<span class="nc bnc" id="L232" title="All 4 branches missed.">    if (ex.getMessage() != null &amp;&amp; ex.getMessage().contains(&quot;User not authenticated&quot;)) {</span>
+<span class="nc" id="L233">      ErrorResponse errorResponse =</span>
+<span class="nc" id="L234">          new ErrorResponse(</span>
+<span class="nc" id="L235">              &quot;Session expired&quot;,</span>
+<span class="nc" id="L236">              &quot;Your session has expired. Please log in again.&quot;,</span>
+<span class="nc" id="L237">              &quot;TOKEN_EXPIRED&quot;,</span>
+<span class="nc" id="L238">              HttpStatus.UNAUTHORIZED.value());</span>
+<span class="nc" id="L239">      return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.UNAUTHORIZED);</span>
+    }
+
+<span class="nc" id="L242">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L243">        new ErrorResponse(</span>
+<span class="nc" id="L244">            &quot;An unexpected error occurred&quot;,</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">            ex.getMessage() != null ? ex.getMessage() : &quot;Unknown error&quot;,</span>
+<span class="nc" id="L246">            &quot;INTERNAL_SERVER_ERROR&quot;,</span>
+<span class="nc" id="L247">            HttpStatus.INTERNAL_SERVER_ERROR.value());</span>
+<span class="nc" id="L248">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);</span>
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleGlobalException(Exception ex, WebRequest request) {
+<span class="nc" id="L253">    log.error(</span>
+<span class="nc" id="L254">        &quot;api_exception event=api_exception exceptionType={} request={}&quot;,</span>
+<span class="nc" id="L255">        ex.getClass().getSimpleName(),</span>
+<span class="nc" id="L256">        request.getDescription(false));</span>
+
+<span class="nc" id="L258">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L259">        new ErrorResponse(</span>
+<span class="nc" id="L260">            &quot;An unexpected error occurred&quot;,</span>
+<span class="nc bnc" id="L261" title="All 2 branches missed.">            ex.getMessage() != null ? ex.getMessage() : &quot;Unknown error&quot;,</span>
+<span class="nc" id="L262">            &quot;INTERNAL_SERVER_ERROR&quot;,</span>
+<span class="nc" id="L263">            HttpStatus.INTERNAL_SERVER_ERROR.value());</span>
+<span class="nc" id="L264">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);</span>
+  }
+
+  @ExceptionHandler(PostNotFoundException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handlePostNotFoundException(
+      PostNotFoundException ex, WebRequest request) {
+<span class="nc" id="L270">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L271">        new ErrorResponse(</span>
+<span class="nc" id="L272">            &quot;Resource not found&quot;, ex.getMessage(), &quot;POST_NOT_FOUND&quot;, HttpStatus.NOT_FOUND.value());</span>
+<span class="nc" id="L273">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.NOT_FOUND);</span>
+  }
+
+  @ExceptionHandler(InvalidPostDataException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleInvalidPostDataException(
+      InvalidPostDataException ex, WebRequest request) {
+<span class="nc" id="L279">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L280">        new ErrorResponse(</span>
+<span class="nc" id="L281">            &quot;Invalid post data&quot;,</span>
+<span class="nc" id="L282">            ex.getMessage(),</span>
+<span class="nc" id="L283">            &quot;INVALID_POST_DATA&quot;,</span>
+<span class="nc" id="L284">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L285">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(NewUserNotAllowedException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleNewUserNotAllowedException(
+      NewUserNotAllowedException ex, WebRequest request) {
+<span class="nc" id="L291">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L292">        new ErrorResponse(</span>
+<span class="nc" id="L293">            &quot;New user registration not allowed&quot;,</span>
+<span class="nc" id="L294">            ex.getMessage(),</span>
+<span class="nc" id="L295">            &quot;NEW_USER_NOT_ALLOWED&quot;,</span>
+<span class="nc" id="L296">            HttpStatus.FORBIDDEN.value());</span>
+<span class="nc" id="L297">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.FORBIDDEN);</span>
+  }
+
+  @ExceptionHandler(MaxLimitException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleMaximumLimitException(
+      MaxLimitException ex, WebRequest request) {
+<span class="nc" id="L303">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L304">        new ErrorResponse(</span>
+<span class="nc" id="L305">            &quot;Maximum limit exceeded&quot;,</span>
+<span class="nc" id="L306">            ex.getMessage(),</span>
+<span class="nc" id="L307">            &quot;MAXIMUM_LIMIT_EXCEEDED&quot;,</span>
+<span class="nc" id="L308">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L309">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(PaymentException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handlePaymentException(
+      PaymentException ex, WebRequest request) {
+<span class="nc" id="L315">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L316">        new ErrorResponse(</span>
+<span class="nc" id="L317">            &quot;Payment processing failed&quot;,</span>
+<span class="nc" id="L318">            ex.getMessage(),</span>
+<span class="nc" id="L319">            &quot;PAYMENT_ERROR&quot;,</span>
+<span class="nc" id="L320">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L321">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(ResourceNotFoundException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleResourceNotFoundException(
+      ResourceNotFoundException ex, WebRequest request) {
+<span class="nc" id="L327">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L328">        new ErrorResponse(</span>
+<span class="nc" id="L329">            &quot;Resource not found&quot;,</span>
+<span class="nc" id="L330">            ex.getMessage(),</span>
+<span class="nc" id="L331">            &quot;RESOURCE_NOT_FOUND&quot;,</span>
+<span class="nc" id="L332">            HttpStatus.NOT_FOUND.value());</span>
+<span class="nc" id="L333">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.NOT_FOUND);</span>
+  }
+
+  @ExceptionHandler(RoomOccupancyException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleRoomOccupancyException(
+      RoomOccupancyException ex, WebRequest request) {
+<span class="nc" id="L339">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L340">        new ErrorResponse(</span>
+<span class="nc" id="L341">            &quot;Room occupancy error&quot;,</span>
+<span class="nc" id="L342">            ex.getMessage(),</span>
+<span class="nc" id="L343">            &quot;ROOM_OCCUPANCY_ERROR&quot;,</span>
+<span class="nc" id="L344">            HttpStatus.CONFLICT.value());</span>
+<span class="nc" id="L345">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.CONFLICT);</span>
+  }
+
+  @ExceptionHandler(RoomNotAvailableException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleRoomNotAvailableException(
+      RoomNotAvailableException ex, WebRequest request) {
+<span class="nc" id="L351">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L352">        new ErrorResponse(</span>
+<span class="nc" id="L353">            &quot;Room not available&quot;,</span>
+<span class="nc" id="L354">            ex.getMessage(),</span>
+<span class="nc" id="L355">            &quot;ROOM_NOT_AVAILABLE&quot;,</span>
+<span class="nc" id="L356">            HttpStatus.CONFLICT.value());</span>
+<span class="nc" id="L357">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.CONFLICT);</span>
+  }
+
+  @ExceptionHandler(PropertyValidationException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handlePropertyValidationException(
+      PropertyValidationException ex, WebRequest request) {
+<span class="nc" id="L363">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L364">        new ErrorResponse(</span>
+<span class="nc" id="L365">            &quot;Property validation error&quot;,</span>
+<span class="nc" id="L366">            ex.getMessage(),</span>
+<span class="nc" id="L367">            &quot;PROPERTY_VALIDATION_ERROR&quot;,</span>
+<span class="nc" id="L368">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L369">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(TenantValidationException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleTenantValidationException(
+      TenantValidationException ex, WebRequest request) {
+<span class="nc" id="L375">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L376">        new ErrorResponse(</span>
+<span class="nc" id="L377">            &quot;Tenant validation error&quot;,</span>
+<span class="nc" id="L378">            ex.getMessage(),</span>
+<span class="nc" id="L379">            &quot;TENANT_VALIDATION_ERROR&quot;,</span>
+<span class="nc" id="L380">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L381">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+
+  @ExceptionHandler(RoomValidationException.class)
+  public ResponseEntity&lt;ErrorResponse&gt; handleRoomValidationException(
+      RoomValidationException ex, WebRequest request) {
+<span class="nc" id="L387">    ErrorResponse errorResponse =</span>
+<span class="nc" id="L388">        new ErrorResponse(</span>
+<span class="nc" id="L389">            &quot;Room validation error&quot;,</span>
+<span class="nc" id="L390">            ex.getMessage(),</span>
+<span class="nc" id="L391">            &quot;ROOM_VALIDATION_ERROR&quot;,</span>
+<span class="nc" id="L392">            HttpStatus.BAD_REQUEST.value());</span>
+<span class="nc" id="L393">    return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

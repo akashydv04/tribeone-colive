@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.service</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.service;
+
+import com.tribe.onecolive.exception.InvalidCredentialsException;
+import com.tribe.onecolive.exception.UserAlreadyExistsException;
+import com.tribe.onecolive.model.UpdateUserProfileDto;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.UserProfileDto;
+import com.tribe.onecolive.model.userinfo.UserInfo;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserService {
+
+  @Autowired private UserRepository userRepository;
+
+  private final PasswordEncoder passwordEncoder;
+
+<span class="nc" id="L26">  public UserService(PasswordEncoder passwordEncoder) {</span>
+<span class="nc" id="L27">    this.passwordEncoder = passwordEncoder;</span>
+<span class="nc" id="L28">  }</span>
+
+  public User saveUser(User user) {
+<span class="nc" id="L31">    user.setPassword(passwordEncoder.encode(user.getPassword()));</span>
+<span class="nc" id="L32">    return userRepository.save(user);</span>
+  }
+
+  public List&lt;User&gt; getAllUsers() {
+<span class="nc" id="L36">    return userRepository.findAll();</span>
+  }
+
+  public Optional&lt;User&gt; getUserById(Long id) {
+<span class="nc" id="L40">    return userRepository.findById(id);</span>
+  }
+
+  public UserProfileDto updateProfile(Long userId, UpdateUserProfileDto updateProfileDto) {
+<span class="nc" id="L44">    User user = userRepository.findById(userId)</span>
+<span class="nc" id="L45">        .orElseThrow(() -&gt; new com.tribe.onecolive.exception.UserNotFoundException(</span>
+<span class="nc" id="L46">            &quot;User not found with id &quot; + userId));</span>
+
+<span class="nc bnc" id="L48" title="All 2 branches missed.">    if (updateProfileDto.getFullName() != null) {</span>
+<span class="nc" id="L49">      user.setName(updateProfileDto.getFullName());</span>
+    }
+<span class="nc bnc" id="L51" title="All 2 branches missed.">    if (updateProfileDto.getNickname() != null) {</span>
+<span class="nc" id="L52">      user.setNickname(updateProfileDto.getNickname());</span>
+    }
+<span class="nc bnc" id="L54" title="All 2 branches missed.">    if (updateProfileDto.getDateOfBirth() != null) {</span>
+<span class="nc" id="L55">      user.setDateOfBirth(updateProfileDto.getDateOfBirth());</span>
+    }
+<span class="nc bnc" id="L57" title="All 4 branches missed.">    if (updateProfileDto.getEmail() != null &amp;&amp; !updateProfileDto.getEmail().equals(user.getEmail())) {</span>
+<span class="nc" id="L58">      userRepository.findByEmail(updateProfileDto.getEmail()).ifPresent(existing -&gt; {</span>
+<span class="nc" id="L59">        throw new IllegalArgumentException(&quot;Email already exists&quot;);</span>
+      });
+<span class="nc" id="L61">      user.setEmail(updateProfileDto.getEmail());</span>
+    }
+<span class="nc bnc" id="L63" title="All 2 branches missed.">    if (updateProfileDto.getMobileNumber() != null</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        &amp;&amp; !updateProfileDto.getMobileNumber().equals(user.getMobileNumber())) {</span>
+<span class="nc" id="L65">      userRepository.findByMobileNumber(updateProfileDto.getMobileNumber()).ifPresent(existing -&gt; {</span>
+<span class="nc" id="L66">        throw new IllegalArgumentException(&quot;Mobile number already exists&quot;);</span>
+      });
+<span class="nc" id="L68">      user.setMobileNumber(updateProfileDto.getMobileNumber());</span>
+    }
+<span class="nc bnc" id="L70" title="All 2 branches missed.">    if (updateProfileDto.getGender() != null) {</span>
+<span class="nc" id="L71">      user.setGender(updateProfileDto.getGender());</span>
+    }
+<span class="nc bnc" id="L73" title="All 2 branches missed.">    if (updateProfileDto.getRole() != null) {</span>
+<span class="nc" id="L74">      user.setRoles(updateProfileDto.getRole());</span>
+    }
+<span class="nc bnc" id="L76" title="All 2 branches missed.">    if (updateProfileDto.getProfileImage() != null) {</span>
+<span class="nc" id="L77">      user.setProfileImage(updateProfileDto.getProfileImage());</span>
+    }
+<span class="nc" id="L79">    user.setNewUser(false);</span>
+<span class="nc" id="L80">    User savedUser = userRepository.save(user);</span>
+<span class="nc" id="L81">    return new UserProfileDto(</span>
+<span class="nc" id="L82">        savedUser.getId(), savedUser.getName(), savedUser.getNickname(),</span>
+<span class="nc" id="L83">        savedUser.getDateOfBirth(), savedUser.getEmail(), savedUser.getMobileNumber(),</span>
+<span class="nc" id="L84">        savedUser.getGender(), savedUser.getLoggedInRole(), savedUser.getProfileImage());</span>
+  }
+
+  public void deleteUser(Long id) {
+<span class="nc" id="L88">    userRepository.deleteById(id);</span>
+<span class="nc" id="L89">  }</span>
+
+  public boolean isEmailOrMobileTaken(String email, String mobileNumber) {
+<span class="nc bnc" id="L92" title="All 2 branches missed.">    if (email != null) {</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">      if (userRepository.findByEmail(email).isPresent()) {</span>
+<span class="nc" id="L94">        return true;</span>
+      }
+    }
+<span class="nc bnc" id="L97" title="All 2 branches missed.">    if (mobileNumber != null) {</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">      if (userRepository.findByMobileNumber(mobileNumber).isPresent()) {</span>
+<span class="nc" id="L99">        return true;</span>
+      }
+    }
+<span class="nc" id="L102">    return false;</span>
+  }
+
+  public Optional&lt;User&gt; authenticate(String emailOrMobile, String password) {
+<span class="nc" id="L106">    Optional&lt;User&gt; user = userRepository.findByEmail(emailOrMobile);</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">    if (user.isEmpty()) {</span>
+<span class="nc" id="L108">      user = userRepository.findByMobileNumber(emailOrMobile);</span>
+    }
+    // if (user.isPresent() &amp;&amp; passwordEncoder.matches(password, user.get().getPassword())) {
+<span class="nc bnc" id="L111" title="All 4 branches missed.">    if (user.isPresent() &amp;&amp; password.equalsIgnoreCase(user.get().getPassword())) {</span>
+
+<span class="nc" id="L113">      return user;</span>
+    }
+<span class="nc" id="L115">    return Optional.empty();</span>
+  }
+
+  public void checkIfUserAlreadyExists(String email, String mobileNumber) {
+<span class="nc bnc" id="L119" title="All 2 branches missed.">    if (isEmailOrMobileTaken(email, mobileNumber)) {</span>
+<span class="nc" id="L120">      throw new UserAlreadyExistsException(&quot;Email or mobile number already registered&quot;);</span>
+    }
+<span class="nc" id="L122">  }</span>
+
+  public User authenticateUser(String emailOrMobile, String password) {
+<span class="nc" id="L125">    Optional&lt;User&gt; user = authenticate(emailOrMobile, password);</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">    if (user.isPresent()) {</span>
+<span class="nc" id="L127">      return user.get();</span>
+    } else {
+<span class="nc" id="L129">      throw new InvalidCredentialsException(&quot;Invalid credentials&quot;);</span>
+    }
+  }
+
+  public User updateUserProfile(UpdateUserProfileDto updateUserProfileDto) {
+    // Get the currently authenticated user
+<span class="nc" id="L135">    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc" id="L136">    String username = authentication.getName(); // Assuming email is used for username</span>
+
+<span class="nc" id="L138">    User user =</span>
+<span class="nc" id="L139">        userRepository</span>
+<span class="nc" id="L140">            .findByEmail(username)</span>
+<span class="nc" id="L141">            .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+
+    // Update the user's profile fields
+<span class="nc bnc" id="L144" title="All 2 branches missed.">    if (updateUserProfileDto.getFullName() != null) {</span>
+<span class="nc" id="L145">      user.setName(updateUserProfileDto.getFullName());</span>
+    }
+<span class="nc bnc" id="L147" title="All 2 branches missed.">    if (updateUserProfileDto.getNickname() != null) {</span>
+<span class="nc" id="L148">      user.setNickname(updateUserProfileDto.getNickname());</span>
+    }
+<span class="nc bnc" id="L150" title="All 2 branches missed.">    if (updateUserProfileDto.getDateOfBirth() != null) {</span>
+<span class="nc" id="L151">      user.setDateOfBirth(updateUserProfileDto.getDateOfBirth());</span>
+    }
+<span class="nc bnc" id="L153" title="All 2 branches missed.">    if (updateUserProfileDto.getEmail() != null</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        &amp;&amp; !updateUserProfileDto.getEmail().equals(user.getEmail())) {</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">      if (userRepository.findByEmail(updateUserProfileDto.getEmail()).isPresent()) {</span>
+<span class="nc" id="L156">        throw new RuntimeException(&quot;Email already exists&quot;);</span>
+      }
+<span class="nc" id="L158">      user.setEmail(updateUserProfileDto.getEmail());</span>
+    }
+<span class="nc bnc" id="L160" title="All 2 branches missed.">    if (updateUserProfileDto.getMobileNumber() != null</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">        &amp;&amp; !updateUserProfileDto.getMobileNumber().equals(user.getMobileNumber())) {</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">      if (userRepository.findByMobileNumber(updateUserProfileDto.getMobileNumber()).isPresent()) {</span>
+<span class="nc" id="L163">        throw new RuntimeException(&quot;Mobile number already exists&quot;);</span>
+      }
+<span class="nc" id="L165">      user.setMobileNumber(updateUserProfileDto.getMobileNumber());</span>
+    }
+<span class="nc bnc" id="L167" title="All 2 branches missed.">    if (updateUserProfileDto.getGender() != null) {</span>
+<span class="nc" id="L168">      user.setGender(updateUserProfileDto.getGender());</span>
+    }
+<span class="nc bnc" id="L170" title="All 2 branches missed.">    if (updateUserProfileDto.getRole() != null) {</span>
+<span class="nc" id="L171">      user.setRoles(</span>
+<span class="nc" id="L172">          updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field</span>
+    }
+<span class="nc bnc" id="L174" title="All 2 branches missed.">    if (updateUserProfileDto.getProfileImage() != null) {</span>
+<span class="nc" id="L175">      user.setProfileImage(updateUserProfileDto.getProfileImage());</span>
+    }
+<span class="nc" id="L177">    user.setNewUser(false);</span>
+
+    // Save updated user
+<span class="nc" id="L180">    return userRepository.save(user);</span>
+  }
+
+  public UserProfileDto getUserProfile() {
+    // Try to find user by email first, then by mobile number
+<span class="nc" id="L185">    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc" id="L186">    String username = authentication.getName();</span>
+<span class="nc" id="L187">    User user =</span>
+<span class="nc" id="L188">        userRepository</span>
+<span class="nc" id="L189">            .findByEmail(username)</span>
+<span class="nc" id="L190">            .or(() -&gt; userRepository.findByMobileNumber(username))</span>
+<span class="nc" id="L191">            .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+
+    // Map the User entity to UserProfileDto
+<span class="nc" id="L194">    return new UserProfileDto(</span>
+<span class="nc" id="L195">        user.getId(),</span>
+<span class="nc" id="L196">        user.getName(), // Assuming user.getName() returns the full name</span>
+<span class="nc" id="L197">        user.getNickname(), // Assuming there's a field for nickname in the User entity</span>
+<span class="nc" id="L198">        user.getDateOfBirth(), // Assuming user.getDateOfBirth() returns a Date object</span>
+<span class="nc" id="L199">        user.getEmail(),</span>
+<span class="nc" id="L200">        user.getMobileNumber(),</span>
+<span class="nc" id="L201">        user.getGender(), // Assuming user.getGender() returns gender</span>
+<span class="nc" id="L202">        user.getLoggedInRole(), // Assuming user.getLoggedInRole() returns the role</span>
+<span class="nc" id="L203">        user.getProfileImage() // Assuming user.getProfileImage() returns the profile image URL</span>
+        );
+  }
+
+  public UserInfo uploadImage(String image) {
+<span class="nc" id="L208">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc" id="L209">    user.setProfileImage(image);</span>
+<span class="nc" id="L210">    userRepository.save(user);</span>
+<span class="nc" id="L211">    UserInfo userInfo = new UserInfo(user);</span>
+<span class="nc" id="L212">    return userInfo;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

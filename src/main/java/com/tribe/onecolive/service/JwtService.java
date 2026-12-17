@@ -14,6 +14,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -36,13 +38,6 @@ public class JwtService {
   // Extract username from token
   public String extractUsername(String token) {
     return extractClaim(token, Claims::getSubject);
-  }
-
-  // Generate Access Token and Refresh Token pair.
-  public String generateTokenPair(UserDetails userDetails) {
-    String accessToken = generateToken(userDetails);
-    String refreshToken = generateRefreshToken(userDetails);
-    return "{\"accessToken\":\"" + accessToken + "\",\"refreshToken\":\"" + refreshToken + "\"}";
   }
 
   // Extract a specific claim

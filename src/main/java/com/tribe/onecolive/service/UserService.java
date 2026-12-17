@@ -40,50 +40,6 @@ public class UserService {
     return userRepository.findById(id);
   }
 
-  public UserProfileDto updateProfile(Long userId, UpdateUserProfileDto updateProfileDto) {
-    User user = userRepository.findById(userId)
-        .orElseThrow(() -> new com.tribe.onecolive.exception.UserNotFoundException(
-            "User not found with id " + userId));
-
-    if (updateProfileDto.getFullName() != null) {
-      user.setName(updateProfileDto.getFullName());
-    }
-    if (updateProfileDto.getNickname() != null) {
-      user.setNickname(updateProfileDto.getNickname());
-    }
-    if (updateProfileDto.getDateOfBirth() != null) {
-      user.setDateOfBirth(updateProfileDto.getDateOfBirth());
-    }
-    if (updateProfileDto.getEmail() != null && !updateProfileDto.getEmail().equals(user.getEmail())) {
-      userRepository.findByEmail(updateProfileDto.getEmail()).ifPresent(existing -> {
-        throw new IllegalArgumentException("Email already exists");
-      });
-      user.setEmail(updateProfileDto.getEmail());
-    }
-    if (updateProfileDto.getMobileNumber() != null
-        && !updateProfileDto.getMobileNumber().equals(user.getMobileNumber())) {
-      userRepository.findByMobileNumber(updateProfileDto.getMobileNumber()).ifPresent(existing -> {
-        throw new IllegalArgumentException("Mobile number already exists");
-      });
-      user.setMobileNumber(updateProfileDto.getMobileNumber());
-    }
-    if (updateProfileDto.getGender() != null) {
-      user.setGender(updateProfileDto.getGender());
-    }
-    if (updateProfileDto.getRole() != null) {
-      user.setRoles(updateProfileDto.getRole());
-    }
-    if (updateProfileDto.getProfileImage() != null) {
-      user.setProfileImage(updateProfileDto.getProfileImage());
-    }
-    user.setNewUser(false);
-    User savedUser = userRepository.save(user);
-    return new UserProfileDto(
-        savedUser.getId(), savedUser.getName(), savedUser.getNickname(),
-        savedUser.getDateOfBirth(), savedUser.getEmail(), savedUser.getMobileNumber(),
-        savedUser.getGender(), savedUser.getLoggedInRole(), savedUser.getProfileImage());
-  }
-
   public void deleteUser(Long id) {
     userRepository.deleteById(id);
   }

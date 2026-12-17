@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TenantDetails.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.tenant.response</a> &gt; <span class="el_source">TenantDetails.java</span></div><h1>TenantDetails.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.tenant.response;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(
+    name = &quot;tenant_details&quot;,
+    indexes = {
+      @Index(name = &quot;idx_tenant_user_id&quot;, columnList = &quot;userId&quot;),
+      @Index(name = &quot;idx_tenant_email&quot;, columnList = &quot;email&quot;),
+      @Index(name = &quot;idx_tenant_mobile&quot;, columnList = &quot;mobileNumber&quot;),
+      @Index(name = &quot;idx_tenant_room_id&quot;, columnList = &quot;roomId&quot;),
+      @Index(name = &quot;idx_tenant_rent_paid&quot;, columnList = &quot;isRentPaid&quot;)
+    })
+<span class="nc" id="L15">public class TenantDetails {</span>
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private Long userId;
+  private String tenantName;
+  @Column private String tenantImage;
+  private String email; // Optional field
+  private String dateOfBirth;
+  private String address;
+  private String jobAddress;
+  private String occupation;
+  private String gender;
+  private String addressProofType;
+  private String mobileNumber;
+  private String roomOccupancy;
+  private String roomId;
+
+  private Double roomRentAmount; // New field
+  private Double totalPendingAmount; // New field
+  private Boolean isRentPaid; // New field
+  @Column private String tenantKycDocImage;
+
+  // Getters and setters
+  public Long getId() {
+<span class="nc" id="L41">    return id;</span>
+  }
+
+  public void setId(Long id) {
+<span class="nc" id="L45">    this.id = id;</span>
+<span class="nc" id="L46">  }</span>
+
+  public String getTenantName() {
+<span class="nc" id="L49">    return tenantName;</span>
+  }
+
+  public void setTenantName(String tenantName) {
+<span class="nc" id="L53">    this.tenantName = tenantName;</span>
+<span class="nc" id="L54">  }</span>
+
+  public String getTenantImage() {
+<span class="nc" id="L57">    return tenantImage;</span>
+  }
+
+  public void setTenantImage(String tenantImage) {
+<span class="nc" id="L61">    this.tenantImage = tenantImage;</span>
+<span class="nc" id="L62">  }</span>
+
+  public String getEmail() {
+<span class="nc" id="L65">    return email;</span>
+  }
+
+  public void setEmail(String email) {
+<span class="nc" id="L69">    this.email = email;</span>
+<span class="nc" id="L70">  }</span>
+
+  public String getDateOfBirth() {
+<span class="nc" id="L73">    return dateOfBirth;</span>
+  }
+
+  public void setDateOfBirth(String dateOfBirth) {
+<span class="nc" id="L77">    this.dateOfBirth = dateOfBirth;</span>
+<span class="nc" id="L78">  }</span>
+
+  public String getAddress() {
+<span class="nc" id="L81">    return address;</span>
+  }
+
+  public void setAddress(String address) {
+<span class="nc" id="L85">    this.address = address;</span>
+<span class="nc" id="L86">  }</span>
+
+  public String getJobAddress() {
+<span class="nc" id="L89">    return jobAddress;</span>
+  }
+
+  public void setJobAddress(String jobAddress) {
+<span class="nc" id="L93">    this.jobAddress = jobAddress;</span>
+<span class="nc" id="L94">  }</span>
+
+  public String getOccupation() {
+<span class="nc" id="L97">    return occupation;</span>
+  }
+
+  public void setOccupation(String occupation) {
+<span class="nc" id="L101">    this.occupation = occupation;</span>
+<span class="nc" id="L102">  }</span>
+
+  public String getGender() {
+<span class="nc" id="L105">    return gender;</span>
+  }
+
+  public void setGender(String gender) {
+<span class="nc" id="L109">    this.gender = gender;</span>
+<span class="nc" id="L110">  }</span>
+
+  public String getAddressProofType() {
+<span class="nc" id="L113">    return addressProofType;</span>
+  }
+
+  public void setAddressProofType(String addressProofType) {
+<span class="nc" id="L117">    this.addressProofType = addressProofType;</span>
+<span class="nc" id="L118">  }</span>
+
+  public String getMobileNumber() {
+<span class="nc" id="L121">    return mobileNumber;</span>
+  }
+
+  public void setMobileNumber(String mobileNumber) {
+<span class="nc" id="L125">    this.mobileNumber = mobileNumber;</span>
+<span class="nc" id="L126">  }</span>
+
+  public Long getUserId() {
+<span class="nc" id="L129">    return userId;</span>
+  }
+
+  public void setUserId(Long userId) {
+<span class="nc" id="L133">    this.userId = userId;</span>
+<span class="nc" id="L134">  }</span>
+
+  public String getRoomOccupancy() {
+<span class="nc" id="L137">    return roomOccupancy;</span>
+  }
+
+  public void setRoomOccupancy(String roomOccupancy) {
+<span class="nc" id="L141">    this.roomOccupancy = roomOccupancy;</span>
+<span class="nc" id="L142">  }</span>
+
+  public String getRoomId() {
+<span class="nc" id="L145">    return roomId;</span>
+  }
+
+  public void setRoomId(String roomId) {
+<span class="nc" id="L149">    this.roomId = roomId;</span>
+<span class="nc" id="L150">  }</span>
+
+  public Double getRoomRentAmount() {
+<span class="nc bnc" id="L153" title="All 2 branches missed.">    return roomRentAmount == null ? 0.0 : roomRentAmount;</span>
+  }
+
+  public void setRoomRentAmount(Double roomRentAmount) {
+<span class="nc" id="L157">    this.roomRentAmount = roomRentAmount;</span>
+<span class="nc" id="L158">  }</span>
+
+  public Double getTotalPendingAmount() {
+<span class="nc bnc" id="L161" title="All 2 branches missed.">    return totalPendingAmount == null ? 0.0 : totalPendingAmount;</span>
+  }
+
+  public void setTotalPendingAmount(Double totalPendingAmount) {
+<span class="nc" id="L165">    this.totalPendingAmount = totalPendingAmount;</span>
+<span class="nc" id="L166">  }</span>
+
+  public Boolean getIsRentPaid() {
+<span class="nc" id="L169">    return isRentPaid;</span>
+  }
+
+  public void setIsRentPaid(Boolean isRentPaid) {
+<span class="nc" id="L173">    this.isRentPaid = isRentPaid;</span>
+<span class="nc" id="L174">  }</span>
+
+  public String getTenantKycDocImage() {
+<span class="nc" id="L177">    return tenantKycDocImage;</span>
+  }
+
+  public void setTenantKycDocImage(String tenantKycDocImage) {
+<span class="nc" id="L181">    this.tenantKycDocImage = tenantKycDocImage;</span>
+<span class="nc" id="L182">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
