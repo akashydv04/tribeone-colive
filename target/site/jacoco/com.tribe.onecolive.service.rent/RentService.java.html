@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.service.rent</a> &gt; <span class="el_source">RentService.java</span></div><h1>RentService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.service.rent;
+
+import com.tribe.onecolive.controller.property_owner.PropertyOwnerTransactionRepository;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.rent.RentRequestDTO;
+import com.tribe.onecolive.exception.ResourceNotFoundException;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
+import com.tribe.onecolive.service.InvoiceService;
+import java.time.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+<span class="nc" id="L28">public class RentService {</span>
+  @Autowired private RentRepository rentRepository;
+  @Autowired private TenantRepository tenantRepository;
+  @Autowired private PropertyOwnerTransactionRepository transactionRepository;
+  @Autowired private UserRepository userRepository;
+  @Autowired private com.tribe.onecolive.service.room.RoomService roomService;
+  @Autowired private com.tribe.onecolive.controller.property.PropertyRepository propertyRepository;
+  @Autowired private InvoiceService invoiceService;
+
+  public Rent addRent(RentRequestDTO request) {
+    try {
+<span class="nc" id="L39">      validateRentRequest(request);</span>
+<span class="nc" id="L40">      TenantDetails tenant = tenantRepository.findById(request.getTenantId())</span>
+<span class="nc" id="L41">          .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Tenant not found with id: &quot; + request.getTenantId()));</span>
+      
+<span class="nc" id="L43">      Rent rent = createRentObject(request, tenant);</span>
+<span class="nc" id="L44">      updateRentIdIfExisting(rent, request);</span>
+      
+<span class="nc bnc" id="L46" title="All 4 branches missed.">      if (request.getIsPaid() != null &amp;&amp; request.getIsPaid()) {</span>
+<span class="nc" id="L47">        updateTenantDetails(tenant, request.getAmount());</span>
+        
+        // Generate invoice automatically when payment is made
+        try {
+          // Create invoice from rent and tenant data
+<span class="nc" id="L52">          com.tribe.onecolive.model.invoice.Invoice invoice = invoiceService.createInvoice(rent, tenant);</span>
+          // Generate PDF and send emails
+<span class="nc" id="L54">          invoiceService.generatePDFInvoice(invoice);</span>
+<span class="nc" id="L55">        } catch (Exception e) {</span>
+<span class="nc" id="L56">          System.err.println(&quot;Error generating invoice for rent payment: &quot; + e.getMessage());</span>
+          // Don't fail the rent payment if invoice generation fails
+        }
+<span class="nc" id="L59">      } else {</span>
+<span class="nc" id="L60">        tenant.setTotalPendingAmount(tenant.getTotalPendingAmount() + request.getAmount());</span>
+<span class="nc" id="L61">        tenant.setIsRentPaid(false);</span>
+<span class="nc" id="L62">        tenantRepository.save(tenant);</span>
+      }
+      
+<span class="nc" id="L65">      createTransactionRecord(tenant, request);</span>
+<span class="nc" id="L66">      return rentRepository.save(rent);</span>
+<span class="nc" id="L67">    } catch (ResourceNotFoundException e) {</span>
+<span class="nc" id="L68">      throw e; // Re-throw ResourceNotFoundException directly</span>
+<span class="nc" id="L69">    } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L70">      throw e; // Re-throw IllegalArgumentException directly for validation errors</span>
+<span class="nc" id="L71">    } catch (Exception e) {</span>
+<span class="nc" id="L72">      throw new RuntimeException(&quot;Error adding rent: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Automated rent generation - runs monthly on the 1st day
+   */
+  @Scheduled(cron = &quot;0 0 0 1 * ?&quot;)
+  @Transactional
+  public void generateMonthlyRentForAllTenants() {
+    try {
+<span class="nc" id="L83">      List&lt;TenantDetails&gt; activeTenants = tenantRepository.findAll().stream()</span>
+<span class="nc bnc" id="L84" title="All 4 branches missed.">          .filter(tenant -&gt; tenant.getRoomId() != null &amp;&amp; !tenant.getRoomId().isEmpty())</span>
+<span class="nc" id="L85">          .collect(Collectors.toList());</span>
+
+<span class="nc" id="L87">      YearMonth currentMonth = YearMonth.now();</span>
+      
+<span class="nc bnc" id="L89" title="All 2 branches missed.">      for (TenantDetails tenant : activeTenants) {</span>
+<span class="nc" id="L90">        generateRentForTenant(tenant, currentMonth);</span>
+      }
+      
+<span class="nc" id="L93">      System.out.println(&quot;Monthly rent generated for &quot; + activeTenants.size() + &quot; tenants&quot;);</span>
+<span class="nc" id="L94">    } catch (Exception e) {</span>
+<span class="nc" id="L95">      System.err.println(&quot;Error generating monthly rent: &quot; + e.getMessage());</span>
+    }
+<span class="nc" id="L97">  }</span>
+
+  /**
+   * Generate rent for a specific tenant for a given month
+   */
+  public void generateRentForTenant(TenantDetails tenant, YearMonth month) {
+    try {
+<span class="nc" id="L104">      String monthKey = &quot;Monthly rent for &quot; + month.toString();</span>
+<span class="nc" id="L105">      List&lt;Rent&gt; existingRents = rentRepository.findByTenantId(tenant.getId());</span>
+      
+<span class="nc" id="L107">      boolean rentExists = existingRents.stream()</span>
+<span class="nc bnc" id="L108" title="All 4 branches missed.">          .anyMatch(rent -&gt; rent.getNotes() != null &amp;&amp; rent.getNotes().contains(month.toString()));</span>
+      
+<span class="nc bnc" id="L110" title="All 2 branches missed.">      if (rentExists) {</span>
+<span class="nc" id="L111">        return;</span>
+      }
+
+<span class="nc" id="L114">      Double rentAmount = calculateTenantRent(tenant);</span>
+      
+<span class="nc" id="L116">      Rent rent = new Rent();</span>
+<span class="nc" id="L117">      rent.setTenant(tenant);</span>
+<span class="nc" id="L118">      rent.setAmount(rentAmount);</span>
+<span class="nc" id="L119">      rent.setRentAmount(rentAmount);</span>
+<span class="nc" id="L120">      rent.setNotes(monthKey);</span>
+<span class="nc" id="L121">      rent.setIsPaid(false);</span>
+<span class="nc" id="L122">      rent.setDueDate(month.atDay(5).toString());</span>
+      
+<span class="nc" id="L124">      rentRepository.save(rent);</span>
+      
+<span class="nc" id="L126">      tenant.setTotalPendingAmount(tenant.getTotalPendingAmount() + rentAmount);</span>
+<span class="nc" id="L127">      tenant.setIsRentPaid(false);</span>
+<span class="nc" id="L128">      tenantRepository.save(tenant);</span>
+      
+<span class="nc" id="L130">    } catch (Exception e) {</span>
+<span class="nc" id="L131">      System.err.println(&quot;Error generating rent for tenant &quot; + tenant.getId() + &quot;: &quot; + e.getMessage());</span>
+    }
+<span class="nc" id="L133">  }</span>
+
+  /**
+   * Calculate rent amount for a tenant based on room and occupancy
+   */
+  private Double calculateTenantRent(TenantDetails tenant) {
+    try {
+<span class="nc bnc" id="L140" title="All 4 branches missed.">      if (tenant.getRoomId() == null || tenant.getRoomId().isEmpty()) {</span>
+<span class="nc" id="L141">        return 0.0;</span>
+      }
+      
+<span class="nc" id="L144">      Long roomId = Long.parseLong(tenant.getRoomId());</span>
+<span class="nc" id="L145">      Optional&lt;com.tribe.onecolive.model.room.Room&gt; roomOpt = roomService.findRoomById(roomId);</span>
+      
+<span class="nc bnc" id="L147" title="All 2 branches missed.">      if (roomOpt.isPresent()) {</span>
+<span class="nc" id="L148">        com.tribe.onecolive.model.room.Room room = roomOpt.get();</span>
+        
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (room.getProperty() != null) {</span>
+<span class="nc" id="L151">          return calculateComprehensiveRent(roomId, room.getProperty().getId(), room.getCurrentOccupancy());</span>
+        } else {
+<span class="nc" id="L153">          return room.getRentAmount() / Math.max(1, room.getCurrentOccupancy());</span>
+        }
+      }
+      
+<span class="nc bnc" id="L157" title="All 2 branches missed.">      return tenant.getRoomRentAmount() != null ? tenant.getRoomRentAmount() : 0.0;</span>
+      
+<span class="nc" id="L159">    } catch (Exception e) {</span>
+<span class="nc" id="L160">      System.err.println(&quot;Error calculating rent for tenant &quot; + tenant.getId() + &quot;: &quot; + e.getMessage());</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">      return tenant.getRoomRentAmount() != null ? tenant.getRoomRentAmount() : 0.0;</span>
+    }
+  }
+
+  /**
+   * Payment reminder system - runs weekly on Mondays
+   */
+  @Scheduled(cron = &quot;0 0 9 * * MON&quot;)
+  public void sendPaymentReminders() {
+    try {
+<span class="nc" id="L171">      List&lt;TenantDetails&gt; tenantsWithPendingRent = tenantRepository.findAll().stream()</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">          .filter(tenant -&gt; tenant.getTotalPendingAmount() &gt; 0)</span>
+<span class="nc" id="L173">          .collect(Collectors.toList());</span>
+
+<span class="nc bnc" id="L175" title="All 2 branches missed.">      for (TenantDetails tenant : tenantsWithPendingRent) {</span>
+<span class="nc" id="L176">        sendPaymentReminder(tenant);</span>
+      }
+      
+<span class="nc" id="L179">      System.out.println(&quot;Payment reminders sent to &quot; + tenantsWithPendingRent.size() + &quot; tenants&quot;);</span>
+<span class="nc" id="L180">    } catch (Exception e) {</span>
+<span class="nc" id="L181">      System.err.println(&quot;Error sending payment reminders: &quot; + e.getMessage());</span>
+    }
+<span class="nc" id="L183">  }</span>
+
+  private void sendPaymentReminder(TenantDetails tenant) {
+    try {
+<span class="nc" id="L187">      System.out.println(&quot;Payment reminder sent to tenant: &quot; + tenant.getTenantName() + </span>
+<span class="nc" id="L188">                        &quot; (ID: &quot; + tenant.getId() + &quot;) - Pending amount: ₹&quot; + tenant.getTotalPendingAmount());</span>
+<span class="nc" id="L189">    } catch (Exception e) {</span>
+<span class="nc" id="L190">      System.err.println(&quot;Error sending reminder to tenant &quot; + tenant.getId() + &quot;: &quot; + e.getMessage());</span>
+    }
+<span class="nc" id="L192">  }</span>
+
+  /**
+   * Get payment tracking dashboard data
+   */
+  public Map&lt;String, Object&gt; getPaymentTrackingDashboard() {
+    try {
+<span class="nc" id="L199">      List&lt;TenantDetails&gt; allTenants = tenantRepository.findAll();</span>
+<span class="nc" id="L200">      List&lt;Rent&gt; allRents = rentRepository.findAll();</span>
+      
+<span class="nc" id="L202">      double totalPendingAmount = allTenants.stream()</span>
+<span class="nc" id="L203">          .mapToDouble(tenant -&gt; tenant.getTotalPendingAmount())</span>
+<span class="nc" id="L204">          .sum();</span>
+      
+<span class="nc" id="L206">      double totalCollectedThisMonth = allRents.stream()</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">          .filter(rent -&gt; rent.getIsPaid() &amp;&amp; </span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">                         rent.getPaymentDate() != null &amp;&amp;</span>
+<span class="nc" id="L209">                         rent.getPaymentDate().startsWith(String.valueOf(LocalDate.now().getYear()) + &quot;-&quot; + </span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">                                                          String.format(&quot;%02d&quot;, LocalDate.now().getMonthValue())))</span>
+<span class="nc" id="L211">          .mapToDouble(Rent::getAmount)</span>
+<span class="nc" id="L212">          .sum();</span>
+      
+<span class="nc" id="L214">      long tenantsWithPendingRent = allTenants.stream()</span>
+<span class="nc bnc" id="L215" title="All 2 branches missed.">          .filter(tenant -&gt; tenant.getTotalPendingAmount() &gt; 0)</span>
+<span class="nc" id="L216">          .count();</span>
+      
+<span class="nc" id="L218">      long totalActiveTenants = allTenants.stream()</span>
+<span class="nc bnc" id="L219" title="All 4 branches missed.">          .filter(tenant -&gt; tenant.getRoomId() != null &amp;&amp; !tenant.getRoomId().isEmpty())</span>
+<span class="nc" id="L220">          .count();</span>
+      
+<span class="nc" id="L222">      Map&lt;String, Object&gt; dashboard = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L223">      dashboard.put(&quot;totalPendingAmount&quot;, totalPendingAmount);</span>
+<span class="nc" id="L224">      dashboard.put(&quot;totalCollectedThisMonth&quot;, totalCollectedThisMonth);</span>
+<span class="nc" id="L225">      dashboard.put(&quot;tenantsWithPendingRent&quot;, tenantsWithPendingRent);</span>
+<span class="nc" id="L226">      dashboard.put(&quot;totalActiveTenants&quot;, totalActiveTenants);</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">      dashboard.put(&quot;collectionRate&quot;, totalActiveTenants &gt; 0 ? </span>
+<span class="nc" id="L228">                   ((totalActiveTenants - tenantsWithPendingRent) * 100.0 / totalActiveTenants) : 0.0);</span>
+      
+<span class="nc" id="L230">      return dashboard;</span>
+      
+<span class="nc" id="L232">    } catch (Exception e) {</span>
+<span class="nc" id="L233">      throw new RuntimeException(&quot;Error generating payment tracking dashboard: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  private void validateRentRequest(RentRequestDTO request) {
+<span class="nc bnc" id="L238" title="All 2 branches missed.">    if (request.getTenantId() == null) {</span>
+<span class="nc" id="L239">      throw new IllegalArgumentException(&quot;Tenant ID is required&quot;);</span>
+    }
+<span class="nc bnc" id="L241" title="All 4 branches missed.">    if (request.getAmount() == null || request.getAmount() &lt;= 0) {</span>
+<span class="nc" id="L242">      throw new IllegalArgumentException(&quot;Valid amount is required&quot;);</span>
+    }
+<span class="nc" id="L244">  }</span>
+
+  private Rent createRentObject(RentRequestDTO request, TenantDetails tenant) {
+<span class="nc" id="L247">    Rent rent = new Rent();</span>
+<span class="nc" id="L248">    rent.setTenant(tenant);</span>
+<span class="nc" id="L249">    rent.setAmount(request.getAmount());</span>
+<span class="nc" id="L250">    rent.setRentAmount(tenant.getRoomRentAmount());</span>
+<span class="nc" id="L251">    rent.setDueDate(request.getDueDate());</span>
+<span class="nc" id="L252">    rent.setPaymentDate(request.getPaymentDate());</span>
+<span class="nc" id="L253">    rent.setIsPaid(request.getIsPaid());</span>
+<span class="nc" id="L254">    rent.setNotes(request.getNotes());</span>
+<span class="nc" id="L255">    rent.setPaymentId(request.getPaymentId());</span>
+<span class="nc" id="L256">    rent.setOrderId(request.getOrderId());</span>
+<span class="nc" id="L257">    return rent;</span>
+  }
+
+  private void updateRentIdIfExisting(Rent rent, RentRequestDTO request) {
+<span class="nc" id="L261">    List&lt;Rent&gt; existingRents = rentRepository.findByTenantId(request.getTenantId());</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">    for (Rent existingRent : existingRents) {</span>
+<span class="nc bnc" id="L263" title="All 4 branches missed.">      if (existingRent.getNotes().equals(request.getNotes()) &amp;&amp; !existingRent.getIsPaid()) {</span>
+<span class="nc" id="L264">        rent.setId(existingRent.getId());</span>
+<span class="nc" id="L265">        break;</span>
+      }
+    }
+<span class="nc" id="L268">  }</span>
+
+  private void updateTenantDetails(TenantDetails tenant, Double amount) {
+<span class="nc" id="L271">    tenant.setTotalPendingAmount(Math.max(0, tenant.getTotalPendingAmount() - amount));</span>
+<span class="nc bnc" id="L272" title="All 2 branches missed.">    if (tenant.getTotalPendingAmount() == 0) {</span>
+<span class="nc" id="L273">      tenant.setIsRentPaid(true);</span>
+    }
+<span class="nc" id="L275">    tenantRepository.save(tenant);</span>
+<span class="nc" id="L276">  }</span>
+
+  private void createTransactionRecord(TenantDetails tenant, RentRequestDTO request) {
+<span class="nc bnc" id="L279" title="All 4 branches missed.">    if (request.getIsPaid() != null &amp;&amp; request.getIsPaid()) {</span>
+<span class="nc" id="L280">      PropertyOwnerTransactionDetails transaction = new PropertyOwnerTransactionDetails();</span>
+<span class="nc" id="L281">      transaction.setTenantId(tenant.getId());</span>
+<span class="nc" id="L282">      transaction.setAmount(request.getAmount());</span>
+<span class="nc" id="L283">      transaction.setTransactionStatus(&quot;RENT_PAYMENT&quot;);</span>
+<span class="nc" id="L284">      transaction.setTransactionDate(LocalDateTime.now().toString());</span>
+<span class="nc" id="L285">      transaction.setPaymentId(request.getPaymentId());</span>
+<span class="nc" id="L286">      transactionRepository.save(transaction);</span>
+    }
+<span class="nc" id="L288">  }</span>
+
+  public Rent updateRent(Long id, Rent updatedRent) {
+<span class="nc" id="L291">    Rent rent = rentRepository.findById(id)</span>
+<span class="nc" id="L292">        .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Rent record not found with id: &quot; + id));</span>
+
+<span class="nc" id="L294">    rent.setAmount(updatedRent.getAmount());</span>
+<span class="nc" id="L295">    rent.setDueDate(updatedRent.getDueDate());</span>
+<span class="nc" id="L296">    rent.setPaymentDate(updatedRent.getPaymentDate());</span>
+<span class="nc" id="L297">    rent.setIsPaid(updatedRent.getIsPaid());</span>
+<span class="nc" id="L298">    rent.setNotes(updatedRent.getNotes());</span>
+<span class="nc" id="L299">    rent.setPaymentId(updatedRent.getPaymentId());</span>
+<span class="nc" id="L300">    rent.setOrderId(updatedRent.getOrderId());</span>
+
+<span class="nc" id="L302">    return rentRepository.save(rent);</span>
+  }
+
+  public void deleteRent(Long id) {
+<span class="nc bnc" id="L306" title="All 2 branches missed.">    if (!rentRepository.existsById(id)) {</span>
+<span class="nc" id="L307">      throw new ResourceNotFoundException(&quot;Rent record not found with id: &quot; + id);</span>
+    }
+<span class="nc" id="L309">    rentRepository.deleteById(id);</span>
+<span class="nc" id="L310">  }</span>
+
+  public List&lt;Rent&gt; getRentByTenant(Long tenantId) {
+<span class="nc" id="L313">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L315">      throw new IllegalArgumentException(&quot;User not authenticated&quot;);</span>
+    }
+
+<span class="nc" id="L318">    List&lt;Rent&gt; existingRents = rentRepository.findByTenantId(tenantId);</span>
+<span class="nc" id="L319">    Map&lt;String, Rent&gt; rentMap = new HashMap&lt;&gt;();</span>
+
+<span class="nc bnc" id="L321" title="All 2 branches missed.">    for (Rent rent : existingRents) {</span>
+<span class="nc" id="L322">      String noteMonth = rent.getNotes().replace(&quot;rent&quot;, &quot;&quot;).trim().toLowerCase();</span>
+<span class="nc" id="L323">      rentMap.put(noteMonth, rent);</span>
+    }
+
+<span class="nc" id="L326">    TenantDetails tenant = tenantRepository.findById(tenantId)</span>
+<span class="nc" id="L327">        .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Tenant not found with id: &quot; + tenantId));</span>
+
+<span class="nc" id="L329">    String onboardingDateStr = &quot;&quot;;</span>
+<span class="nc bnc" id="L330" title="All 2 branches missed.">    if (!user.getLoggedInRole().equalsIgnoreCase(&quot;property_owner&quot;)) {</span>
+<span class="nc" id="L331">      onboardingDateStr = user.dateOfOnboarding();</span>
+<span class="nc" id="L332">    } else {</span>
+<span class="nc" id="L333">      Optional&lt;User&gt; tenantUser = userRepository.findByEmail(tenant.getEmail());</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">      if (tenantUser.isPresent()) {</span>
+<span class="nc" id="L335">        onboardingDateStr = tenantUser.get().dateOfOnboarding();</span>
+      }
+    }
+
+<span class="nc bnc" id="L339" title="All 4 branches missed.">    if (onboardingDateStr == null || onboardingDateStr.length() &lt; 7) {</span>
+<span class="nc" id="L340">      throw new IllegalArgumentException(&quot;Invalid onboarding date format&quot;);</span>
+    }
+
+<span class="nc" id="L343">    YearMonth start = YearMonth.parse(onboardingDateStr.substring(0, 7));</span>
+<span class="nc" id="L344">    return generateRentRecordsForTenant(tenant, start, rentMap);</span>
+  }
+
+  public void initializeRentRecordsForNewTenant(Long tenantId) {
+<span class="nc" id="L348">    TenantDetails tenant = tenantRepository.findById(tenantId)</span>
+<span class="nc" id="L349">        .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Tenant not found with id: &quot; + tenantId));</span>
+
+<span class="nc" id="L351">    Optional&lt;User&gt; tenantUser = userRepository.findByEmail(tenant.getEmail());</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">    if (tenantUser.isEmpty()) {</span>
+<span class="nc" id="L353">      throw new IllegalArgumentException(&quot;User not found for tenant email: &quot; + tenant.getEmail());</span>
+    }
+
+<span class="nc" id="L356">    String onboardingDateStr = tenantUser.get().dateOfOnboarding();</span>
+<span class="nc bnc" id="L357" title="All 4 branches missed.">    if (onboardingDateStr == null || onboardingDateStr.length() &lt; 7) {</span>
+<span class="nc" id="L358">      throw new IllegalArgumentException(&quot;Invalid onboarding date format&quot;);</span>
+    }
+
+<span class="nc" id="L361">    YearMonth start = YearMonth.parse(onboardingDateStr.substring(0, 7));</span>
+<span class="nc" id="L362">    generateRentRecordsForTenant(tenant, start, new HashMap&lt;&gt;());</span>
+<span class="nc" id="L363">  }</span>
+
+  private List&lt;Rent&gt; generateRentRecordsForTenant(TenantDetails tenant, YearMonth start, Map&lt;String, Rent&gt; rentMap) {
+<span class="nc" id="L366">    List&lt;Rent&gt; rentRecords = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L367">    YearMonth current = start;</span>
+<span class="nc" id="L368">    YearMonth now = YearMonth.now();</span>
+<span class="nc" id="L369">    Double totalPendingAmount = 0.0;</span>
+
+<span class="nc bnc" id="L371" title="All 2 branches missed.">    while (!current.isAfter(now)) {</span>
+<span class="nc" id="L372">      String monthKey = current.getMonth().name().toLowerCase() + &quot; &quot; + current.getYear();</span>
+<span class="nc" id="L373">      Rent rent = rentMap.get(monthKey);</span>
+
+<span class="nc bnc" id="L375" title="All 2 branches missed.">      if (rent == null) {</span>
+<span class="nc" id="L376">        rent = new Rent();</span>
+<span class="nc" id="L377">        rent.setTenant(tenant);</span>
+<span class="nc" id="L378">        rent.setAmount(tenant.getRoomRentAmount());</span>
+<span class="nc" id="L379">        rent.setRentAmount(tenant.getRoomRentAmount());</span>
+<span class="nc" id="L380">        rent.setNotes(current.getMonth().name() + &quot; &quot; + current.getYear() + &quot; rent&quot;);</span>
+<span class="nc" id="L381">        rent.setDueDate(current.atDay(5).toString());</span>
+<span class="nc" id="L382">        rent.setIsPaid(false);</span>
+<span class="nc" id="L383">        totalPendingAmount += tenant.getRoomRentAmount();</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">      } else if (!rent.getIsPaid()) {</span>
+<span class="nc" id="L385">        totalPendingAmount += rent.getAmount();</span>
+      }
+
+<span class="nc" id="L388">      rentRecords.add(rent);</span>
+<span class="nc" id="L389">      current = current.plusMonths(1);</span>
+    }
+
+<span class="nc bnc" id="L392" title="All 2 branches missed.">    if (totalPendingAmount &gt; 0) {</span>
+<span class="nc" id="L393">      tenant.setTotalPendingAmount(totalPendingAmount);</span>
+<span class="nc" id="L394">      tenant.setIsRentPaid(false);</span>
+<span class="nc" id="L395">      tenantRepository.save(tenant);</span>
+    }
+
+<span class="nc" id="L398">    return rentRecords;</span>
+  }
+
+  public Double calculateComprehensiveRent(Long roomId, Long propertyId, int currentOccupancy) {
+    try {
+<span class="nc" id="L403">      var roomOpt = roomService.findRoomById(roomId);</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">      if (roomOpt.isEmpty()) {</span>
+<span class="nc" id="L405">        throw new IllegalArgumentException(&quot;Room not found with ID: &quot; + roomId);</span>
+      }
+      
+<span class="nc" id="L408">      var room = roomOpt.get();</span>
+<span class="nc" id="L409">      Double baseRent = room.getRentAmount();</span>
+      
+<span class="nc bnc" id="L411" title="All 4 branches missed.">      if (baseRent == null || baseRent &lt;= 0) {</span>
+<span class="nc" id="L412">        throw new IllegalArgumentException(&quot;Invalid base rent amount for room&quot;);</span>
+      }
+      
+<span class="nc" id="L415">      Double roomTypeMultiplier = getRoomTypeMultiplier(room.getRoomType());</span>
+<span class="nc" id="L416">      Double occupancyMultiplier = getOccupancyMultiplier(room.getRoomType(), currentOccupancy);</span>
+<span class="nc" id="L417">      Double propertyMultiplier = getPropertyPricingMultiplier(propertyId);</span>
+<span class="nc" id="L418">      Double seasonalMultiplier = getSeasonalMultiplier();</span>
+      
+<span class="nc" id="L420">      Double finalRent = baseRent * roomTypeMultiplier * occupancyMultiplier * propertyMultiplier * seasonalMultiplier;</span>
+      
+<span class="nc" id="L422">      return Math.round(finalRent * 100.0) / 100.0;</span>
+      
+<span class="nc" id="L424">    } catch (Exception e) {</span>
+<span class="nc" id="L425">      throw new RuntimeException(&quot;Error calculating comprehensive rent: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  private Double getRoomTypeMultiplier(com.tribe.onecolive.model.room.RoomType roomType) {
+<span class="nc bnc" id="L430" title="All 2 branches missed.">    if (roomType == null) {</span>
+<span class="nc" id="L431">      return 1.0;</span>
+    }
+    
+<span class="nc bnc" id="L434" title="All 3 branches missed.">    switch (roomType) {</span>
+      case SINGLE:
+<span class="nc" id="L436">        return 1.2;</span>
+      case DOUBLE:
+<span class="nc" id="L438">        return 1.0;</span>
+      default:
+<span class="nc" id="L440">        return 1.0;</span>
+    }
+  }
+
+  private Double getOccupancyMultiplier(com.tribe.onecolive.model.room.RoomType roomType, int currentOccupancy) {
+<span class="nc bnc" id="L445" title="All 4 branches missed.">    if (roomType == null || currentOccupancy &lt;= 0) {</span>
+<span class="nc" id="L446">      return 1.0;</span>
+    }
+    
+<span class="nc bnc" id="L449" title="All 3 branches missed.">    switch (roomType) {</span>
+      case SINGLE:
+<span class="nc bnc" id="L451" title="All 2 branches missed.">        return currentOccupancy == 1 ? 1.0 : 0.8;</span>
+      case DOUBLE:
+<span class="nc bnc" id="L453" title="All 2 branches missed.">        if (currentOccupancy == 1) {</span>
+<span class="nc" id="L454">          return 1.3;</span>
+<span class="nc bnc" id="L455" title="All 2 branches missed.">        } else if (currentOccupancy == 2) {</span>
+<span class="nc" id="L456">          return 1.0;</span>
+        } else {
+<span class="nc" id="L458">          return 0.9;</span>
+        }
+      default:
+<span class="nc" id="L461">        return 1.0 / Math.max(1, currentOccupancy);</span>
+    }
+  }
+
+  private Double getPropertyPricingMultiplier(Long propertyId) {
+    try {
+<span class="nc" id="L467">      var propertyOpt = propertyRepository.findById(propertyId);</span>
+<span class="nc bnc" id="L468" title="All 2 branches missed.">      if (propertyOpt.isEmpty()) {</span>
+<span class="nc" id="L469">        return 1.0;</span>
+      }
+      
+<span class="nc" id="L472">      var property = propertyOpt.get();</span>
+<span class="nc" id="L473">      String location = property.getPropertyLocation();</span>
+      
+<span class="nc bnc" id="L475" title="All 2 branches missed.">      if (location == null) {</span>
+<span class="nc" id="L476">        return 1.0;</span>
+      }
+      
+<span class="nc" id="L479">      location = location.toLowerCase();</span>
+<span class="nc bnc" id="L480" title="All 6 branches missed.">      if (location.contains(&quot;prime&quot;) || location.contains(&quot;central&quot;) || location.contains(&quot;downtown&quot;)) {</span>
+<span class="nc" id="L481">        return 1.3;</span>
+<span class="nc bnc" id="L482" title="All 4 branches missed.">      } else if (location.contains(&quot;suburb&quot;) || location.contains(&quot;outskirt&quot;)) {</span>
+<span class="nc" id="L483">        return 0.9;</span>
+      } else {
+<span class="nc" id="L485">        return 1.0;</span>
+      }
+      
+<span class="nc" id="L488">    } catch (Exception e) {</span>
+<span class="nc" id="L489">      System.err.println(&quot;Error getting property pricing multiplier: &quot; + e.getMessage());</span>
+<span class="nc" id="L490">      return 1.0;</span>
+    }
+  }
+
+  private Double getSeasonalMultiplier() {
+<span class="nc" id="L495">    Month currentMonth = LocalDate.now().getMonth();</span>
+    
+<span class="nc bnc" id="L497" title="All 3 branches missed.">    switch (currentMonth) {</span>
+      case JUNE:
+      case JULY:
+      case AUGUST:
+<span class="nc" id="L501">        return 1.1;</span>
+      case DECEMBER:
+      case JANUARY:
+<span class="nc" id="L504">        return 0.95;</span>
+      default:
+<span class="nc" id="L506">        return 1.0;</span>
+    }
+  }
+
+  public void updateTenantRentWithComprehensiveCalculation(Long tenantId) {
+    try {
+<span class="nc" id="L512">      TenantDetails tenant = tenantRepository.findById(tenantId)</span>
+<span class="nc" id="L513">          .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Tenant not found with id: &quot; + tenantId));</span>
+      
+<span class="nc bnc" id="L515" title="All 2 branches missed.">      if (tenant.getRoomId() == null) {</span>
+<span class="nc" id="L516">        throw new IllegalArgumentException(&quot;Tenant is not assigned to any room&quot;);</span>
+      }
+      
+<span class="nc" id="L519">      Long roomId = Long.parseLong(tenant.getRoomId());</span>
+<span class="nc" id="L520">      var roomOpt = roomService.findRoomById(roomId);</span>
+      
+<span class="nc bnc" id="L522" title="All 2 branches missed.">      if (roomOpt.isEmpty()) {</span>
+<span class="nc" id="L523">        throw new IllegalArgumentException(&quot;Room not found for tenant&quot;);</span>
+      }
+      
+<span class="nc" id="L526">      var room = roomOpt.get();</span>
+<span class="nc" id="L527">      Long propertyId = room.getProperty().getId();</span>
+<span class="nc" id="L528">      int currentOccupancy = room.getCurrentOccupancy();</span>
+      
+<span class="nc" id="L530">      Double newRent = calculateComprehensiveRent(roomId, propertyId, currentOccupancy);</span>
+      
+<span class="nc" id="L532">      tenant.setRoomRentAmount(newRent);</span>
+<span class="nc" id="L533">      tenantRepository.save(tenant);</span>
+      
+<span class="nc" id="L535">    } catch (Exception e) {</span>
+<span class="nc" id="L536">      throw new RuntimeException(&quot;Error updating tenant rent: &quot; + e.getMessage(), e);</span>
+    }
+<span class="nc" id="L538">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

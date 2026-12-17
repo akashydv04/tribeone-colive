@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PropertyOwnerTransactionDetails.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.property_owner</a> &gt; <span class="el_source">PropertyOwnerTransactionDetails.java</span></div><h1>PropertyOwnerTransactionDetails.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.property_owner;
+
+/*************  ✨ Codeium Command 🌟  *************/
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Table(
+    name = &quot;property_owner_transactions&quot;,
+    indexes = {
+      @Index(name = &quot;idx_transaction_property_owner_id&quot;, columnList = &quot;propertyOwnerId&quot;),
+      @Index(name = &quot;idx_transaction_tenant_id&quot;, columnList = &quot;tenantId&quot;),
+      @Index(name = &quot;idx_transaction_status&quot;, columnList = &quot;transactionStatus&quot;),
+      @Index(name = &quot;idx_transaction_date&quot;, columnList = &quot;transactionDate&quot;),
+      @Index(name = &quot;idx_transaction_payment_id&quot;, columnList = &quot;paymentId&quot;)
+    })
+@Data
+public class PropertyOwnerTransactionDetails {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private double amount;
+
+  private String paymentId;
+
+  private String transactionStatus;
+
+  private String transactionDate;
+
+  private Long propertyOwnerId;
+
+  private Long tenantId;
+
+  private Long propertyId;
+
+<span class="nc" id="L42">  public PropertyOwnerTransactionDetails() {}</span>
+
+<span class="nc" id="L44">  public PropertyOwnerTransactionDetails(</span>
+      double amount,
+      String paymentId,
+      String transactionStatus,
+      String transactionDate,
+      Long propertyOwnerId,
+      Long tenantId,
+      Long propertyId) {
+<span class="nc" id="L52">    this.amount = amount;</span>
+<span class="nc" id="L53">    this.paymentId = paymentId;</span>
+<span class="nc" id="L54">    this.transactionStatus = transactionStatus;</span>
+<span class="nc" id="L55">    this.transactionDate = transactionDate;</span>
+<span class="nc" id="L56">    this.propertyOwnerId = propertyOwnerId;</span>
+<span class="nc" id="L57">    this.tenantId = tenantId;</span>
+<span class="nc" id="L58">    this.propertyId = propertyId;</span>
+<span class="nc" id="L59">  }</span>
+
+  public Long getId() {
+<span class="nc" id="L62">    return id;</span>
+  }
+
+  public void setId(Long id) {
+<span class="nc" id="L66">    this.id = id;</span>
+<span class="nc" id="L67">  }</span>
+
+  public double getAmount() {
+<span class="nc" id="L70">    return amount;</span>
+  }
+
+  public void setAmount(double amount) {
+<span class="nc" id="L74">    this.amount = amount;</span>
+<span class="nc" id="L75">  }</span>
+
+  public String getPaymentId() {
+<span class="nc" id="L78">    return paymentId;</span>
+  }
+
+  public void setPaymentId(String paymentId) {
+<span class="nc" id="L82">    this.paymentId = paymentId;</span>
+<span class="nc" id="L83">  }</span>
+
+  public String getTransactionStatus() {
+<span class="nc" id="L86">    return transactionStatus;</span>
+  }
+
+  public void setTransactionStatus(String transactionStatus) {
+<span class="nc" id="L90">    this.transactionStatus = transactionStatus;</span>
+<span class="nc" id="L91">  }</span>
+
+  public String getTransactionDate() {
+<span class="nc" id="L94">    return transactionDate;</span>
+  }
+
+  public void setTransactionDate(String transactionDate) {
+<span class="nc" id="L98">    this.transactionDate = transactionDate;</span>
+<span class="nc" id="L99">  }</span>
+
+  public Long getPropertyOwnerId() {
+<span class="nc" id="L102">    return propertyOwnerId;</span>
+  }
+
+  public void setPropertyOwnerId(Long propertyOwnerId) {
+<span class="nc" id="L106">    this.propertyOwnerId = propertyOwnerId;</span>
+<span class="nc" id="L107">  }</span>
+
+  public Long getTenantId() {
+<span class="nc" id="L110">    return tenantId;</span>
+  }
+
+  public void setTenantId(Long tenantId) {
+<span class="nc" id="L114">    this.tenantId = tenantId;</span>
+<span class="nc" id="L115">  }</span>
+
+  public Long getPropertyId() {
+<span class="nc" id="L118">    return propertyId;</span>
+  }
+
+  public void setPropertyId(Long propertyId) {
+<span class="nc" id="L122">    this.propertyId = propertyId;</span>
+<span class="nc" id="L123">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

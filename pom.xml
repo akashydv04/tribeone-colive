@@ -8,11 +8,11 @@
         <version>3.5.5</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.tribe</groupId>
-    <artifactId>onecolive</artifactId>
+    <groupId>com.keshavnest</groupId>
+    <artifactId>keshavnest-colive</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>one-colive</name>
-    <description>Demo project for Spring Boot</description>
+    <name>keshavnest-colive</name>
+    <description>Graceful homes, thoughtfully cared for.</description>
     <url/>
     <licenses>
         <license/>
@@ -210,7 +210,7 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
-                    <finalName>tribeone-app</finalName>
+                    <finalName>Keshavnest-app</finalName>
                 </configuration>
             </plugin>
             <plugin>

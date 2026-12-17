@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller</a> &gt; <span class="el_source">FileController.java</span></div><h1>FileController.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller;
+
+import com.tribe.onecolive.service.FileStorageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/files&quot;)
+<span class="nc" id="L19">public class FileController {</span>
+
+    @Autowired
+    private FileStorageService fileStorageService;
+
+    @GetMapping(&quot;/invoices/{fileName}&quot;)
+    public ResponseEntity&lt;ByteArrayResource&gt; downloadInvoice(@PathVariable String fileName) {
+        try {
+<span class="nc" id="L27">            byte[] fileData = fileStorageService.loadInvoiceFile(fileName);</span>
+<span class="nc" id="L28">            ByteArrayResource resource = new ByteArrayResource(fileData);</span>
+
+<span class="nc" id="L30">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="nc" id="L31">            headers.add(HttpHeaders.CONTENT_DISPOSITION, &quot;inline; filename=&quot; + fileName);</span>
+<span class="nc" id="L32">            headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);</span>
+
+<span class="nc" id="L34">            return ResponseEntity.ok()</span>
+<span class="nc" id="L35">                    .headers(headers)</span>
+<span class="nc" id="L36">                    .contentLength(fileData.length)</span>
+<span class="nc" id="L37">                    .contentType(MediaType.APPLICATION_PDF)</span>
+<span class="nc" id="L38">                    .body(resource);</span>
+
+<span class="nc" id="L40">        } catch (IOException e) {</span>
+<span class="nc" id="L41">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/invoices/{fileName}/download&quot;)
+    public ResponseEntity&lt;ByteArrayResource&gt; downloadInvoiceAsAttachment(@PathVariable String fileName) {
+        try {
+<span class="nc" id="L48">            byte[] fileData = fileStorageService.loadInvoiceFile(fileName);</span>
+<span class="nc" id="L49">            ByteArrayResource resource = new ByteArrayResource(fileData);</span>
+
+<span class="nc" id="L51">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="nc" id="L52">            headers.add(HttpHeaders.CONTENT_DISPOSITION, &quot;attachment; filename=&quot; + fileName);</span>
+<span class="nc" id="L53">            headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);</span>
+
+<span class="nc" id="L55">            return ResponseEntity.ok()</span>
+<span class="nc" id="L56">                    .headers(headers)</span>
+<span class="nc" id="L57">                    .contentLength(fileData.length)</span>
+<span class="nc" id="L58">                    .contentType(MediaType.APPLICATION_PDF)</span>
+<span class="nc" id="L59">                    .body(resource);</span>
+
+<span class="nc" id="L61">        } catch (IOException e) {</span>
+<span class="nc" id="L62">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/profiles/{fileName}&quot;)
+    public ResponseEntity&lt;ByteArrayResource&gt; getProfileImage(@PathVariable String fileName) {
+        try {
+<span class="nc" id="L69">            byte[] fileData = fileStorageService.loadProfileImage(fileName);</span>
+<span class="nc" id="L70">            ByteArrayResource resource = new ByteArrayResource(fileData);</span>
+
+<span class="nc" id="L72">            String contentType = getContentTypeFromFileName(fileName);</span>
+<span class="nc" id="L73">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="nc" id="L74">            headers.add(HttpHeaders.CONTENT_TYPE, contentType);</span>
+
+<span class="nc" id="L76">            return ResponseEntity.ok()</span>
+<span class="nc" id="L77">                    .headers(headers)</span>
+<span class="nc" id="L78">                    .contentLength(fileData.length)</span>
+<span class="nc" id="L79">                    .contentType(MediaType.parseMediaType(contentType))</span>
+<span class="nc" id="L80">                    .body(resource);</span>
+
+<span class="nc" id="L82">        } catch (IOException e) {</span>
+<span class="nc" id="L83">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/documents/{fileName}&quot;)
+    public ResponseEntity&lt;ByteArrayResource&gt; getDocument(@PathVariable String fileName) {
+        try {
+<span class="nc" id="L90">            byte[] fileData = fileStorageService.loadDocument(fileName);</span>
+<span class="nc" id="L91">            ByteArrayResource resource = new ByteArrayResource(fileData);</span>
+
+<span class="nc" id="L93">            String contentType = getContentTypeFromFileName(fileName);</span>
+<span class="nc" id="L94">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="nc" id="L95">            headers.add(HttpHeaders.CONTENT_DISPOSITION, &quot;inline; filename=&quot; + fileName);</span>
+<span class="nc" id="L96">            headers.add(HttpHeaders.CONTENT_TYPE, contentType);</span>
+
+<span class="nc" id="L98">            return ResponseEntity.ok()</span>
+<span class="nc" id="L99">                    .headers(headers)</span>
+<span class="nc" id="L100">                    .contentLength(fileData.length)</span>
+<span class="nc" id="L101">                    .contentType(MediaType.parseMediaType(contentType))</span>
+<span class="nc" id="L102">                    .body(resource);</span>
+
+<span class="nc" id="L104">        } catch (IOException e) {</span>
+<span class="nc" id="L105">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @PostMapping(&quot;/upload/profile&quot;)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; uploadProfileImage(@RequestParam(&quot;file&quot;) MultipartFile file) {
+<span class="nc" id="L111">        System.out.println(&quot;--- FILE UPLOAD REQUEST RECEIVED ---&quot;);</span>
+<span class="nc" id="L112">        System.out.println(&quot;Original Filename: &quot; + file.getOriginalFilename());</span>
+<span class="nc" id="L113">        System.out.println(&quot;File Size: &quot; + file.getSize());</span>
+        
+        try {
+<span class="nc" id="L116">            String fileUrl = fileStorageService.storeProfileImage(file);</span>
+<span class="nc" id="L117">            System.out.println(&quot;File stored successfully. URL: &quot; + fileUrl);</span>
+            
+<span class="nc" id="L119">            Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L120">            response.put(&quot;url&quot;, fileUrl);</span>
+<span class="nc" id="L121">            response.put(&quot;message&quot;, &quot;Profile image uploaded successfully&quot;);</span>
+<span class="nc" id="L122">            return ResponseEntity.ok(response);</span>
+<span class="nc" id="L123">        } catch (IOException e) {</span>
+<span class="nc" id="L124">            System.err.println(&quot;Error storing file: &quot; + e.getMessage());</span>
+<span class="nc" id="L125">            e.printStackTrace();</span>
+            
+<span class="nc" id="L127">            Map&lt;String, String&gt; errorResponse = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L128">            errorResponse.put(&quot;error&quot;, &quot;Failed to upload profile image: &quot; + e.getMessage());</span>
+<span class="nc" id="L129">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);</span>
+        }
+    }
+
+    @PostMapping(&quot;/upload/document&quot;)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; uploadDocument(@RequestParam(&quot;file&quot;) MultipartFile file) {
+        try {
+<span class="nc" id="L136">            String fileUrl = fileStorageService.storeDocument(file);</span>
+<span class="nc" id="L137">            Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L138">            response.put(&quot;url&quot;, fileUrl);</span>
+<span class="nc" id="L139">            response.put(&quot;message&quot;, &quot;Document uploaded successfully&quot;);</span>
+<span class="nc" id="L140">            return ResponseEntity.ok(response);</span>
+<span class="nc" id="L141">        } catch (IOException e) {</span>
+<span class="nc" id="L142">            Map&lt;String, String&gt; errorResponse = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L143">            errorResponse.put(&quot;error&quot;, &quot;Failed to upload document: &quot; + e.getMessage());</span>
+<span class="nc" id="L144">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);</span>
+        }
+    }
+
+    @DeleteMapping(&quot;/invoices/{fileName}&quot;)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; deleteInvoice(@PathVariable String fileName) {
+<span class="nc" id="L150">        boolean deleted = fileStorageService.deleteInvoiceFile(fileName);</span>
+<span class="nc" id="L151">        Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        if (deleted) {</span>
+<span class="nc" id="L154">            response.put(&quot;message&quot;, &quot;Invoice file deleted successfully&quot;);</span>
+<span class="nc" id="L155">            return ResponseEntity.ok(response);</span>
+        } else {
+<span class="nc" id="L157">            response.put(&quot;error&quot;, &quot;Failed to delete invoice file&quot;);</span>
+<span class="nc" id="L158">            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);</span>
+        }
+    }
+
+    @GetMapping(&quot;/info/{folder}/{fileName}&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getFileInfo(@PathVariable String folder, @PathVariable String fileName) {
+        try {
+<span class="nc bnc" id="L165" title="All 2 branches missed.">            if (!fileStorageService.fileExists(folder, fileName)) {</span>
+<span class="nc" id="L166">                return ResponseEntity.notFound().build();</span>
+            }
+
+<span class="nc" id="L169">            long fileSize = fileStorageService.getFileSize(folder, fileName);</span>
+<span class="nc" id="L170">            String fileUrl = fileStorageService.generateFileUrl(folder, fileName);</span>
+
+<span class="nc" id="L172">            Map&lt;String, Object&gt; fileInfo = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L173">            fileInfo.put(&quot;fileName&quot;, fileName);</span>
+<span class="nc" id="L174">            fileInfo.put(&quot;folder&quot;, folder);</span>
+<span class="nc" id="L175">            fileInfo.put(&quot;size&quot;, fileSize);</span>
+<span class="nc" id="L176">            fileInfo.put(&quot;url&quot;, fileUrl);</span>
+<span class="nc" id="L177">            fileInfo.put(&quot;exists&quot;, true);</span>
+
+<span class="nc" id="L179">            return ResponseEntity.ok(fileInfo);</span>
+<span class="nc" id="L180">        } catch (IOException e) {</span>
+<span class="nc" id="L181">            Map&lt;String, Object&gt; errorResponse = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L182">            errorResponse.put(&quot;error&quot;, &quot;Failed to get file info: &quot; + e.getMessage());</span>
+<span class="nc" id="L183">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);</span>
+        }
+    }
+
+    private String getContentTypeFromFileName(String fileName) {
+<span class="nc" id="L188">        String extension = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();</span>
+<span class="nc bnc" id="L189" title="All 8 branches missed.">        switch (extension) {</span>
+            case &quot;pdf&quot;:
+<span class="nc" id="L191">                return MediaType.APPLICATION_PDF_VALUE;</span>
+            case &quot;jpg&quot;:
+            case &quot;jpeg&quot;:
+<span class="nc" id="L194">                return MediaType.IMAGE_JPEG_VALUE;</span>
+            case &quot;png&quot;:
+<span class="nc" id="L196">                return MediaType.IMAGE_PNG_VALUE;</span>
+            case &quot;gif&quot;:
+<span class="nc" id="L198">                return MediaType.IMAGE_GIF_VALUE;</span>
+            case &quot;txt&quot;:
+<span class="nc" id="L200">                return MediaType.TEXT_PLAIN_VALUE;</span>
+            case &quot;json&quot;:
+<span class="nc" id="L202">                return MediaType.APPLICATION_JSON_VALUE;</span>
+            case &quot;xml&quot;:
+<span class="nc" id="L204">                return MediaType.APPLICATION_XML_VALUE;</span>
+            default:
+<span class="nc" id="L206">                return MediaType.APPLICATION_OCTET_STREAM_VALUE;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

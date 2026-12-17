@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tribe.onecolive.controller.PropertyControllerIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.587 s -- in com.tribe.onecolive.controller.PropertyControllerIntegrationTest
