@@ -53,58 +53,23 @@ This guide provides comprehensive instructions for setting up the TribeOne Coliv
    cd one-colive
    ```
 
-2. **Configure Firebase credentials**
-   Place your Firebase Admin service-account JSON in `secrets/firebaseService.json`.
-   This file is ignored by Git. If your file is elsewhere, set
-   `FIREBASE_SERVICE_ACCOUNT_FILE` in `.env` to its path. `FIREBASE_DATABASE_URL`
-   is only needed when using Firebase Realtime Database.
-
-3. **Start the API and its required services**
+2. **Start services with Docker Compose**
    ```bash
-   docker compose -f docker-compose.dev.yml up -d --build app-dev
+   docker-compose -f docker-compose.dev.yml up -d
    ```
 
-   The API is available at `http://localhost:8005`; do not launch a second copy
-   with Maven while the Docker container is running.
-
-4. **Alternatively, run the application directly with Maven**
+3. **Run the application**
    ```bash
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+   mvn spring-boot:run -Dspring-boot.run.profiles=dev
    ```
-
-### Development Database Credentials (Docker)
-
-The development Compose stack uses the following local-only MySQL credentials:
-
-| Setting | Value |
-|---|---|
-| Database | `Keshavnest_dev` |
-| Application user | `dev_user` |
-| Application password | `dev_password` |
-| MySQL root password | `Keshavnest` |
-| Host connection | `localhost:3306` |
-| Docker network hostname | `mysql-dev:3306` |
-
-Use the application user for normal database access. From a terminal:
-
-```bash
-docker compose -f docker-compose.dev.yml exec mysql-dev mysql -u dev_user -p Keshavnest_dev
-```
-
-Enter `dev_password` when prompted. To connect with Adminer, open
-`http://localhost:8080`, select MySQL, and use server `mysql-dev`, username
-`dev_user`, password `dev_password`, and database `Keshavnest_dev`.
-
-These credentials are for local development only; never use them in staging or
-production.
 
 ### Manual Setup (Without Docker)
 
 1. **Install and configure MySQL**
    ```sql
-   CREATE DATABASE Keshavnest_dev;
+   CREATE DATABASE tribeone_dev;
    CREATE USER 'dev_user'@'localhost' IDENTIFIED BY 'dev_password';
-   GRANT ALL PRIVILEGES ON Keshavnest_dev.* TO 'dev_user'@'localhost';
+   GRANT ALL PRIVILEGES ON tribeone_dev.* TO 'dev_user'@'localhost';
    FLUSH PRIVILEGES;
    ```
 
@@ -120,13 +85,11 @@ production.
    ```
 
 3. **Set environment variables**
-   Provide a Firebase Admin service-account JSON and set its path as shown:
    ```bash
    export DB_HOST=localhost
    export DB_USERNAME=dev_user
    export DB_PASSWORD=dev_password
-   export JWT_SECRET_KEY=dHJpYmUtb25lLWRldi1qd3Qta2V5LWZvci1sb2NhbC11c2Utb25seS0zMi1ieXRlcyE=
-   export FIREBASE_SERVICE_ACCOUNT_PATH=secrets/firebaseService.json
+   export JWT_SECRET_KEY=dev_jwt_secret_key_for_development_only
    ```
 
 4. **Run the application**
@@ -166,7 +129,7 @@ production.
    ```bash
    export MAIL_HOST=smtp.staging.example.com
    export MAIL_PORT=587
-   export MAIL_USERNAME=noreply@staging.Keshavnest.com
+   export MAIL_USERNAME=noreply@staging.tribeone.com
    export GRAFANA_ADMIN_USER=admin
    ```
 
@@ -185,9 +148,9 @@ production.
 
 ### Staging Services
 
-- **Application**: https://staging-api.Keshavnest.com
-- **Swagger UI**: https://staging-api.Keshavnest.com/swagger-ui.html
-- **Monitoring**: https://monitoring-staging.Keshavnest.com
+- **Application**: https://staging-api.tribeone.com
+- **Swagger UI**: https://staging-api.tribeone.com/swagger-ui.html
+- **Monitoring**: https://monitoring-staging.tribeone.com
 
 ## Production Environment
 
@@ -211,9 +174,9 @@ production.
 
 3. **Set environment variables**
    ```bash
-   export MAIL_HOST=smtp.Keshavnest.com
+   export MAIL_HOST=smtp.tribeone.com
    export MAIL_PORT=587
-   export MAIL_USERNAME=noreply@Keshavnest.com
+   export MAIL_USERNAME=noreply@tribeone.com
    export GRAFANA_ADMIN_USER=admin
    ```
 
@@ -233,17 +196,17 @@ production.
 2. **Verify all services**
    ```bash
    docker-compose -f docker-compose.prod.yml ps
-   curl -f https://api.Keshavnest.com/actuator/health
+   curl -f https://api.tribeone.com/actuator/health
    ```
 
 ### Production Services
 
-- **Application**: https://api.Keshavnest.com
+- **Application**: https://api.tribeone.com
 - **Load Balancer**: Nginx with SSL termination
 - **Database**: MySQL Master-Replica setup
 - **Caching**: Redis Master-Replica setup
-- **Monitoring**: https://monitoring.Keshavnest.com
-- **Logs**: https://logs.Keshavnest.com (Kibana)
+- **Monitoring**: https://monitoring.tribeone.com
+- **Logs**: https://logs.tribeone.com (Kibana)
 
 ## Environment Variables
 
@@ -254,7 +217,7 @@ production.
 | `SPRING_PROFILES_ACTIVE` | Active profile | `dev` | `staging` | `prod` |
 | `DB_HOST` | Database host | `localhost` | `mysql-staging` | `mysql-prod-primary` |
 | `DB_PORT` | Database port | `3306` | `3306` | `3306` |
-| `DB_NAME` | Database name | `Keshavnest_dev` | `Keshavnest_staging` | `Keshavnest_prod` |
+| `DB_NAME` | Database name | `tribeone_dev` | `tribeone_staging` | `tribeone_prod` |
 | `REDIS_HOST` | Redis host | `localhost` | `redis-staging` | `redis-prod-master` |
 | `JWT_SECRET_KEY` | JWT signing key | Simple key | Strong key | Very strong key |
 
@@ -314,9 +277,9 @@ docker-compose -f docker-compose.prod.yml logs -f app-prod-1 app-prod-2
 
 ```sql
 -- Create development database
-CREATE DATABASE Keshavnest_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE tribeone_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'dev_user'@'%' IDENTIFIED BY 'dev_password';
-GRANT ALL PRIVILEGES ON Keshavnest_dev.* TO 'dev_user'@'%';
+GRANT ALL PRIVILEGES ON tribeone_dev.* TO 'dev_user'@'%';
 FLUSH PRIVILEGES;
 ```
 
@@ -407,7 +370,7 @@ SHOW SLAVE STATUS\G
    docker-compose logs mysql-dev
    
    # Test connection
-   mysql -h localhost -u dev_user -p Keshavnest_dev
+   mysql -h localhost -u dev_user -p tribeone_dev
    ```
 
 2. **Redis Connection Failed**
@@ -495,10 +458,10 @@ redis-cli info stats
 
 ```bash
 # Development
-mysqldump -u dev_user -p Keshavnest_dev > backup_dev.sql
+mysqldump -u dev_user -p tribeone_dev > backup_dev.sql
 
 # Production
-mysqldump -u prod_user -p --single-transaction --routines --triggers Keshavnest_prod > backup_prod.sql
+mysqldump -u prod_user -p --single-transaction --routines --triggers tribeone_prod > backup_prod.sql
 ```
 
 ### Redis Backup
