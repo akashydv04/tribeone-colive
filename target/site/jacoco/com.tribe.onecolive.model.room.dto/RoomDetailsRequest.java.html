@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoomDetailsRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.room.dto</a> &gt; <span class="el_source">RoomDetailsRequest.java</span></div><h1>RoomDetailsRequest.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.room.dto;
+
+import com.tribe.onecolive.model.room.RoomType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+public class RoomDetailsRequest {
+
+  @NotNull(message = &quot;Room number is required&quot;) @Size(min = 1, max = 10, message = &quot;Room number must be between 1 and 10 characters&quot;)
+  private String roomNumber;
+
+  @NotNull(message = &quot;Room type is required&quot;) private RoomType roomType;
+
+  @Positive(message = &quot;Rent amount must be positive&quot;) private Double rentAmount;
+
+  @Size(max = 500, message = &quot;Room description cannot exceed 500 characters&quot;)
+  private String roomDescription;
+
+<span class="nc" id="L20">  public RoomDetailsRequest() {}</span>
+
+<span class="nc" id="L22">  public RoomDetailsRequest(</span>
+      String roomNumber, RoomType roomType, Double rentAmount, String roomDescription) {
+<span class="nc" id="L24">    this.roomNumber = roomNumber;</span>
+<span class="nc" id="L25">    this.roomType = roomType;</span>
+<span class="nc" id="L26">    this.rentAmount = rentAmount;</span>
+<span class="nc" id="L27">    this.roomDescription = roomDescription;</span>
+<span class="nc" id="L28">  }</span>
+
+  // Getters and Setters
+  public String getRoomNumber() {
+<span class="nc" id="L32">    return roomNumber;</span>
+  }
+
+  public void setRoomNumber(String roomNumber) {
+<span class="nc" id="L36">    this.roomNumber = roomNumber;</span>
+<span class="nc" id="L37">  }</span>
+
+  public RoomType getRoomType() {
+<span class="nc" id="L40">    return roomType;</span>
+  }
+
+  public void setRoomType(RoomType roomType) {
+<span class="nc" id="L44">    this.roomType = roomType;</span>
+<span class="nc" id="L45">  }</span>
+
+  public Double getRentAmount() {
+<span class="nc" id="L48">    return rentAmount;</span>
+  }
+
+  public void setRentAmount(Double rentAmount) {
+<span class="nc" id="L52">    this.rentAmount = rentAmount;</span>
+<span class="nc" id="L53">  }</span>
+
+  public String getRoomDescription() {
+<span class="nc" id="L56">    return roomDescription;</span>
+  }
+
+  public void setRoomDescription(String roomDescription) {
+<span class="nc" id="L60">    this.roomDescription = roomDescription;</span>
+<span class="nc" id="L61">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

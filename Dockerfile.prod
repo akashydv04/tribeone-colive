@@ -1,0 +1,88 @@
+# Production Dockerfile with security and performance optimizations
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+
+# Set working directory
+WORKDIR /app
+
+# Copy pom.xml and download dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+
+# Copy source code
+COPY src ./src
+
+# Build the application with production profile
+RUN mvn clean package -DskipTests -Pprod
+
+# Production runtime stage
+FROM eclipse-temurin:17-jre
+
+# Install only essential packages
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Create app user with specific UID/GID
+RUN groupadd -r -g 1001 appuser && useradd -r -u 1001 -g appuser appuser
+
+# Set working directory
+WORKDIR /app
+
+# Copy jar from build stage
+COPY --from=build /app/target/*.jar app.jar
+
+# Create directories with proper permissions
+RUN mkdir -p /app/uploads /app/logs /app/temp && \
+    chown -R appuser:appuser /app && \
+    chmod 755 /app && \
+    chmod 750 /app/uploads /app/logs /app/temp
+
+# Remove unnecessary files and set immutable
+RUN find /app -name "*.tmp" -delete && \
+    find /app -name "*.log" -delete
+
+# Switch to non-root user
+USER appuser
+
+# Expose only necessary ports
+EXPOSE 8080 8081
+
+# Health check with timeout
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+  CMD curl -f http://localhost:8081/actuator/health || exit 1
+
+# Production JVM options with security and performance tuning
+ENV JAVA_OPTS="-server \
+    -Xms1g -Xmx2g \
+    -XX:+UseG1GC \
+    -XX:+UseContainerSupport \
+    -XX:MaxRAMPercentage=75.0 \
+    -XX:+HeapDumpOnOutOfMemoryError \
+    -XX:HeapDumpPath=/app/logs/ \
+    -XX:+ExitOnOutOfMemoryError \
+    -XX:+UnlockExperimentalVMOptions \
+    -XX:+UseCGroupMemoryLimitForHeap \
+    -Djava.security.egd=file:/dev/./urandom \
+    -Djava.awt.headless=true \
+    -Dfile.encoding=UTF-8 \
+    -Duser.timezone=UTC \
+    -Djava.net.preferIPv4Stack=true \
+    -Dsun.net.inetaddr.ttl=60 \
+    -Dcom.sun.management.jmxremote=false \
+    -XX:+DisableAttachMechanism"
+
+# Security options
+ENV SECURITY_OPTS="-Djava.security.manager=default \
+    -Djava.security.policy=/app/security.policy \
+    -Dcom.sun.management.jmxremote=false"
+
+# Labels for metadata
+LABEL maintainer="TribeOne Development Team" \
+      version="1.0.0" \
+      description="TribeOne Colive API - Production" \
+      org.opencontainers.image.source="https://github.com/Keshavnest/one-colive"
+
+# Run the application with security manager (commented out for now)
+# ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS $SECURITY_OPTS -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

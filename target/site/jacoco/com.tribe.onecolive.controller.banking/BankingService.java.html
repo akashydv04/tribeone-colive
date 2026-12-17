@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankingService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.banking</a> &gt; <span class="el_source">BankingService.java</span></div><h1>BankingService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.banking;
+
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.banking.AddBankRequest;
+import com.tribe.onecolive.model.banking.BankDetailsDB;
+import com.tribe.onecolive.model.banking.BankDetailsResponse;
+import com.tribe.onecolive.model.banking.BankDetailsResponse.BankDetails;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+<span class="nc" id="L14">public class BankingService {</span>
+
+  @Autowired private BankingRepository bankingRepository;
+
+  @Autowired private UserRepository userRepository;
+
+  public BankDetailsResponse addBankDetails(AddBankRequest bankDetailsRequest) {
+    try {
+      // Validate input
+<span class="nc bnc" id="L23" title="All 2 branches missed.">      if (bankDetailsRequest.getBankName() == null</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">          || bankDetailsRequest.getBankName().isEmpty()</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">          || bankDetailsRequest.getAccountNumber() == null</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">          || bankDetailsRequest.getAccountNumber().isEmpty()) {</span>
+<span class="nc" id="L27">        return new BankDetailsResponse(</span>
+<span class="nc" id="L28">            400, &quot;Bad Request&quot;, &quot;Bank name and account number must not be empty&quot;, null);</span>
+      }
+
+      // Check if bank details already exist
+<span class="nc" id="L32">      BankDetailsDB existingBankDetails =</span>
+<span class="nc" id="L33">          bankingRepository.findByAccountNumber(bankDetailsRequest.getAccountNumber());</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">      if (existingBankDetails != null) {</span>
+<span class="nc" id="L35">        return new BankDetailsResponse(409, &quot;Conflict&quot;, &quot;Bank details already exist&quot;, null);</span>
+      }
+
+<span class="nc" id="L38">      User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+      // Add new bank details
+<span class="nc" id="L40">      BankDetailsDB newBankDetails =</span>
+<span class="nc" id="L41">          new BankDetailsDB(</span>
+<span class="nc" id="L42">              bankDetailsRequest.getBankName(),</span>
+<span class="nc" id="L43">              bankDetailsRequest.getAccountNumber(),</span>
+<span class="nc" id="L44">              bankDetailsRequest.getIfscCode(),</span>
+<span class="nc" id="L45">              user);</span>
+
+<span class="nc" id="L47">      bankingRepository.save(newBankDetails);</span>
+
+<span class="nc" id="L49">      BankDetails bankDetails =</span>
+<span class="nc" id="L50">          new BankDetails(</span>
+<span class="nc" id="L51">              newBankDetails.getBankName(),</span>
+<span class="nc" id="L52">              newBankDetails.getAccountNumber(),</span>
+<span class="nc" id="L53">              newBankDetails.getIfscCode());</span>
+
+<span class="nc" id="L55">      return new BankDetailsResponse(</span>
+<span class="nc" id="L56">          201, &quot;Created&quot;, &quot;Bank details added successfully&quot;, bankDetails);</span>
+<span class="nc" id="L57">    } catch (Exception e) {</span>
+<span class="nc" id="L58">      return new BankDetailsResponse(</span>
+<span class="nc" id="L59">          500, &quot;Internal Server Error&quot;, &quot;An error occurred while processing the request&quot;, null);</span>
+    }
+  }
+
+  public BankDetailsResponse getBankDetailsForCurrentUser() {
+    try {
+<span class="nc" id="L65">      User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc" id="L66">      BankDetailsDB bankDetailsDB = bankingRepository.findByOwnerUser(user);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">      if (bankDetailsDB == null) {</span>
+<span class="nc" id="L68">        return new BankDetailsResponse(</span>
+<span class="nc" id="L69">            404, &quot;Not Found&quot;, &quot;No bank details found for the current user&quot;, null);</span>
+      }
+
+<span class="nc" id="L72">      BankDetails bankDetails =</span>
+<span class="nc" id="L73">          new BankDetails(</span>
+<span class="nc" id="L74">              bankDetailsDB.getBankName(),</span>
+<span class="nc" id="L75">              bankDetailsDB.getAccountNumber(),</span>
+<span class="nc" id="L76">              bankDetailsDB.getIfscCode());</span>
+
+<span class="nc" id="L78">      return new BankDetailsResponse(200, &quot;OK&quot;, &quot;Bank details retrieved successfully&quot;, bankDetails);</span>
+<span class="nc" id="L79">    } catch (Exception e) {</span>
+<span class="nc" id="L80">      return new BankDetailsResponse(</span>
+<span class="nc" id="L81">          500, &quot;Internal Server Error&quot;, &quot;An error occurred while processing the request&quot;, null);</span>
+    }
+  }
+
+  public BankDetailsResponse editBankDetails(AddBankRequest bankDetailsRequest) {
+    try {
+      // Validate input
+<span class="nc bnc" id="L88" title="All 2 branches missed.">      if (bankDetailsRequest.getBankName() == null</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">          || bankDetailsRequest.getBankName().isEmpty()</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">          || bankDetailsRequest.getAccountNumber() == null</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">          || bankDetailsRequest.getAccountNumber().isEmpty()) {</span>
+<span class="nc" id="L92">        return new BankDetailsResponse(</span>
+<span class="nc" id="L93">            400, &quot;Bad Request&quot;, &quot;Bank name and account number must not be empty&quot;, null);</span>
+      }
+
+<span class="nc" id="L96">      User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc" id="L97">      BankDetailsDB existingBankDetails = bankingRepository.findByOwnerUser(user);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">      if (existingBankDetails == null) {</span>
+<span class="nc" id="L99">        return new BankDetailsResponse(</span>
+<span class="nc" id="L100">            404, &quot;Not Found&quot;, &quot;No bank details found for the current user&quot;, null);</span>
+      }
+
+<span class="nc" id="L103">      existingBankDetails.setBankName(bankDetailsRequest.getBankName());</span>
+<span class="nc" id="L104">      existingBankDetails.setAccountNumber(bankDetailsRequest.getAccountNumber());</span>
+<span class="nc" id="L105">      existingBankDetails.setIfscCode(bankDetailsRequest.getIfscCode());</span>
+<span class="nc" id="L106">      bankingRepository.save(existingBankDetails);</span>
+
+<span class="nc" id="L108">      BankDetails bankDetails =</span>
+<span class="nc" id="L109">          new BankDetails(</span>
+<span class="nc" id="L110">              existingBankDetails.getBankName(),</span>
+<span class="nc" id="L111">              existingBankDetails.getAccountNumber(),</span>
+<span class="nc" id="L112">              existingBankDetails.getIfscCode());</span>
+
+<span class="nc" id="L114">      return new BankDetailsResponse(200, &quot;OK&quot;, &quot;Bank details updated successfully&quot;, bankDetails);</span>
+<span class="nc" id="L115">    } catch (Exception e) {</span>
+<span class="nc" id="L116">      return new BankDetailsResponse(</span>
+<span class="nc" id="L117">          500, &quot;Internal Server Error&quot;, &quot;An error occurred while processing the request&quot;, null);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

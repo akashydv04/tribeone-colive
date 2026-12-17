@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankingController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.banking</a> &gt; <span class="el_source">BankingController.java</span></div><h1>BankingController.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.banking;
+
+import com.tribe.onecolive.model.banking.AddBankRequest;
+import com.tribe.onecolive.model.banking.BankDetailsResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@Tag(name = &quot;Banking&quot;, description = &quot;Bank account management endpoints&quot;)
+@RestController
+@RequestMapping(&quot;/api/bank&quot;)
+<span class="nc" id="L18">public class BankingController {</span>
+
+  @Autowired private BankingService bankingService;
+
+  @Operation(
+      summary = &quot;Add bank details&quot;,
+      description = &quot;Add bank account details for the current user&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Bank details added successfully&quot;,
+            content =
+                @Content(
+                    mediaType = &quot;application/json&quot;,
+                    schema = @Schema(implementation = BankDetailsResponse.class))),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid bank details&quot;)
+      })
+  @PostMapping(&quot;/add&quot;)
+  public ResponseEntity&lt;BankDetailsResponse&gt; addBankDetails(
+      @RequestBody AddBankRequest bankDetails) {
+<span class="nc" id="L39">    BankDetailsResponse bDetails = bankingService.addBankDetails(bankDetails);</span>
+<span class="nc" id="L40">    return ResponseEntity.ok(bDetails);</span>
+  }
+
+  @Operation(
+      summary = &quot;Get bank details&quot;,
+      description = &quot;Retrieve bank account details for the current user&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Bank details retrieved successfully&quot;,
+            content =
+                @Content(
+                    mediaType = &quot;application/json&quot;,
+                    schema = @Schema(implementation = BankDetailsResponse.class))),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Bank details not found&quot;)
+      })
+  @GetMapping(&quot;/details&quot;)
+  public ResponseEntity&lt;BankDetailsResponse&gt; getBankDetailsForCurrentUser() {
+<span class="nc" id="L59">    BankDetailsResponse bDetails = bankingService.getBankDetailsForCurrentUser();</span>
+<span class="nc" id="L60">    return ResponseEntity.status(bDetails.getStatusCode()).body(bDetails);</span>
+  }
+
+  @Operation(
+      summary = &quot;Edit bank details&quot;,
+      description = &quot;Update bank account details for the current user&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Bank details updated successfully&quot;,
+            content =
+                @Content(
+                    mediaType = &quot;application/json&quot;,
+                    schema = @Schema(implementation = BankDetailsResponse.class))),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid bank details&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Bank details not found&quot;)
+      })
+  @PutMapping(&quot;/edit&quot;)
+  public ResponseEntity&lt;BankDetailsResponse&gt; editBankDetails(
+      @RequestBody AddBankRequest bankDetails) {
+<span class="nc" id="L81">    BankDetailsResponse bDetails = bankingService.editBankDetails(bankDetails);</span>
+<span class="nc" id="L82">    return ResponseEntity.status(bDetails.getStatusCode()).body(bDetails);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

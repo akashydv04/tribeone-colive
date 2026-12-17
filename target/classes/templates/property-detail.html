@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Private Room in Koramangala - TribeOne</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/property-detail.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 2L3 9L16 16L29 9L16 2Z" fill="#FF5A5F"/>
+                        <path d="M3 23L16 30L29 23V9L16 16L3 9V23Z" fill="#FF5A5F"/>
+                    </svg>
+                    <span class="logo-text">TribeOne</span>
+                </a>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="/host" class="host-link">Become a host</a>
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-bars"></i>
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="/login">Log in</a>
+                        <a href="/signup">Sign up</a>
+                        <hr>
+                        <a href="/host">Host your space</a>
+                        <a href="/help">Help</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb-list">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/properties">Properties</a></li>
+                    <li><a href="/properties?location=bangalore">Bangalore</a></li>
+                    <li aria-current="page">Modern Private Room in Koramangala</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Property Header -->
+            <div class="property-header">
+                <div class="property-title">
+                    <h1>Modern Private Room in Koramangala</h1>
+                    <div class="property-meta">
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <span class="rating-value">4.8</span>
+                            <span class="review-count">(124 reviews)</span>
+                        </div>
+                        <span class="separator">•</span>
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Koramangala, Bangalore, India</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="property-actions">
+                    <button class="action-btn" id="shareBtn">
+                        <i class="fas fa-share"></i>
+                        Share
+                    </button>
+                    <button class="action-btn" id="saveBtn">
+                        <i class="far fa-heart"></i>
+                        Save
+                    </button>
+                </div>
+            </div>
+
+            <!-- Property Images -->
+            <div class="property-images">
+                <div class="main-image">
+                    <img src="/images/property1.jpg" alt="Main property image" id="mainImage" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDYwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yNDAgMTYwSDM2MFYyNDBIMjQwVjE2MFoiIGZpbGw9IiNEREREREQiLz4KPC9zdmc+'">
+                    <button class="gallery-btn" onclick="openGallery()">
+                        <i class="fas fa-th"></i>
+                        Show all photos
+                    </button>
+                </div>
+                
+                <div class="thumbnail-grid">
+                    <img src="/images/property2.jpg" alt="Property image 2" onclick="changeMainImage(this.src)" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0xMjAgODBIMTgwVjEyMEgxMjBWODBaIiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                    <img src="/images/property3.jpg" alt="Property image 3" onclick="changeMainImage(this.src)" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0xMjAgODBIMTgwVjEyMEgxMjBWODBaIiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                    <img src="/images/property4.jpg" alt="Property image 4" onclick="changeMainImage(this.src)" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0xMjAgODBIMTgwVjEyMEgxMjBWODBaIiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                    <div class="more-photos" onclick="openGallery()">
+                        <span>+5 more</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Content -->
+            <div class="property-content">
+                <div class="property-main">
+                    <!-- Property Info -->
+                    <div class="property-info">
+                        <div class="host-info">
+                            <div class="host-avatar">
+                                <img src="/images/host-avatar.jpg" alt="Host avatar" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMzAiIGZpbGw9IiNGNUY1RjUiLz4KPGNpcmNsZSBjeD0iMzAiIGN5PSIyNSIgcj0iMTAiIGZpbGw9IiNEREREREQiLz4KPHBhdGggZD0iTTEwIDUwQzEwIDQwIDIwIDM1IDMwIDM1UzUwIDQwIDUwIDUwIiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                                <div class="superhost-badge">Superhost</div>
+                            </div>
+                            <div class="host-details">
+                                <h2>Private room hosted by Rajesh</h2>
+                                <p class="host-stats">2 guests • 1 bedroom • 1 bed • 1 shared bathroom</p>
+                            </div>
+                        </div>
+
+                        <div class="property-highlights">
+                            <div class="highlight">
+                                <i class="fas fa-medal"></i>
+                                <div>
+                                    <h4>Rajesh is a Superhost</h4>
+                                    <p>Superhosts are experienced, highly rated hosts who are committed to providing great stays for guests.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="highlight">
+                                <i class="fas fa-key"></i>
+                                <div>
+                                    <h4>Self check-in</h4>
+                                    <p>Check yourself in with the keypad.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="highlight">
+                                <i class="fas fa-calendar-check"></i>
+                                <div>
+                                    <h4>Free cancellation before 48 hours</h4>
+                                    <p>Get a full refund if you change your mind.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="property-description">
+                            <h3>About this space</h3>
+                            <p>Welcome to our modern and comfortable private room in the heart of Koramangala! This beautifully furnished space offers everything you need for a perfect stay in Bangalore.</p>
+                            
+                            <p>The room features a comfortable queen-size bed, a dedicated workspace, ample storage, and large windows that fill the space with natural light. You'll have access to a fully equipped kitchen, high-speed WiFi, and all modern amenities.</p>
+                            
+                            <p>Located in one of Bangalore's most vibrant neighborhoods, you'll be just minutes away from top restaurants, cafes, shopping centers, and tech parks. The area is well-connected with easy access to public transportation.</p>
+                            
+                            <button class="show-more-btn" id="showMoreBtn">Show more</button>
+                        </div>
+                    </div>
+
+                    <!-- Amenities -->
+                    <div class="amenities-section">
+                        <h3>What this place offers</h3>
+                        <div class="amenities-grid">
+                            <div class="amenity-item">
+                                <i class="fas fa-wifi"></i>
+                                <span>WiFi</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-utensils"></i>
+                                <span>Kitchen</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-tshirt"></i>
+                                <span>Washer</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-snowflake"></i>
+                                <span>Air conditioning</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-tv"></i>
+                                <span>TV</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-car"></i>
+                                <span>Free parking</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-dumbbell"></i>
+                                <span>Gym</span>
+                            </div>
+                            <div class="amenity-item">
+                                <i class="fas fa-swimming-pool"></i>
+                                <span>Pool</span>
+                            </div>
+                        </div>
+                        <button class="show-all-amenities-btn">Show all 15 amenities</button>
+                    </div>
+
+                    <!-- Reviews -->
+                    <div class="reviews-section">
+                        <div class="reviews-header">
+                            <h3>
+                                <i class="fas fa-star"></i>
+                                4.8 • 124 reviews
+                            </h3>
+                        </div>
+                        
+                        <div class="reviews-summary">
+                            <div class="review-category">
+                                <span>Cleanliness</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 96%"></div>
+                                </div>
+                                <span>4.8</span>
+                            </div>
+                            <div class="review-category">
+                                <span>Communication</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 94%"></div>
+                                </div>
+                                <span>4.7</span>
+                            </div>
+                            <div class="review-category">
+                                <span>Check-in</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 98%"></div>
+                                </div>
+                                <span>4.9</span>
+                            </div>
+                            <div class="review-category">
+                                <span>Accuracy</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 92%"></div>
+                                </div>
+                                <span>4.6</span>
+                            </div>
+                            <div class="review-category">
+                                <span>Location</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 100%"></div>
+                                </div>
+                                <span>5.0</span>
+                            </div>
+                            <div class="review-category">
+                                <span>Value</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 90%"></div>
+                                </div>
+                                <span>4.5</span>
+                            </div>
+                        </div>
+                        
+                        <div class="reviews-list">
+                            <div class="review-item">
+                                <div class="reviewer-info">
+                                    <img src="/images/reviewer1.jpg" alt="Reviewer" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNGNUY1RjUiLz4KPGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0RERERERCIvPgo8cGF0aCBkPSJNNiAzNEM2IDI4IDEyIDI0IDIwIDI0UzM0IDI4IDM0IDM0IiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                                    <div>
+                                        <h4>Priya</h4>
+                                        <p>March 2024</p>
+                                    </div>
+                                </div>
+                                <p class="review-text">Amazing place! Rajesh was very responsive and the room was exactly as described. The location is perfect - walking distance to so many great restaurants and cafes. Highly recommend!</p>
+                            </div>
+                            
+                            <div class="review-item">
+                                <div class="reviewer-info">
+                                    <img src="/images/reviewer2.jpg" alt="Reviewer" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNGNUY1RjUiLz4KPGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0RERERERCIvPgo8cGF0aCBkPSJNNiAzNEM2IDI4IDEyIDI0IDIwIDI0UzM0IDI4IDM0IDM0IiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                                    <div>
+                                        <h4>Arjun</h4>
+                                        <p>February 2024</p>
+                                    </div>
+                                </div>
+                                <p class="review-text">Great stay! The room was clean, comfortable, and had everything I needed. The WiFi was fast, perfect for working remotely. Will definitely book again!</p>
+                            </div>
+                        </div>
+                        
+                        <button class="show-all-reviews-btn">Show all 124 reviews</button>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="location-section">
+                        <h3>Where you'll be</h3>
+                        <div class="location-map">
+                            <div class="map-placeholder">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <p>Interactive map would be displayed here</p>
+                            </div>
+                        </div>
+                        <div class="location-info">
+                            <h4>Koramangala, Bangalore, India</h4>
+                            <p>Koramangala is one of Bangalore's most happening neighborhoods, known for its vibrant startup ecosystem, excellent restaurants, and bustling nightlife. The area is home to many tech companies and offers great connectivity to other parts of the city.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Card -->
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <div class="price">
+                            <span class="amount">₹25,000</span>
+                            <span class="period">/month</span>
+                        </div>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <span>4.8</span>
+                            <span class="review-count">(124)</span>
+                        </div>
+                    </div>
+                    
+                    <form class="booking-form" id="bookingForm">
+                        <div class="date-inputs">
+                            <div class="date-input">
+                                <label>Move-in date</label>
+                                <input type="date" id="moveInDate" required>
+                            </div>
+                            <div class="date-input">
+                                <label>Move-out date</label>
+                                <input type="date" id="moveOutDate" required>
+                            </div>
+                        </div>
+                        
+                        <div class="guests-input">
+                            <label>Guests</label>
+                            <select id="guests" required>
+                                <option value="1">1 guest</option>
+                                <option value="2">2 guests</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="book-btn">
+                            <span class="btn-text">Reserve</span>
+                            <span class="btn-spinner" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+                        
+                        <p class="booking-note">You won't be charged yet</p>
+                    </form>
+                    
+                    <div class="price-breakdown">
+                        <div class="price-item">
+                            <span>₹25,000 x 1 month</span>
+                            <span>₹25,000</span>
+                        </div>
+                        <div class="price-item">
+                            <span>Security deposit</span>
+                            <span>₹10,000</span>
+                        </div>
+                        <div class="price-item">
+                            <span>Service fee</span>
+                            <span>₹2,500</span>
+                        </div>
+                        <hr>
+                        <div class="price-total">
+                            <span>Total</span>
+                            <span>₹37,500</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="/help">Help Center</a></li>
+                        <li><a href="/safety">Safety information</a></li>
+                        <li><a href="/cancellation">Cancellation options</a></li>
+                        <li><a href="/contact">Contact us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="/host">Become a host</a></li>
+                        <li><a href="/events">Community events</a></li>
+                        <li><a href="/blog">TribeOne blog</a></li>
+                        <li><a href="/referrals">Refer friends</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>TribeOne</h4>
+                    <ul>
+                        <li><a href="/about">About us</a></li>
+                        <li><a href="/careers">Careers</a></li>
+                        <li><a href="/press">Press</a></li>
+                        <li><a href="/investors">Investors</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-legal">
+                    <p>&copy; 2024 TribeOne, Inc. All rights reserved.</p>
+                    <div class="legal-links">
+                        <a href="/privacy">Privacy</a>
+                        <a href="/terms">Terms</a>
+                        <a href="/sitemap">Sitemap</a>
+                    </div>
+                </div>
+                
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/property-detail.js"></script>
+</body>
+</html>

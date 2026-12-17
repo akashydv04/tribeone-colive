@@ -1,0 +1,40 @@
+# Use OpenJDK 17 as base image for testing
+FROM eclipse-temurin:17-jdk
+
+# Install Maven and other necessary tools
+RUN apt-get update && apt-get install -y \
+    maven \
+    curl \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy Maven configuration files
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw .
+COPY mvnw.cmd .
+
+# Make mvnw executable
+RUN chmod +x mvnw
+
+# Download dependencies (this layer will be cached if pom.xml doesn't change)
+RUN mvn dependency:go-offline -B
+
+# Copy source code
+COPY src ./src
+
+# Create directories for test reports
+RUN mkdir -p target/surefire-reports target/failsafe-reports target/site/jacoco
+
+# Set environment variables for testing
+ENV SPRING_PROFILES_ACTIVE=test
+ENV MAVEN_OPTS="-Xmx1024m"
+
+# Expose port for potential test server
+EXPOSE 8080
+
+# Default command to run tests
+CMD ["mvn", "clean", "test", "-Dspring.profiles.active=test"]

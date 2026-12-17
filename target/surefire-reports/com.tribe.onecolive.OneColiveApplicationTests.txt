@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tribe.onecolive.OneColiveApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.100 s -- in com.tribe.onecolive.OneColiveApplicationTests

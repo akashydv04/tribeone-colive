@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PropertyItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.model.property</a> &gt; <span class="el_source">PropertyItem.java</span></div><h1>PropertyItem.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.model.property;
+
+public class PropertyItem {
+  private Long propertyId;
+  private String propertyName;
+  private String propertyAddress;
+  private String propertyDescription;
+  private String noOfRooms;
+  private String propertyType;
+  private String pricePerRooms;
+
+<span class="nc" id="L12">  public PropertyItem() {}</span>
+
+<span class="nc" id="L14">  public PropertyItem(</span>
+      Long propertyId,
+      String propertyName,
+      String propertyAddress,
+      String propertyDescription,
+      String noOfRooms,
+      String propertyType,
+      String pricePerRooms) {
+<span class="nc" id="L22">    this.propertyId = propertyId;</span>
+<span class="nc" id="L23">    this.propertyName = propertyName;</span>
+<span class="nc" id="L24">    this.propertyAddress = propertyAddress;</span>
+<span class="nc" id="L25">    this.propertyDescription = propertyDescription;</span>
+<span class="nc" id="L26">    this.noOfRooms = noOfRooms;</span>
+<span class="nc" id="L27">    this.propertyType = propertyType;</span>
+<span class="nc" id="L28">    this.pricePerRooms = pricePerRooms;</span>
+<span class="nc" id="L29">  }</span>
+
+  // Getters and Setters
+  public Long getPropertyId() {
+<span class="nc" id="L33">    return propertyId;</span>
+  }
+
+  public void setPropertyId(Long propertyId) {
+<span class="nc" id="L37">    this.propertyId = propertyId;</span>
+<span class="nc" id="L38">  }</span>
+
+  public String getPropertyName() {
+<span class="nc" id="L41">    return propertyName;</span>
+  }
+
+  public void setPropertyName(String propertyName) {
+<span class="nc" id="L45">    this.propertyName = propertyName;</span>
+<span class="nc" id="L46">  }</span>
+
+  public String getPropertyAddress() {
+<span class="nc" id="L49">    return propertyAddress;</span>
+  }
+
+  public void setPropertyAddress(String propertyAddress) {
+<span class="nc" id="L53">    this.propertyAddress = propertyAddress;</span>
+<span class="nc" id="L54">  }</span>
+
+  public String getPropertyDescription() {
+<span class="nc" id="L57">    return propertyDescription;</span>
+  }
+
+  public void setPropertyDescription(String propertyDescription) {
+<span class="nc" id="L61">    this.propertyDescription = propertyDescription;</span>
+<span class="nc" id="L62">  }</span>
+
+  public String getNoOfRooms() {
+<span class="nc bnc" id="L65" title="All 2 branches missed.">    return noOfRooms == null ? &quot;0&quot; : noOfRooms;</span>
+  }
+
+  public void setNoOfRooms(String noOfRooms) {
+<span class="nc" id="L69">    this.noOfRooms = noOfRooms;</span>
+<span class="nc" id="L70">  }</span>
+
+  public String getPropertyType() {
+<span class="nc" id="L73">    return propertyType;</span>
+  }
+
+  public void setPropertyType(String propertyType) {
+<span class="nc" id="L77">    this.propertyType = propertyType;</span>
+<span class="nc" id="L78">  }</span>
+
+  public String getPricePerRooms() {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">    return pricePerRooms == null ? &quot;0&quot; : pricePerRooms;</span>
+  }
+
+  public void setPricePerRooms(String pricePerRooms) {
+<span class="nc" id="L85">    this.pricePerRooms = pricePerRooms;</span>
+<span class="nc" id="L86">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

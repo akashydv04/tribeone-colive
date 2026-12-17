@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Upload and Preview Images</title>
+  </head>
+  <body>
+    <h2>Upload an Image</h2>
+    <form id="uploadForm">
+      <input type="file" id="file" name="file" />
+      <button type="submit">Upload</button>
+    </form>
+
+    <p id="response"></p>
+    <img
+      id="preview"
+      src=""
+      style="display: none; width: 300px; margin-top: 10px"
+    />
+
+    <h2>All Uploaded Images</h2>
+    <button id="getAllImages">Get All Images</button>
+    <div
+      id="imageGallery"
+      style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px"
+    ></div>
+
+    <script>
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          let fileInput = document.getElementById("file").files[0];
+
+          if (!fileInput) {
+            alert("Please select an image to upload.");
+            return;
+          }
+
+          let formData = new FormData();
+          formData.append("file", fileInput);
+
+          fetch("/upload", {
+            method: "POST",
+            body: formData,
+          })
+            .then((response) => {
+              if (response.ok) {
+                return response.text();
+              } else {
+                throw new Error("Upload failed");
+              }
+            })
+            .then((data) => {
+              document.getElementById("response").innerText =
+                "Uploaded successfully!";
+              let fileName = fileInput.name;
+              let imageUrl = `/upload/${fileName}`;
+              document.getElementById("preview").src = imageUrl;
+              document.getElementById("preview").style.display = "block";
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              document.getElementById("response").innerText = "Upload failed!";
+            });
+        });
+
+      document
+        .getElementById("getAllImages")
+        .addEventListener("click", function () {
+          fetch("/upload/all")
+            .then((response) => response.json())
+            .then((data) => {
+              let gallery = document.getElementById("imageGallery");
+              gallery.innerHTML = ""; // Clear previous images
+              data.forEach((fileName) => {
+                let img = document.createElement("img");
+                img.src = `/upload/${fileName}`;
+                img.style.width = "150px";
+                img.style.height = "auto";
+                img.style.border = "1px solid #ccc";
+                img.style.padding = "5px";
+                gallery.appendChild(img);
+              });
+            })
+            .catch((error) => console.error("Error:", error));
+        });
+    </script>
+  </body>
+</html>

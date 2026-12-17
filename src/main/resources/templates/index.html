@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TribeOne Colive - Find Your Perfect Shared Living Space</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 2L3 9L16 16L29 9L16 2Z" fill="#FF5A5F"/>
+                        <path d="M3 23L16 30L29 23V9L16 16L3 9V23Z" fill="#FF5A5F"/>
+                    </svg>
+                    <span class="logo-text">TribeOne</span>
+                </a>
+            </div>
+            
+            <div class="nav-search">
+                <div class="search-bar">
+                    <div class="search-item">
+                        <label>Location</label>
+                        <input type="text" placeholder="Where are you going?">
+                    </div>
+                    <div class="search-divider"></div>
+                    <div class="search-item">
+                        <label>Move-in</label>
+                        <input type="date" placeholder="Add dates">
+                    </div>
+                    <div class="search-divider"></div>
+                    <div class="search-item">
+                        <label>Duration</label>
+                        <select>
+                            <option>1 month</option>
+                            <option>3 months</option>
+                            <option>6 months</option>
+                            <option>12 months</option>
+                        </select>
+                    </div>
+                    <button class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="/host" class="host-link">Become a host</a>
+                <div class="user-menu">
+                    <button class="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="/login">Log in</a>
+                        <a href="/signup">Sign up</a>
+                        <hr>
+                        <a href="/host">Host your space</a>
+                        <a href="/help">Help</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find your perfect shared living space</h1>
+            <p>Discover amazing coliving spaces, connect with like-minded people, and make your next move seamless.</p>
+            
+            <div class="hero-search">
+                <div class="search-container">
+                    <div class="search-field">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input type="text" placeholder="Where do you want to live?">
+                    </div>
+                    <button class="search-button">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hero-image">
+            <img src="/images/hero-coliving.jpg" alt="Modern coliving space" onerror="this.style.display='none'">
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2>Why choose TribeOne Colive?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3>Premium Spaces</h3>
+                    <p>Fully furnished, modern coliving spaces with all amenities included.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community First</h3>
+                    <p>Connect with like-minded individuals and build lasting friendships.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Safe</h3>
+                    <p>Verified hosts and tenants with 24/7 support and security.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>Flexible Terms</h3>
+                    <p>Short-term and long-term stays with flexible booking options.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Destinations -->
+    <section class="destinations">
+        <div class="container">
+            <h2>Popular destinations</h2>
+            <div class="destinations-grid">
+                <div class="destination-card">
+                    <img src="/images/bangalore.jpg" alt="Bangalore" onerror="this.style.display='none'">
+                    <div class="destination-info">
+                        <h3>Bangalore</h3>
+                        <p>Tech hub with vibrant culture</p>
+                        <span class="price">From ₹15,000/month</span>
+                    </div>
+                </div>
+                
+                <div class="destination-card">
+                    <img src="/images/mumbai.jpg" alt="Mumbai" onerror="this.style.display='none'">
+                    <div class="destination-info">
+                        <h3>Mumbai</h3>
+                        <p>Financial capital of India</p>
+                        <span class="price">From ₹20,000/month</span>
+                    </div>
+                </div>
+                
+                <div class="destination-card">
+                    <img src="/images/delhi.jpg" alt="Delhi" onerror="this.style.display='none'">
+                    <div class="destination-info">
+                        <h3>Delhi</h3>
+                        <p>Capital city with rich history</p>
+                        <span class="price">From ₹18,000/month</span>
+                    </div>
+                </div>
+                
+                <div class="destination-card">
+                    <img src="/images/pune.jpg" alt="Pune" onerror="this.style.display='none'">
+                    <div class="destination-info">
+                        <h3>Pune</h3>
+                        <p>Educational and IT hub</p>
+                        <span class="price">From ₹12,000/month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to find your perfect coliving space?</h2>
+                <p>Join thousands of happy residents who found their ideal home through TribeOne.</p>
+                <div class="cta-buttons">
+                    <a href="/search" class="btn btn-primary">Start searching</a>
+                    <a href="/host" class="btn btn-secondary">List your space</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>TribeOne</h4>
+                    <ul>
+                        <li><a href="/about">About us</a></li>
+                        <li><a href="/careers">Careers</a></li>
+                        <li><a href="/press">Press</a></li>
+                        <li><a href="/blog">Blog</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="/diversity">Diversity & Belonging</a></li>
+                        <li><a href="/accessibility">Accessibility</a></li>
+                        <li><a href="/associates">TribeOne Associates</a></li>
+                        <li><a href="/frontline">Frontline Stays</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Host</h4>
+                    <ul>
+                        <li><a href="/host">Host your space</a></li>
+                        <li><a href="/responsible-hosting">Responsible hosting</a></li>
+                        <li><a href="/resource-center">Resource Center</a></li>
+                        <li><a href="/community-center">Community Center</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="/help">Help Center</a></li>
+                        <li><a href="/safety">Safety information</a></li>
+                        <li><a href="/cancellation">Cancellation options</a></li>
+                        <li><a href="/contact">Contact us</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-legal">
+                    <span>© 2024 TribeOne, Inc.</span>
+                    <a href="/privacy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                    <a href="/sitemap">Sitemap</a>
+                </div>
+                
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TribeOne</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 2L3 9L16 16L29 9L16 2Z" fill="#FF5A5F"/>
+                        <path d="M3 23L16 30L29 23V9L16 16L3 9V23Z" fill="#FF5A5F"/>
+                    </svg>
+                    <span class="logo-text">TribeOne</span>
+                </a>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="/host" class="host-link">Become a host</a>
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-bars"></i>
+                        <div class="user-avatar">
+                            <img src="/images/user-avatar.jpg" alt="User" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNGNUY1RjUiLz4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxMiIgcj0iNSIgZmlsbD0iI0RERERERCIvPgo8cGF0aCBkPSJNNSAyN0M1IDIyIDEwIDE4IDE2IDE4UzI3IDIyIDI3IDI3IiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                        </div>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-info">
+                            <img src="/images/user-avatar.jpg" alt="User" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNGNUY1RjUiLz4KPGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0RERERERCIvPgo8cGF0aCBkPSJNNiAzNEM2IDI4IDEyIDI0IDIwIDI0UzM0IDI4IDM0IDM0IiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                            <div>
+                                <h4>Priya Sharma</h4>
+                                <p>priya.sharma@email.com</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <a href="/dashboard">Dashboard</a>
+                        <a href="/profile">Profile</a>
+                        <a href="/bookings">My Bookings</a>
+                        <a href="/properties">My Properties</a>
+                        <hr>
+                        <a href="/host">Host your space</a>
+                        <a href="/help">Help</a>
+                        <a href="/logout">Log out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <div class="welcome-section">
+                    <h1>Welcome back, Priya!</h1>
+                    <p>Manage your bookings, properties, and account settings</p>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="action-btn primary" onclick="window.location.href='/properties'">
+                        <i class="fas fa-search"></i>
+                        Find a place
+                    </button>
+                    <button class="action-btn secondary" onclick="window.location.href='/host'">
+                        <i class="fas fa-plus"></i>
+                        List your space
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Tabs -->
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="overview">Overview</button>
+                <button class="tab-btn" data-tab="bookings">My Bookings</button>
+                <button class="tab-btn" data-tab="properties">My Properties</button>
+                <button class="tab-btn" data-tab="profile">Profile</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Overview Tab -->
+                <div class="tab-pane active" id="overview">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>2</h3>
+                                <p>Active Bookings</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>1</h3>
+                                <p>Listed Properties</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>4.9</h3>
+                                <p>Average Rating</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>₹45,000</h3>
+                                <p>This Month's Earnings</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="section">
+                        <h2>Recent Activity</h2>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>New booking received</h4>
+                                    <p>Arjun Kumar booked your property in Koramangala for March 15-30</p>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                                <div class="activity-action">
+                                    <button class="btn-small primary">View</button>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>New review received</h4>
+                                    <p>Rahul gave you a 5-star review for your Indiranagar property</p>
+                                    <span class="activity-time">1 day ago</span>
+                                </div>
+                                <div class="activity-action">
+                                    <button class="btn-small secondary">Read</button>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>Payment received</h4>
+                                    <p>₹25,000 payment received for February booking</p>
+                                    <span class="activity-time">3 days ago</span>
+                                </div>
+                                <div class="activity-action">
+                                    <button class="btn-small secondary">Details</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="section">
+                        <h2>This Month</h2>
+                        <div class="quick-stats">
+                            <div class="quick-stat">
+                                <div class="stat-chart">
+                                    <div class="chart-bar" style="height: 60%"></div>
+                                    <div class="chart-bar" style="height: 80%"></div>
+                                    <div class="chart-bar" style="height: 45%"></div>
+                                    <div class="chart-bar" style="height: 90%"></div>
+                                    <div class="chart-bar" style="height: 70%"></div>
+                                </div>
+                                <h4>Bookings</h4>
+                                <p>12 this month</p>
+                            </div>
+                            
+                            <div class="quick-stat">
+                                <div class="stat-chart">
+                                    <div class="chart-bar" style="height: 40%"></div>
+                                    <div class="chart-bar" style="height: 70%"></div>
+                                    <div class="chart-bar" style="height: 85%"></div>
+                                    <div class="chart-bar" style="height: 60%"></div>
+                                    <div class="chart-bar" style="height: 95%"></div>
+                                </div>
+                                <h4>Revenue</h4>
+                                <p>₹45,000 earned</p>
+                            </div>
+                            
+                            <div class="quick-stat">
+                                <div class="stat-chart">
+                                    <div class="chart-bar" style="height: 90%"></div>
+                                    <div class="chart-bar" style="height: 85%"></div>
+                                    <div class="chart-bar" style="height: 95%"></div>
+                                    <div class="chart-bar" style="height: 88%"></div>
+                                    <div class="chart-bar" style="height: 92%"></div>
+                                </div>
+                                <h4>Occupancy</h4>
+                                <p>90% occupied</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bookings Tab -->
+                <div class="tab-pane" id="bookings">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>My Bookings</h2>
+                            <div class="filter-tabs">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+                                <button class="filter-btn" data-filter="current">Current</button>
+                                <button class="filter-btn" data-filter="past">Past</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bookings-list">
+                            <div class="booking-card current">
+                                <div class="booking-image">
+                                    <img src="/images/property1.jpg" alt="Property" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgwIiB2aWV3Qm94PSIwIDAgMTIwIDgwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00OCAzMkg3MlY0OEg0OFYzMloiIGZpbGw9IiNEREREREQiLz4KPC9zdmc+'">
+                                    <div class="booking-status current">Current</div>
+                                </div>
+                                <div class="booking-details">
+                                    <h3>Modern Room in Koramangala</h3>
+                                    <p class="booking-host">Hosted by Rajesh Kumar</p>
+                                    <div class="booking-dates">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>Mar 1 - Mar 31, 2024</span>
+                                    </div>
+                                    <div class="booking-guests">
+                                        <i class="fas fa-user"></i>
+                                        <span>1 guest</span>
+                                    </div>
+                                    <div class="booking-price">
+                                        <span class="price">₹25,000</span>
+                                        <span class="period">/month</span>
+                                    </div>
+                                </div>
+                                <div class="booking-actions">
+                                    <button class="btn-small primary">Contact Host</button>
+                                    <button class="btn-small secondary">View Details</button>
+                                </div>
+                            </div>
+                            
+                            <div class="booking-card upcoming">
+                                <div class="booking-image">
+                                    <img src="/images/property2.jpg" alt="Property" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgwIiB2aWV3Qm94PSIwIDAgMTIwIDgwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00OCAzMkg3MlY0OEg0OFYzMloiIGZpbGw9IiNEREREREQiLz4KPC9zdmc+'">
+                                    <div class="booking-status upcoming">Upcoming</div>
+                                </div>
+                                <div class="booking-details">
+                                    <h3>Cozy Studio in Indiranagar</h3>
+                                    <p class="booking-host">Hosted by Meera Patel</p>
+                                    <div class="booking-dates">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>Apr 15 - May 15, 2024</span>
+                                    </div>
+                                    <div class="booking-guests">
+                                        <i class="fas fa-user"></i>
+                                        <span>2 guests</span>
+                                    </div>
+                                    <div class="booking-price">
+                                        <span class="price">₹30,000</span>
+                                        <span class="period">/month</span>
+                                    </div>
+                                </div>
+                                <div class="booking-actions">
+                                    <button class="btn-small primary">Contact Host</button>
+                                    <button class="btn-small secondary">Modify</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Properties Tab -->
+                <div class="tab-pane" id="properties">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>My Properties</h2>
+                            <button class="btn primary" onclick="window.location.href='/host'">
+                                <i class="fas fa-plus"></i>
+                                Add Property
+                            </button>
+                        </div>
+                        
+                        <div class="properties-list">
+                            <div class="property-card">
+                                <div class="property-image">
+                                    <img src="/images/property1.jpg" alt="Property" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDIwMCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik04MCA2MEgxMjBWOTBIODBWNjBaIiBmaWxsPSIjRERERUUiLz4KPC9zdmc+'">
+                                    <div class="property-status active">Active</div>
+                                </div>
+                                <div class="property-details">
+                                    <h3>Modern Room in Koramangala</h3>
+                                    <p class="property-location">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        Koramangala, Bangalore
+                                    </p>
+                                    <div class="property-stats">
+                                        <div class="stat">
+                                            <i class="fas fa-star"></i>
+                                            <span>4.8 (24 reviews)</span>
+                                        </div>
+                                        <div class="stat">
+                                            <i class="fas fa-calendar-check"></i>
+                                            <span>85% occupancy</span>
+                                        </div>
+                                    </div>
+                                    <div class="property-price">
+                                        <span class="price">₹25,000</span>
+                                        <span class="period">/month</span>
+                                    </div>
+                                </div>
+                                <div class="property-actions">
+                                    <button class="btn-small primary">Edit</button>
+                                    <button class="btn-small secondary">View</button>
+                                    <button class="btn-small danger">Deactivate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tab -->
+                <div class="tab-pane" id="profile">
+                    <div class="section">
+                        <h2>Profile Settings</h2>
+                        
+                        <div class="profile-sections">
+                            <!-- Personal Information -->
+                            <div class="profile-section">
+                                <h3>Personal Information</h3>
+                                <form class="profile-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="firstName">First Name</label>
+                                            <input type="text" id="firstName" value="Priya" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="lastName">Last Name</label>
+                                            <input type="text" id="lastName" value="Sharma" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="email">Email</label>
+                                        <input type="email" id="email" value="priya.sharma@email.com" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="phone">Phone Number</label>
+                                        <input type="tel" id="phone" value="+91 9876543210" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="bio">Bio</label>
+                                        <textarea id="bio" rows="4" placeholder="Tell us about yourself...">Software engineer passionate about travel and meeting new people. Love exploring different cultures and cuisines.</textarea>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn primary">Save Changes</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Account Settings -->
+                            <div class="profile-section">
+                                <h3>Account Settings</h3>
+                                <div class="settings-list">
+                                    <div class="setting-item">
+                                        <div class="setting-info">
+                                            <h4>Email Notifications</h4>
+                                            <p>Receive booking updates and messages</p>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-item">
+                                        <div class="setting-info">
+                                            <h4>SMS Notifications</h4>
+                                            <p>Get important updates via SMS</p>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-item">
+                                        <div class="setting-info">
+                                            <h4>Marketing Emails</h4>
+                                            <p>Receive promotional offers and tips</p>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Security -->
+                            <div class="profile-section">
+                                <h3>Security</h3>
+                                <div class="security-actions">
+                                    <button class="btn secondary">
+                                        <i class="fas fa-key"></i>
+                                        Change Password
+                                    </button>
+                                    <button class="btn secondary">
+                                        <i class="fas fa-shield-alt"></i>
+                                        Two-Factor Authentication
+                                    </button>
+                                    <button class="btn danger">
+                                        <i class="fas fa-trash"></i>
+                                        Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="/help">Help Center</a></li>
+                        <li><a href="/safety">Safety information</a></li>
+                        <li><a href="/cancellation">Cancellation options</a></li>
+                        <li><a href="/contact">Contact us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="/host">Become a host</a></li>
+                        <li><a href="/events">Community events</a></li>
+                        <li><a href="/blog">TribeOne blog</a></li>
+                        <li><a href="/referrals">Refer friends</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>TribeOne</h4>
+                    <ul>
+                        <li><a href="/about">About us</a></li>
+                        <li><a href="/careers">Careers</a></li>
+                        <li><a href="/press">Press</a></li>
+                        <li><a href="/investors">Investors</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-legal">
+                    <p>&copy; 2024 TribeOne, Inc. All rights reserved.</p>
+                    <div class="legal-links">
+                        <a href="/privacy">Privacy</a>
+                        <a href="/terms">Terms</a>
+                        <a href="/sitemap">Sitemap</a>
+                    </div>
+                </div>
+                
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PropertyController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.property</a> &gt; <span class="el_source">PropertyController.java</span></div><h1>PropertyController.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.property;
+
+import com.tribe.onecolive.exception.PropertyValidationException;
+import com.tribe.onecolive.exception.RoomValidationException;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.model.room.RoomStatus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.*;
+
+@Component(&quot;propertyControllerLegacy&quot;)
+@Tag(name = &quot;Property Management&quot;, description = &quot;Property management and operations endpoints&quot;)
+@RestController
+@RequestMapping(&quot;/api/property&quot;)
+@io.swagger.v3.oas.annotations.Hidden
+<span class="nc" id="L24">public class PropertyController {</span>
+
+  @Autowired 
+  private PropertyService propertyService;
+
+  @Operation(summary = &quot;Add property&quot;, description = &quot;Add a new property to the system&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property added successfully&quot;),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid property data&quot;),
+        @ApiResponse(
+            responseCode = &quot;403&quot;,
+            description = &quot;Access denied - PROPERTY_OWNER role required&quot;),
+        @ApiResponse(responseCode = &quot;500&quot;, description = &quot;Internal server error&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @PostMapping(&quot;/addProperty&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; postMethodName(
+      @RequestBody PropertyDetailsRequest request) {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">    if (request == null) {</span>
+<span class="nc" id="L44">      return ResponseEntity.ok(new APIResponse&lt;&gt;(false, &quot;Bad Request&quot;, null));</span>
+    }
+
+<span class="nc" id="L47">    APIResponse&lt;Object&gt; result = propertyService.addProperty(request);</span>
+
+<span class="nc bnc" id="L49" title="All 2 branches missed.">    if (result == null) {</span>
+<span class="nc" id="L50">      return ResponseEntity.internalServerError()</span>
+<span class="nc" id="L51">          .body(new APIResponse&lt;&gt;(false, &quot;Internal Server Error&quot;, null));</span>
+    }
+
+<span class="nc" id="L54">    return ResponseEntity.ok(result);</span>
+  }
+
+  @Operation(summary = &quot;Update property&quot;, description = &quot;Update existing property details&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property updated successfully&quot;),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid property data&quot;),
+        @ApiResponse(
+            responseCode = &quot;403&quot;,
+            description = &quot;Access denied - PROPERTY_OWNER role required&quot;),
+        @ApiResponse(responseCode = &quot;500&quot;, description = &quot;Internal server error&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @PostMapping(&quot;/updateProperty&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; updateProperty(
+      @RequestBody PropertyDetailsRequest request) {
+<span class="nc bnc" id="L71" title="All 2 branches missed.">    if (request == null) {</span>
+<span class="nc" id="L72">      return ResponseEntity.ok(new APIResponse&lt;&gt;(false, &quot;Bad Request&quot;, null));</span>
+    }
+<span class="nc" id="L74">    APIResponse&lt;Object&gt; result = propertyService.updateProperty(request);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">    if (result == null) {</span>
+<span class="nc" id="L76">      return ResponseEntity.internalServerError()</span>
+<span class="nc" id="L77">          .body(new APIResponse&lt;&gt;(false, &quot;Internal Server Error&quot;, null));</span>
+    }
+<span class="nc" id="L79">    return ResponseEntity.ok(result);</span>
+  }
+
+  // get properties by user id
+  @Operation(
+      summary = &quot;Get properties by user&quot;,
+      description = &quot;Retrieve all properties owned by the current user&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Properties retrieved successfully&quot;),
+        @ApiResponse(
+            responseCode = &quot;403&quot;,
+            description = &quot;Access denied - PROPERTY_OWNER role required&quot;),
+        @ApiResponse(responseCode = &quot;500&quot;, description = &quot;Internal server error&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @GetMapping(&quot;/getPropertiesByUserId&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getPropertiesByUserId() {
+<span class="nc" id="L97">    APIResponse&lt;Object&gt; result = propertyService.getPropertiesByUserId();</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">    if (result == null) {</span>
+<span class="nc" id="L99">      return ResponseEntity.internalServerError()</span>
+<span class="nc" id="L100">          .body(new APIResponse&lt;&gt;(false, &quot;Internal Server Error&quot;, null));</span>
+    }
+<span class="nc" id="L102">    return ResponseEntity.ok(result);</span>
+  }
+
+  @Operation(
+      summary = &quot;Get property availability status&quot;,
+      description = &quot;Get detailed availability information for a specific property&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property availability retrieved successfully&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Property not found&quot;),
+        @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied - PROPERTY_OWNER role required&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @GetMapping(&quot;/availability/{propertyId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getPropertyAvailability(@PathVariable Long propertyId) {
+    try {
+<span class="nc" id="L118">      APIResponse&lt;Object&gt; result = propertyService.getPropertyAvailabilityStatus(propertyId);</span>
+<span class="nc" id="L119">      return ResponseEntity.ok(result);</span>
+<span class="nc" id="L120">    } catch (PropertyValidationException e) {</span>
+<span class="nc" id="L121">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L122">          .body(new APIResponse&lt;&gt;(false, &quot;Property validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L123">    } catch (Exception e) {</span>
+<span class="nc" id="L124">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L125">          .body(new APIResponse&lt;&gt;(false, &quot;Error retrieving property availability: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  @Operation(
+      summary = &quot;Update property status&quot;,
+      description = &quot;Update the overall status of a property (Available, Fully Booked, Maintenance)&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property status updated successfully&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Property not found&quot;),
+        @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied - PROPERTY_OWNER role required&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @PutMapping(&quot;/status/{propertyId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; updatePropertyStatus(
+      @PathVariable Long propertyId, @RequestParam String status) {
+    try {
+<span class="nc" id="L143">      APIResponse&lt;Object&gt; result = propertyService.updatePropertyStatus(propertyId, status);</span>
+<span class="nc" id="L144">      return ResponseEntity.ok(result);</span>
+<span class="nc" id="L145">    } catch (PropertyValidationException e) {</span>
+<span class="nc" id="L146">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L147">          .body(new APIResponse&lt;&gt;(false, &quot;Property validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L148">    } catch (Exception e) {</span>
+<span class="nc" id="L149">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L150">          .body(new APIResponse&lt;&gt;(false, &quot;Error updating property status: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  @Operation(
+      summary = &quot;Update room status&quot;,
+      description = &quot;Update the status of a specific room (Available, Occupied, Maintenance, Out of Order)&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Room status updated successfully&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Room not found&quot;),
+        @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied - PROPERTY_OWNER role required&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @PutMapping(&quot;/room-status/{propertyId}/{roomId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; updateRoomStatus(
+      @PathVariable Long propertyId, @PathVariable Long roomId, @RequestParam RoomStatus status) {
+    try {
+<span class="nc" id="L168">      APIResponse&lt;Object&gt; result = propertyService.updateRoomStatus(propertyId, roomId, status);</span>
+<span class="nc" id="L169">      return ResponseEntity.ok(result);</span>
+<span class="nc" id="L170">    } catch (RoomValidationException e) {</span>
+<span class="nc" id="L171">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L172">          .body(new APIResponse&lt;&gt;(false, &quot;Room validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L173">    } catch (PropertyValidationException e) {</span>
+<span class="nc" id="L174">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L175">          .body(new APIResponse&lt;&gt;(false, &quot;Property validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L176">    } catch (Exception e) {</span>
+<span class="nc" id="L177">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L178">          .body(new APIResponse&lt;&gt;(false, &quot;Error updating room status: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  @Operation(
+      summary = &quot;Get rooms by property&quot;,
+      description = &quot;Get all rooms for a specific property with their current status&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Rooms retrieved successfully&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Property not found&quot;),
+        @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied - PROPERTY_OWNER role required&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @GetMapping(&quot;/rooms/{propertyId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getRoomsByProperty(@PathVariable Long propertyId) {
+    try {
+<span class="nc" id="L195">      APIResponse&lt;Object&gt; result = propertyService.getRoomsByProperty(propertyId);</span>
+<span class="nc" id="L196">      return ResponseEntity.ok(result);</span>
+<span class="nc" id="L197">    } catch (PropertyValidationException e) {</span>
+<span class="nc" id="L198">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L199">          .body(new APIResponse&lt;&gt;(false, &quot;Property validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L200">    } catch (Exception e) {</span>
+<span class="nc" id="L201">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L202">          .body(new APIResponse&lt;&gt;(false, &quot;Error retrieving rooms: &quot; + e.getMessage(), null));</span>
+    }
+  }
+
+  @Operation(
+      summary = &quot;Get property dashboard&quot;,
+      description = &quot;Get comprehensive property dashboard with availability, occupancy, and revenue metrics&quot;)
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Property dashboard retrieved successfully&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Property not found&quot;),
+        @ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied - PROPERTY_OWNER role required&quot;)
+      })
+  @PreAuthorize(&quot;hasRole('PROPERTY_OWNER')&quot;)
+  @GetMapping(&quot;/dashboard/{propertyId}&quot;)
+  public ResponseEntity&lt;APIResponse&lt;Object&gt;&gt; getPropertyDashboard(@PathVariable Long propertyId) {
+    try {
+<span class="nc" id="L219">      APIResponse&lt;Object&gt; result = propertyService.getPropertyDashboard(propertyId);</span>
+<span class="nc" id="L220">      return ResponseEntity.ok(result);</span>
+<span class="nc" id="L221">    } catch (PropertyValidationException e) {</span>
+<span class="nc" id="L222">      return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L223">          .body(new APIResponse&lt;&gt;(false, &quot;Property validation error: &quot; + e.getMessage(), null));</span>
+<span class="nc" id="L224">    } catch (Exception e) {</span>
+<span class="nc" id="L225">      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L226">          .body(new APIResponse&lt;&gt;(false, &quot;Error retrieving property dashboard: &quot; + e.getMessage(), null));</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
