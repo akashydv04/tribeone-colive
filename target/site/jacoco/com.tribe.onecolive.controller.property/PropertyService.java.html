@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PropertyService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.property</a> &gt; <span class="el_source">PropertyService.java</span></div><h1>PropertyService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.property;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.model.room.RoomType;
+import com.tribe.onecolive.model.room.RoomStatus;
+import com.tribe.onecolive.model.room.Room;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.room.RoomRepository;
+import com.tribe.onecolive.service.room.RoomService;
+import com.tribe.onecolive.util.Utils;
+import java.util.List;
+import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service(&quot;propertyServiceLegacy&quot;)
+<span class="nc" id="L24">public class PropertyService {</span>
+
+  @Autowired private PropertyRepository propertyRepository;
+
+  @Autowired private UserRepository userRepository;
+
+  @Autowired private RoomService roomService;
+
+  @Autowired private RoomRepository roomRepository;
+
+  public APIResponse&lt;Object&gt; addProperty(PropertyDetailsRequest request) {
+<span class="nc" id="L35">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+
+<span class="nc bnc" id="L37" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L38">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L42">      request.setPropertyOwner(user.getId().toString());</span>
+<span class="nc" id="L43">      request.setPropertyOwnerEmail(user.getEmail());</span>
+<span class="nc" id="L44">      request.setPropertyOwnerMobile(user.getMobileNumber());</span>
+
+      // convert into json request.getPropertyImage()
+<span class="nc" id="L47">      ObjectMapper objectMapper = new ObjectMapper();</span>
+<span class="nc" id="L48">      String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());</span>
+
+<span class="nc" id="L50">      PropertyDetailsDTO property =</span>
+<span class="nc" id="L51">          new PropertyDetailsDTO(</span>
+<span class="nc" id="L52">              request.getPropertyName(),</span>
+<span class="nc" id="L53">              request.getPropertyAddress(),</span>
+<span class="nc" id="L54">              request.getPropertyDescription(),</span>
+<span class="nc" id="L55">              request.getNoOfRooms(),</span>
+<span class="nc" id="L56">              request.getPropertyType(),</span>
+<span class="nc" id="L57">              &quot;Available&quot;,</span>
+<span class="nc" id="L58">              request.getPropertyPrice(),</span>
+<span class="nc" id="L59">              request.getPropertyOwner(),</span>
+<span class="nc" id="L60">              imagesJson,</span>
+<span class="nc" id="L61">              request.getPropertyLocation(),</span>
+<span class="nc" id="L62">              request.getPropertyOwnerEmail(),</span>
+<span class="nc" id="L63">              request.getPropertyOwnerMobile(),</span>
+<span class="nc" id="L64">              request.getPricePerRooms());</span>
+
+<span class="nc" id="L66">      PropertyDetailsDTO savedProperty = propertyRepository.save(property);</span>
+
+      // Create rooms for the property
+<span class="nc" id="L69">      int numberOfRooms = Integer.parseInt(request.getNoOfRooms());</span>
+<span class="nc" id="L70">      RoomType roomType =</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">          request.getDefaultRoomType() != null ? request.getDefaultRoomType() : RoomType.DOUBLE;</span>
+<span class="nc" id="L72">      Double rentAmount = Double.parseDouble(request.getPricePerRooms());</span>
+
+<span class="nc" id="L74">      roomService.createRoomsForProperty(</span>
+<span class="nc" id="L75">          savedProperty.getId(), numberOfRooms, roomType, rentAmount);</span>
+
+<span class="nc" id="L77">      return new APIResponse&lt;&gt;(true, &quot;Property added successfully with rooms&quot;, savedProperty);</span>
+<span class="nc" id="L78">    } catch (Exception e) {</span>
+<span class="nc" id="L79">      return new APIResponse&lt;&gt;(false, e.getMessage(), null);</span>
+    }
+  }
+
+  // update properties
+  public APIResponse&lt;Object&gt; updateProperty(PropertyDetailsRequest request) {
+<span class="nc" id="L85">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L87">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+    try {
+<span class="nc" id="L90">      PropertyDetailsDTO property =</span>
+<span class="nc" id="L91">          propertyRepository.findById(request.getPropertyId()).orElse(null);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L93">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+<span class="nc" id="L95">      ObjectMapper objectMapper = new ObjectMapper();</span>
+<span class="nc" id="L96">      String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());</span>
+<span class="nc" id="L97">      request.setPropertyOwner(user.getId().toString());</span>
+<span class="nc" id="L98">      request.setPropertyOwnerEmail(user.getEmail());</span>
+<span class="nc" id="L99">      request.setPropertyOwnerMobile(user.getMobileNumber());</span>
+      // Check if room count has changed
+<span class="nc" id="L101">      int oldRoomCount = Integer.parseInt(property.getNoOfRooms());</span>
+<span class="nc" id="L102">      int newRoomCount = Integer.parseInt(request.getNoOfRooms());</span>
+
+<span class="nc" id="L104">      property.setPropertyName(request.getPropertyName());</span>
+<span class="nc" id="L105">      property.setPropertyAddress(request.getPropertyAddress());</span>
+<span class="nc" id="L106">      property.setPropertyDescription(request.getPropertyDescription());</span>
+<span class="nc" id="L107">      property.setNoOfRooms(request.getNoOfRooms());</span>
+<span class="nc" id="L108">      property.setPropertyType(request.getPropertyType());</span>
+<span class="nc" id="L109">      property.setPropertyStatus(request.getPropertyStatus());</span>
+<span class="nc" id="L110">      property.setPropertyPrice(request.getPropertyPrice());</span>
+<span class="nc" id="L111">      property.setPropertyOwner(request.getPropertyOwner());</span>
+<span class="nc" id="L112">      property.setPropertyImage(imagesJson);</span>
+<span class="nc" id="L113">      property.setPropertyLocation(request.getPropertyLocation());</span>
+<span class="nc" id="L114">      property.setPropertyOwnerEmail(request.getPropertyOwnerEmail());</span>
+<span class="nc" id="L115">      property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());</span>
+<span class="nc" id="L116">      property.setPricePerRooms(request.getPricePerRooms());</span>
+
+<span class="nc" id="L118">      PropertyDetailsDTO savedProperty = propertyRepository.save(property);</span>
+
+      // Handle room count changes
+<span class="nc bnc" id="L121" title="All 2 branches missed.">      if (oldRoomCount != newRoomCount) {</span>
+<span class="nc" id="L122">        RoomType roomType =</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            request.getDefaultRoomType() != null ? request.getDefaultRoomType() : RoomType.DOUBLE;</span>
+<span class="nc" id="L124">        Double rentAmount = Double.parseDouble(request.getPricePerRooms());</span>
+<span class="nc" id="L125">        roomService.updateRoomCountForProperty(</span>
+<span class="nc" id="L126">            savedProperty.getId(), newRoomCount, roomType, rentAmount);</span>
+      }
+
+<span class="nc" id="L129">      return new APIResponse&lt;&gt;(true, &quot;Property updated successfully&quot;, savedProperty);</span>
+<span class="nc" id="L130">    } catch (Exception e) {</span>
+<span class="nc" id="L131">      return new APIResponse&lt;&gt;(false, e.getMessage(), null);</span>
+    }
+  }
+
+  // get properties by userid
+  public APIResponse&lt;Object&gt; getPropertiesByUserId() {
+<span class="nc" id="L137">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L139">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+    try {
+<span class="nc" id="L142">      return new APIResponse&lt;&gt;(</span>
+<span class="nc" id="L143">          true,</span>
+<span class="nc" id="L144">          &quot;Properties fetched successfully&quot;,</span>
+<span class="nc" id="L145">          propertyRepository.findByPropertyOwner(user.getId().toString()));</span>
+<span class="nc" id="L146">    } catch (Exception e) {</span>
+<span class="nc" id="L147">      return new APIResponse&lt;&gt;(false, e.getMessage(), null);</span>
+    }
+  }
+
+  public int getTotalRoomsCount(String propertyId) {
+<span class="nc" id="L152">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L154">      return 0;</span>
+    }
+<span class="nc" id="L156">    List&lt;PropertyDetailsDTO&gt; list = propertyRepository.findByPropertyOwner(user.getId().toString());</span>
+
+<span class="nc bnc" id="L158" title="All 2 branches missed.">    if (list.size() == 1) {</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">      return list.get(0).getNoOfRooms() == null ? 0 : Integer.parseInt(list.get(0).getNoOfRooms());</span>
+    } else {
+<span class="nc" id="L161">      int size = 0;</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">      for (PropertyDetailsDTO property : list) {</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        if (property.getId().toString().equalsIgnoreCase(propertyId)) {</span>
+<span class="nc" id="L164">          size += Integer.parseInt(property.getNoOfRooms());</span>
+        }
+      }
+<span class="nc" id="L167">      return size;</span>
+    }
+  }
+
+  /**
+   * Get room rent amount by property ID
+   *
+   * @param propertyId The property ID
+   * @return Room rent amount as Double, or 0.0 if not found
+   */
+  public Double getRoomRentByPropertyId(String propertyId) {
+<span class="nc" id="L178">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L180">      return 0.0;</span>
+    }
+
+<span class="nc" id="L183">    List&lt;PropertyDetailsDTO&gt; properties =</span>
+<span class="nc" id="L184">        propertyRepository.findByPropertyOwner(user.getId().toString());</span>
+
+<span class="nc bnc" id="L186" title="All 2 branches missed.">    for (PropertyDetailsDTO property : properties) {</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">      if (property.getId().toString().equalsIgnoreCase(propertyId)) {</span>
+<span class="nc" id="L188">        String pricePerRoom = property.getPricePerRooms();</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">        if (pricePerRoom != null &amp;&amp; !pricePerRoom.isEmpty()) {</span>
+          try {
+<span class="nc" id="L191">            return Double.parseDouble(pricePerRoom);</span>
+<span class="nc" id="L192">          } catch (NumberFormatException e) {</span>
+<span class="nc" id="L193">            return 0.0;</span>
+          }
+        }
+      }
+    }
+<span class="nc" id="L198">    return 0.0;</span>
+  }
+
+  /**
+   * Mark a specific room as booked by updating property status
+   *
+   * @param propertyId The property ID
+   * @param roomId The room ID to mark as booked
+   * @return APIResponse indicating success or failure
+   */
+  public APIResponse&lt;Object&gt; markRoomAsBooked(String propertyId, String roomId) {
+<span class="nc" id="L209">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L211">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L215">      PropertyDetailsDTO property =</span>
+<span class="nc" id="L216">          propertyRepository.findById(Long.parseLong(propertyId)).orElse(null);</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L218">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L222" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L223">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+      // For now, we'll update the property status to indicate a room is booked
+      // In a more complex system, you might have a separate rooms table
+<span class="nc" id="L228">      property.setPropertyStatus(&quot;Partially Booked&quot;);</span>
+<span class="nc" id="L229">      propertyRepository.save(property);</span>
+
+<span class="nc" id="L231">      return new APIResponse&lt;&gt;(true, &quot;Room &quot; + roomId + &quot; marked as booked successfully&quot;, property);</span>
+<span class="nc" id="L232">    } catch (Exception e) {</span>
+<span class="nc" id="L233">      return new APIResponse&lt;&gt;(false, &quot;Error marking room as booked: &quot; + e.getMessage(), null);</span>
+    }
+  }
+
+  /**
+   * Get property availability status with detailed room information
+   *
+   * @param propertyId The property ID
+   * @return APIResponse with property availability details
+   */
+  public APIResponse&lt;Object&gt; getPropertyAvailabilityStatus(Long propertyId) {
+<span class="nc" id="L244">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L246">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L250">      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L252">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L256" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L257">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+<span class="nc" id="L260">      List&lt;Room&gt; rooms = roomRepository.findByPropertyId(propertyId);</span>
+      
+<span class="nc" id="L262">      Map&lt;String, Object&gt; availabilityData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L263">      availabilityData.put(&quot;propertyId&quot;, propertyId);</span>
+<span class="nc" id="L264">      availabilityData.put(&quot;propertyName&quot;, property.getPropertyName());</span>
+<span class="nc" id="L265">      availabilityData.put(&quot;propertyStatus&quot;, property.getPropertyStatus());</span>
+<span class="nc" id="L266">      availabilityData.put(&quot;totalRooms&quot;, rooms.size());</span>
+<span class="nc" id="L267">      availabilityData.put(&quot;availableRooms&quot;, rooms.stream().filter(Room::isAvailable).count());</span>
+<span class="nc bnc" id="L268" title="All 2 branches missed.">      availabilityData.put(&quot;occupiedRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.OCCUPIED).count());</span>
+<span class="nc bnc" id="L269" title="All 2 branches missed.">      availabilityData.put(&quot;partiallyOccupiedRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.PARTIALLY_OCCUPIED).count());</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">      availabilityData.put(&quot;maintenanceRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.MAINTENANCE).count());</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">      availabilityData.put(&quot;outOfOrderRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.OUT_OF_ORDER).count());</span>
+<span class="nc bnc" id="L272" title="All 4 branches missed.">      availabilityData.put(&quot;occupancyRate&quot;, rooms.isEmpty() ? 0.0 : (double) rooms.stream().filter(room -&gt; !room.isAvailable()).count() / rooms.size() * 100);</span>
+      
+<span class="nc" id="L274">      return new APIResponse&lt;&gt;(true, &quot;Property availability status retrieved successfully&quot;, availabilityData);</span>
+<span class="nc" id="L275">    } catch (Exception e) {</span>
+<span class="nc" id="L276">      return new APIResponse&lt;&gt;(false, &quot;Error retrieving property availability: &quot; + e.getMessage(), null);</span>
+    }
+  }
+
+  /**
+   * Update property status
+   *
+   * @param propertyId The property ID
+   * @param status The new property status
+   * @return APIResponse indicating success or failure
+   */
+  public APIResponse&lt;Object&gt; updatePropertyStatus(Long propertyId, String status) {
+<span class="nc" id="L288">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L289" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L290">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L294">      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L296">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L300" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L301">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+<span class="nc" id="L304">      property.setPropertyStatus(status);</span>
+<span class="nc" id="L305">      PropertyDetailsDTO updatedProperty = propertyRepository.save(property);</span>
+
+<span class="nc" id="L307">      return new APIResponse&lt;&gt;(true, &quot;Property status updated successfully&quot;, updatedProperty);</span>
+<span class="nc" id="L308">    } catch (Exception e) {</span>
+<span class="nc" id="L309">      return new APIResponse&lt;&gt;(false, &quot;Error updating property status: &quot; + e.getMessage(), null);</span>
+    }
+  }
+
+  /**
+   * Update room status
+   *
+   * @param propertyId The property ID
+   * @param roomId The room ID
+   * @param status The new room status
+   * @return APIResponse indicating success or failure
+   */
+  public APIResponse&lt;Object&gt; updateRoomStatus(Long propertyId, Long roomId, RoomStatus status) {
+<span class="nc" id="L322">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L324">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L328">      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L330">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L334" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L335">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+<span class="nc" id="L338">      Optional&lt;Room&gt; roomOpt = roomRepository.findById(roomId);</span>
+<span class="nc bnc" id="L339" title="All 2 branches missed.">      if (roomOpt.isEmpty()) {</span>
+<span class="nc" id="L340">        return new APIResponse&lt;&gt;(false, &quot;Room not found&quot;, null);</span>
+      }
+
+<span class="nc" id="L343">      Room room = roomOpt.get();</span>
+<span class="nc bnc" id="L344" title="All 2 branches missed.">      if (!room.getProperty().getId().equals(propertyId)) {</span>
+<span class="nc" id="L345">        return new APIResponse&lt;&gt;(false, &quot;Room does not belong to the specified property&quot;, null);</span>
+      }
+
+<span class="nc" id="L348">      room.setStatus(status);</span>
+<span class="nc" id="L349">      Room updatedRoom = roomRepository.save(room);</span>
+
+<span class="nc" id="L351">      return new APIResponse&lt;&gt;(true, &quot;Room status updated successfully&quot;, updatedRoom);</span>
+<span class="nc" id="L352">    } catch (Exception e) {</span>
+<span class="nc" id="L353">      return new APIResponse&lt;&gt;(false, &quot;Error updating room status: &quot; + e.getMessage(), null);</span>
+    }
+  }
+
+  /**
+   * Get all rooms for a property
+   *
+   * @param propertyId The property ID
+   * @return APIResponse with list of rooms
+   */
+  public APIResponse&lt;Object&gt; getRoomsByProperty(Long propertyId) {
+<span class="nc" id="L364">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L365" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L366">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L370">      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);</span>
+<span class="nc bnc" id="L371" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L372">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L376" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L377">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+<span class="nc" id="L380">      List&lt;Room&gt; rooms = roomRepository.findByPropertyId(propertyId);</span>
+      
+<span class="nc" id="L382">      List&lt;Map&lt;String, Object&gt;&gt; roomData = rooms.stream().map(room -&gt; {</span>
+<span class="nc" id="L383">        Map&lt;String, Object&gt; roomInfo = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L384">        roomInfo.put(&quot;id&quot;, room.getId());</span>
+<span class="nc" id="L385">        roomInfo.put(&quot;uniqueRoomId&quot;, room.getUniqueRoomId());</span>
+<span class="nc" id="L386">        roomInfo.put(&quot;roomNumber&quot;, room.getRoomNumber());</span>
+<span class="nc" id="L387">        roomInfo.put(&quot;status&quot;, room.getStatus());</span>
+<span class="nc" id="L388">        roomInfo.put(&quot;rentAmount&quot;, room.getRentAmount());</span>
+<span class="nc" id="L389">        roomInfo.put(&quot;maxOccupancy&quot;, room.getMaxOccupancy());</span>
+<span class="nc" id="L390">        roomInfo.put(&quot;currentOccupancy&quot;, room.getCurrentOccupancy());</span>
+<span class="nc" id="L391">        roomInfo.put(&quot;roomType&quot;, room.getRoomType());</span>
+<span class="nc" id="L392">        roomInfo.put(&quot;roomDescription&quot;, room.getRoomDescription());</span>
+<span class="nc" id="L393">        roomInfo.put(&quot;isAvailable&quot;, room.isAvailable());</span>
+<span class="nc" id="L394">        roomInfo.put(&quot;canAccommodateMoreTenants&quot;, room.canAccommodateMoreTenants());</span>
+<span class="nc" id="L395">        roomInfo.put(&quot;availableSpots&quot;, room.getAvailableSpots());</span>
+<span class="nc" id="L396">        roomInfo.put(&quot;tenantIds&quot;, room.getTenantIds());</span>
+<span class="nc" id="L397">        return roomInfo;</span>
+<span class="nc" id="L398">      }).collect(Collectors.toList());</span>
+
+<span class="nc" id="L400">      return new APIResponse&lt;&gt;(true, &quot;Rooms retrieved successfully&quot;, roomData);</span>
+<span class="nc" id="L401">    } catch (Exception e) {</span>
+<span class="nc" id="L402">      return new APIResponse&lt;&gt;(false, &quot;Error retrieving rooms: &quot; + e.getMessage(), null);</span>
+    }
+  }
+
+  /**
+   * Get comprehensive property dashboard
+   *
+   * @param propertyId The property ID
+   * @return APIResponse with property dashboard data
+   */
+  public APIResponse&lt;Object&gt; getPropertyDashboard(Long propertyId) {
+<span class="nc" id="L413">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+<span class="nc bnc" id="L414" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L415">      return new APIResponse&lt;&gt;(false, &quot;User not found&quot;, null);</span>
+    }
+
+    try {
+<span class="nc" id="L419">      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">      if (property == null) {</span>
+<span class="nc" id="L421">        return new APIResponse&lt;&gt;(false, &quot;Property not found&quot;, null);</span>
+      }
+
+      // Check if the property belongs to the current user
+<span class="nc bnc" id="L425" title="All 2 branches missed.">      if (!property.getPropertyOwner().equals(user.getId().toString())) {</span>
+<span class="nc" id="L426">        return new APIResponse&lt;&gt;(false, &quot;Unauthorized access to property&quot;, null);</span>
+      }
+
+<span class="nc" id="L429">      List&lt;Room&gt; rooms = roomRepository.findByPropertyId(propertyId);</span>
+      
+<span class="nc" id="L431">      Map&lt;String, Object&gt; dashboard = new HashMap&lt;&gt;();</span>
+      
+      // Property basic info
+<span class="nc" id="L434">      dashboard.put(&quot;propertyId&quot;, propertyId);</span>
+<span class="nc" id="L435">      dashboard.put(&quot;propertyName&quot;, property.getPropertyName());</span>
+<span class="nc" id="L436">      dashboard.put(&quot;propertyAddress&quot;, property.getPropertyAddress());</span>
+<span class="nc" id="L437">      dashboard.put(&quot;propertyStatus&quot;, property.getPropertyStatus());</span>
+<span class="nc" id="L438">      dashboard.put(&quot;propertyType&quot;, property.getPropertyType());</span>
+      
+      // Room statistics
+<span class="nc" id="L441">      Map&lt;String, Object&gt; roomStats = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L442">      roomStats.put(&quot;totalRooms&quot;, rooms.size());</span>
+<span class="nc" id="L443">      roomStats.put(&quot;availableRooms&quot;, rooms.stream().filter(Room::isAvailable).count());</span>
+<span class="nc bnc" id="L444" title="All 2 branches missed.">      roomStats.put(&quot;occupiedRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.OCCUPIED).count());</span>
+<span class="nc bnc" id="L445" title="All 2 branches missed.">      roomStats.put(&quot;partiallyOccupiedRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.PARTIALLY_OCCUPIED).count());</span>
+<span class="nc bnc" id="L446" title="All 2 branches missed.">      roomStats.put(&quot;maintenanceRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.MAINTENANCE).count());</span>
+<span class="nc bnc" id="L447" title="All 2 branches missed.">      roomStats.put(&quot;outOfOrderRooms&quot;, rooms.stream().filter(room -&gt; room.getStatus() == RoomStatus.OUT_OF_ORDER).count());</span>
+<span class="nc" id="L448">      dashboard.put(&quot;roomStatistics&quot;, roomStats);</span>
+      
+      // Occupancy metrics
+<span class="nc" id="L451">      Map&lt;String, Object&gt; occupancyMetrics = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L452">      int totalCapacity = rooms.stream().mapToInt(Room::getMaxOccupancy).sum();</span>
+<span class="nc" id="L453">      int currentOccupancy = rooms.stream().mapToInt(Room::getCurrentOccupancy).sum();</span>
+<span class="nc" id="L454">      occupancyMetrics.put(&quot;totalCapacity&quot;, totalCapacity);</span>
+<span class="nc" id="L455">      occupancyMetrics.put(&quot;currentOccupancy&quot;, currentOccupancy);</span>
+<span class="nc bnc" id="L456" title="All 2 branches missed.">      occupancyMetrics.put(&quot;occupancyRate&quot;, totalCapacity &gt; 0 ? (double) currentOccupancy / totalCapacity * 100 : 0.0);</span>
+<span class="nc" id="L457">      occupancyMetrics.put(&quot;availableSpots&quot;, totalCapacity - currentOccupancy);</span>
+<span class="nc" id="L458">      dashboard.put(&quot;occupancyMetrics&quot;, occupancyMetrics);</span>
+      
+      // Revenue metrics
+<span class="nc" id="L461">      Map&lt;String, Object&gt; revenueMetrics = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L462">      double totalPotentialRevenue = rooms.stream().mapToDouble(room -&gt; room.getRentAmount() * room.getMaxOccupancy()).sum();</span>
+<span class="nc" id="L463">      double currentRevenue = rooms.stream().mapToDouble(room -&gt; room.getRentAmount() * room.getCurrentOccupancy()).sum();</span>
+<span class="nc" id="L464">      revenueMetrics.put(&quot;totalPotentialRevenue&quot;, totalPotentialRevenue);</span>
+<span class="nc" id="L465">      revenueMetrics.put(&quot;currentRevenue&quot;, currentRevenue);</span>
+<span class="nc bnc" id="L466" title="All 2 branches missed.">      revenueMetrics.put(&quot;revenueEfficiency&quot;, totalPotentialRevenue &gt; 0 ? currentRevenue / totalPotentialRevenue * 100 : 0.0);</span>
+<span class="nc" id="L467">      dashboard.put(&quot;revenueMetrics&quot;, revenueMetrics);</span>
+      
+<span class="nc" id="L469">      return new APIResponse&lt;&gt;(true, &quot;Property dashboard retrieved successfully&quot;, dashboard);</span>
+<span class="nc" id="L470">    } catch (Exception e) {</span>
+<span class="nc" id="L471">      return new APIResponse&lt;&gt;(false, &quot;Error retrieving property dashboard: &quot; + e.getMessage(), null);</span>
+    }
+  }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

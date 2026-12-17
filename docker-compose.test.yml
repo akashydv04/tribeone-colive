@@ -1,6 +1,34 @@
-version: '3.8'
-
 services:
+  mysql-test:
+    image: mysql:8.0
+    container_name: onecolive-mysql-test
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: onecolive_test
+      MYSQL_USER: onecolive
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ponecolive"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - test-network
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: onecolive-redis-test
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - test-network
 
   app-test:
     build:
@@ -9,20 +37,23 @@ services:
     container_name: onecolive-app-test
     environment:
       SPRING_PROFILES_ACTIVE: test
-      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-test:3306/onecolive_test
+      SPRING_DATASOURCE_USERNAME: onecolive
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET_KEY: test_jwt_secret_key_for_testing_only
+      FIREBASE_SERVICE_ACCOUNT_PATH: /app/test-firebase-service-account.json
+      FIREBASE_DATABASE_URL: https://test.invalid
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
     networks:
       - test-network
     volumes:
       - ./target/surefire-reports:/app/target/surefire-reports
       - ./target/site/jacoco:/app/target/site/jacoco
-    command: >
-      sh -c "mvn clean test
-             -Dspring.profiles.active=test
-             -Dspring.datasource.url=jdbc:mysql://mysql-test:3306/onecolive_test
-             -Dspring.datasource.username=onecolive
-             -Dspring.datasource.password=password
-             -Dspring.redis.host=redis-test
-             -Dspring.redis.port=6379"
+    command: ["mvn", "clean", "test", "-Dspring.profiles.active=test"]
 
 networks:
   test-network:

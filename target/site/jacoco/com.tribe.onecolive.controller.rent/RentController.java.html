@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.controller.rent</a> &gt; <span class="el_source">RentController.java</span></div><h1>RentController.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.controller.rent;
+
+import com.tribe.onecolive.service.rent.RentService;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/rent&quot;)
+<span class="nc" id="L12">public class RentController {</span>
+  @Autowired private RentService rentService;
+
+  @PostMapping
+  public ResponseEntity&lt;Rent&gt; addRent(@RequestBody RentRequestDTO request) {
+<span class="nc" id="L17">    Rent rent = rentService.addRent(request);</span>
+<span class="nc" id="L18">    return new ResponseEntity&lt;&gt;(rent, HttpStatus.CREATED);</span>
+  }
+
+  @PutMapping(&quot;/{id}&quot;)
+  public ResponseEntity&lt;Rent&gt; updateRent(@PathVariable Long id, @RequestBody Rent rent) {
+<span class="nc" id="L23">    return ResponseEntity.ok(rentService.updateRent(id, rent));</span>
+  }
+
+  @DeleteMapping(&quot;/{id}&quot;)
+  public ResponseEntity&lt;Void&gt; deleteRent(@PathVariable Long id) {
+<span class="nc" id="L28">    rentService.deleteRent(id);</span>
+<span class="nc" id="L29">    return ResponseEntity.noContent().build();</span>
+  }
+
+  @GetMapping(&quot;/tenant/{tenantId}&quot;)
+  public ResponseEntity&lt;List&lt;Rent&gt;&gt; getRentByTenant(@PathVariable Long tenantId) {
+<span class="nc" id="L34">    return ResponseEntity.ok(rentService.getRentByTenant(tenantId));</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

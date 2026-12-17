@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TenantService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">one-colive</a> &gt; <a href="index.source.html" class="el_package">com.tribe.onecolive.service.tenant</a> &gt; <span class="el_source">TenantService.java</span></div><h1>TenantService.java</h1><pre class="source lang-java linenums">package com.tribe.onecolive.service.tenant;
+
+import com.tribe.onecolive.controller.property.PropertyService;
+import com.tribe.onecolive.exception.PostNotFoundException;
+import com.tribe.onecolive.exception.TenantValidationException;
+import com.tribe.onecolive.exception.RoomValidationException;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.v2.TenantResponseDTO;
+import com.tribe.onecolive.model.tenant.response.ComprehensiveTenantDashboardResponse;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
+import jakarta.transaction.Transactional;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+<span class="nc" id="L27">public class TenantService {</span>
+
+  @Autowired private TenantRepository tenantDetailsRepository;
+
+  @Autowired private UserRepository userRepository;
+
+  @Autowired PropertyService propertyService;
+
+  @Autowired private com.tribe.onecolive.service.room.RoomService roomService;
+
+  // Removed problematic repository dependencies
+
+  Long tenantId;
+
+  public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
+    // Get the currently authenticated user
+<span class="nc" id="L43">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+
+    // You can validate the tenant details before saving
+<span class="nc" id="L46">    validateTenantDetails(addTenantRequest);</span>
+
+    // You can associate the tenant details with the user if needed
+<span class="nc" id="L49">    addTenantRequest.setUserId(user.getId());</span>
+<span class="nc" id="L50">    TenantDetails details = new TenantDetails();</span>
+<span class="nc" id="L51">    details.setTenantName(addTenantRequest.getTenantName());</span>
+<span class="nc" id="L52">    details.setTenantImage(addTenantRequest.getTenantImage());</span>
+<span class="nc" id="L53">    details.setEmail(addTenantRequest.getEmail());</span>
+<span class="nc" id="L54">    details.setDateOfBirth(addTenantRequest.getDateOfBirth());</span>
+<span class="nc" id="L55">    details.setAddress(addTenantRequest.getAddress());</span>
+<span class="nc" id="L56">    details.setJobAddress(addTenantRequest.getJobAddress());</span>
+<span class="nc" id="L57">    details.setOccupation(addTenantRequest.getOccupation());</span>
+<span class="nc" id="L58">    details.setGender(addTenantRequest.getGender());</span>
+<span class="nc" id="L59">    details.setAddressProofType(addTenantRequest.getAddressProofType());</span>
+<span class="nc" id="L60">    details.setMobileNumber(addTenantRequest.getMobileNumber());</span>
+<span class="nc" id="L61">    details.setUserId(user.getId());</span>
+<span class="nc" id="L62">    details.setRoomId(addTenantRequest.getRoomId());</span>
+<span class="nc" id="L63">    details.setRoomOccupancy(addTenantRequest.getRoomOccupancy());</span>
+
+    // Fetch room rent from PropertyService and adjust based on occupancy
+<span class="nc" id="L66">    Double roomRent = calculateAdjustedRoomRent(addTenantRequest);</span>
+<span class="nc" id="L67">    details.setRoomRentAmount(roomRent);</span>
+<span class="nc" id="L68">    details.setTotalPendingAmount(roomRent);</span>
+<span class="nc" id="L69">    details.setIsRentPaid(false);</span>
+
+<span class="nc bnc" id="L71" title="All 2 branches missed.">    if (isTenantExists(addTenantRequest)) {</span>
+<span class="nc" id="L72">      details.setId(tenantId);</span>
+    }
+
+    // Save tenant details first so the room assignment references a real tenant ID.
+<span class="nc" id="L76">    TenantDetails savedTenant = tenantDetailsRepository.save(details);</span>
+
+<span class="nc bnc" id="L78" title="All 4 branches missed.">    if (addTenantRequest.getPropertyId() != null &amp;&amp; addTenantRequest.getRoomId() != null) {</span>
+      try {
+<span class="nc" id="L80">        Long roomId = Long.parseLong(addTenantRequest.getRoomId());</span>
+<span class="nc" id="L81">        roomService.assignTenantToRoom(roomId, savedTenant.getId());</span>
+<span class="nc" id="L82">        savedTenant.setRoomId(roomId.toString());</span>
+<span class="nc" id="L83">        savedTenant = tenantDetailsRepository.save(savedTenant);</span>
+<span class="nc" id="L84">      } catch (NumberFormatException e) {</span>
+<span class="nc" id="L85">        throw new RoomValidationException(&quot;Invalid room ID format: &quot; + addTenantRequest.getRoomId());</span>
+      }
+    }
+
+<span class="nc" id="L89">    return savedTenant;</span>
+  }
+
+  /**
+   * Calculate adjusted room rent based on property rent and occupancy
+   *
+   * @param addTenantRequest The tenant request containing property ID and occupancy
+   * @return Adjusted room rent amount
+   */
+  private Double calculateAdjustedRoomRent(AddTenantRequest addTenantRequest) {
+    // If rent amount is already provided in the request, use it
+<span class="nc bnc" id="L100" title="All 4 branches missed.">    if (addTenantRequest.getRentAmount() != null &amp;&amp; addTenantRequest.getRentAmount() &gt; 0) {</span>
+<span class="nc" id="L101">      return addTenantRequest.getRentAmount();</span>
+    }
+
+    // Fetch base room rent from PropertyService
+<span class="nc" id="L105">    Double baseRoomRent = 0.0;</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">    if (addTenantRequest.getPropertyId() != null) {</span>
+<span class="nc" id="L107">      baseRoomRent =</span>
+<span class="nc" id="L108">          propertyService.getRoomRentByPropertyId(addTenantRequest.getPropertyId().toString());</span>
+    }
+
+    // Adjust rent based on occupancy
+<span class="nc" id="L112">    String occupancy = addTenantRequest.getRoomOccupancy();</span>
+<span class="nc bnc" id="L113" title="All 4 branches missed.">    if (occupancy != null &amp;&amp; baseRoomRent &gt; 0) {</span>
+<span class="nc bnc" id="L114" title="All 5 branches missed.">      switch (occupancy.toLowerCase()) {</span>
+        case &quot;single&quot;:
+        case &quot;1&quot;:
+<span class="nc" id="L117">          return baseRoomRent; // Full rent for single occupancy</span>
+        case &quot;double&quot;:
+        case &quot;2&quot;:
+<span class="nc" id="L120">          return baseRoomRent / 2.0; // Half rent for double occupancy</span>
+        case &quot;triple&quot;:
+        case &quot;3&quot;:
+<span class="nc" id="L123">          return baseRoomRent / 3.0; // One-third rent for triple occupancy</span>
+        case &quot;quad&quot;:
+        case &quot;4&quot;:
+<span class="nc" id="L126">          return baseRoomRent / 4.0; // One-fourth rent for quad occupancy</span>
+        default:
+          // Try to parse as number
+          try {
+<span class="nc" id="L130">            int occupancyCount = Integer.parseInt(occupancy);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">            if (occupancyCount &gt; 0) {</span>
+<span class="nc" id="L132">              return baseRoomRent / occupancyCount;</span>
+            }
+<span class="nc" id="L134">          } catch (NumberFormatException e) {</span>
+            // If parsing fails, return base rent
+          }
+<span class="nc" id="L137">          return baseRoomRent;</span>
+      }
+    }
+
+<span class="nc" id="L141">    return baseRoomRent;</span>
+  }
+
+  private boolean isTenantExists(AddTenantRequest request) {
+<span class="nc" id="L145">    List&lt;TenantDetails&gt; tenants = getAllTenantDetails();</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">    for (TenantDetails tenant : tenants) {</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">      if (tenant.getEmail().equalsIgnoreCase(request.getEmail())</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">          || tenant.getMobileNumber().equalsIgnoreCase(request.getMobileNumber())) {</span>
+<span class="nc" id="L149">        tenantId = tenant.getId();</span>
+<span class="nc" id="L150">        return true;</span>
+      }
+    }
+<span class="nc" id="L153">    return false;</span>
+  }
+
+  public List&lt;TenantDetails&gt; getAllTenantDetails() {
+<span class="nc" id="L157">    return tenantDetailsRepository.findAll();</span>
+  }
+
+  public Optional&lt;TenantDetails&gt; getTenantDetailsById(Long id) {
+<span class="nc" id="L161">    return Optional.ofNullable(</span>
+<span class="nc" id="L162">        tenantDetailsRepository</span>
+<span class="nc" id="L163">            .findById(id)</span>
+<span class="nc" id="L164">            .orElseThrow(() -&gt; new PostNotFoundException(&quot;Tenant not found with ID: &quot; + id)));</span>
+  }
+
+  public void deleteTenantDetails(Long id) {
+<span class="nc bnc" id="L168" title="All 2 branches missed.">    if (!tenantDetailsRepository.existsById(id)) {</span>
+<span class="nc" id="L169">      throw new PostNotFoundException(&quot;Tenant not found with ID: &quot; + id);</span>
+    }
+<span class="nc" id="L171">    tenantDetailsRepository.deleteById(id);</span>
+<span class="nc" id="L172">  }</span>
+
+  public TenantDetails updateTenantDetails(Long id, TenantDetails tenantDetails) {
+<span class="nc" id="L175">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+
+<span class="nc bnc" id="L177" title="All 2 branches missed.">    if (!tenantDetailsRepository.existsById(id)) {</span>
+<span class="nc" id="L178">      throw new PostNotFoundException(&quot;Tenant not found with ID: &quot; + id);</span>
+    }
+
+<span class="nc" id="L181">    tenantDetails.setUserId(user.getId());</span>
+<span class="nc" id="L182">    tenantDetails.setId(id);</span>
+<span class="nc" id="L183">    return tenantDetailsRepository.save(tenantDetails);</span>
+  }
+
+  public List&lt;TenantDetails&gt; getTenantDetailsByCurrentUser() {
+    // Get the currently authenticated user
+<span class="nc" id="L188">    User user = Utils.getCurrentAuthenticatedUser(userRepository);</span>
+
+    // Return tenant details associated with the current user
+<span class="nc" id="L191">    return tenantDetailsRepository.findByUserId(user.getId());</span>
+  }
+
+  private void validateTenantDetails(AddTenantRequest tenantDetails) {
+<span class="nc bnc" id="L195" title="All 4 branches missed.">    if (tenantDetails.getTenantName() == null || tenantDetails.getTenantName().isEmpty()) {</span>
+<span class="nc" id="L196">      throw new TenantValidationException(&quot;Tenant name is required&quot;);</span>
+    }
+<span class="nc bnc" id="L198" title="All 4 branches missed.">    if (tenantDetails.getEmail() != null &amp;&amp; tenantDetails.getEmail().isEmpty()) {</span>
+<span class="nc" id="L199">      throw new TenantValidationException(&quot;Email cannot be empty if provided&quot;);</span>
+    }
+<span class="nc bnc" id="L201" title="All 2 branches missed.">    if (tenantDetails.getDateOfBirth() == null) {</span>
+<span class="nc" id="L202">      throw new TenantValidationException(&quot;Date of birth is required&quot;);</span>
+    }
+<span class="nc bnc" id="L204" title="All 4 branches missed.">    if (tenantDetails.getAddress() == null || tenantDetails.getAddress().isEmpty()) {</span>
+<span class="nc" id="L205">      throw new TenantValidationException(&quot;Address is required&quot;);</span>
+    }
+<span class="nc bnc" id="L207" title="All 4 branches missed.">    if (tenantDetails.getJobAddress() == null || tenantDetails.getJobAddress().isEmpty()) {</span>
+<span class="nc" id="L208">      throw new TenantValidationException(&quot;Job address is required&quot;);</span>
+    }
+<span class="nc bnc" id="L210" title="All 4 branches missed.">    if (tenantDetails.getOccupation() == null || tenantDetails.getOccupation().isEmpty()) {</span>
+<span class="nc" id="L211">      throw new TenantValidationException(&quot;Occupation is required&quot;);</span>
+    }
+<span class="nc bnc" id="L213" title="All 4 branches missed.">    if (tenantDetails.getGender() == null || tenantDetails.getGender().isEmpty()) {</span>
+<span class="nc" id="L214">      throw new TenantValidationException(&quot;Gender is required&quot;);</span>
+    }
+<span class="nc bnc" id="L216" title="All 2 branches missed.">    if (tenantDetails.getAddressProofType() == null</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">        || tenantDetails.getAddressProofType().isEmpty()) {</span>
+<span class="nc" id="L218">      throw new TenantValidationException(&quot;Address proof type is required&quot;);</span>
+    }
+<span class="nc bnc" id="L220" title="All 4 branches missed.">    if (tenantDetails.getMobileNumber() == null || tenantDetails.getMobileNumber().isEmpty()) {</span>
+<span class="nc" id="L221">      throw new TenantValidationException(&quot;Mobile number is required&quot;);</span>
+    }
+
+    // Check for duplicate email or mobile number
+<span class="nc bnc" id="L225" title="All 2 branches missed.">    if (tenantDetails.getEmail() != null</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        &amp;&amp; tenantDetailsRepository.findByEmail(tenantDetails.getEmail()).isPresent()) {</span>
+<span class="nc" id="L227">      throw new TenantValidationException(</span>
+<span class="nc" id="L228">          &quot;Tenant with email &quot; + tenantDetails.getEmail() + &quot; already exists&quot;);</span>
+    }
+<span class="nc bnc" id="L230" title="All 2 branches missed.">    if (tenantDetails.getMobileNumber() != null</span>
+<span class="nc" id="L231">        &amp;&amp; tenantDetailsRepository</span>
+<span class="nc" id="L232">            .findByMobileNumber(tenantDetails.getMobileNumber())</span>
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            .isPresent()) {</span>
+<span class="nc" id="L234">      throw new TenantValidationException(</span>
+<span class="nc" id="L235">          &quot;Tenant with mobile number &quot; + tenantDetails.getMobileNumber() + &quot; already exists&quot;);</span>
+    }
+<span class="nc" id="L237">  }</span>
+
+  public TenantDetails getTenantByEmail(String email) {
+<span class="nc" id="L240">    return tenantDetailsRepository</span>
+<span class="nc" id="L241">        .findByEmail(email)</span>
+<span class="nc" id="L242">        .orElseThrow(</span>
+<span class="nc" id="L243">            () -&gt; new TenantValidationException(&quot;Tenant with email &quot; + email + &quot; not found&quot;));</span>
+  }
+
+  @Transactional
+  public void updateTenantRentDetails(
+      Long tenantId, double roomRentAmount, double totalPendingAmount, Boolean isRentPaid) {
+<span class="nc" id="L249">    tenantDetailsRepository.updateRentDetails(</span>
+<span class="nc" id="L250">        tenantId, roomRentAmount, totalPendingAmount, isRentPaid);</span>
+<span class="nc" id="L251">  }</span>
+
+  public List&lt;String&gt; getAvailableRooms(CommonRequest request) {
+<span class="nc bnc" id="L254" title="All 4 branches missed.">    if (request == null || request.getPropertyId() == null) {</span>
+<span class="nc" id="L255">      throw new IllegalArgumentException(&quot;Property ID is required&quot;);</span>
+    }
+
+    Long propertyId;
+    try {
+<span class="nc" id="L260">      propertyId = Long.parseLong(request.getPropertyId());</span>
+<span class="nc" id="L261">    } catch (NumberFormatException e) {</span>
+<span class="nc" id="L262">      throw new IllegalArgumentException(&quot;Property ID must be numeric&quot;, e);</span>
+    }
+
+<span class="nc" id="L265">    return roomService.getAvailableRoomsByProperty(propertyId).stream()</span>
+<span class="nc" id="L266">        .map(room -&gt; room.getId().toString())</span>
+<span class="nc" id="L267">        .toList();</span>
+  }
+
+  public APIResponse&lt;Object&gt; getPropertyList() {
+    // Your implementation to get property list
+<span class="nc" id="L272">    APIResponse&lt;Object&gt; response = propertyService.getPropertiesByUserId();</span>
+
+<span class="nc" id="L274">    return response;</span>
+  }
+
+  /**
+   * Validate room assignment for tenant
+   */
+  public boolean validateRoomAssignment(AddTenantRequest request) {
+    try {
+      // Check if property exists
+<span class="nc bnc" id="L283" title="All 2 branches missed.">      if (request.getPropertyId() == null) {</span>
+<span class="nc" id="L284">        return false;</span>
+      }
+
+      // Check if room exists and has capacity
+<span class="nc bnc" id="L288" title="All 2 branches missed.">      if (request.getRoomId() != null) {</span>
+        try {
+<span class="nc" id="L290">          Long roomId = Long.parseLong(request.getRoomId());</span>
+<span class="nc" id="L291">          return roomService.canRoomAccommodateMoreTenants(roomId);</span>
+<span class="nc" id="L292">        } catch (NumberFormatException e) {</span>
+          // If roomId is not a number, try to find by property and room number
+<span class="nc bnc" id="L294" title="All 2 branches missed.">          if (request.getRoomNumber() != null) {</span>
+<span class="nc" id="L295">            var roomOpt = roomService.findRoomByPropertyAndRoomNumber(</span>
+<span class="nc" id="L296">                request.getPropertyId(), request.getRoomNumber());</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">            if (roomOpt.isPresent()) {</span>
+<span class="nc" id="L298">              return roomOpt.get().canAccommodateMoreTenants();</span>
+            }
+          }
+<span class="nc" id="L301">          return false;</span>
+        }
+      }
+
+<span class="nc" id="L305">      return false;</span>
+<span class="nc" id="L306">    } catch (Exception e) {</span>
+<span class="nc" id="L307">      return false;</span>
+    }
+  }
+
+  /**
+   * Check if tenant exists by email
+   */
+  public boolean tenantExistsByEmail(String email) {
+    try {
+<span class="nc" id="L316">      TenantDetails tenant = getTenantByEmail(email);</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">      return tenant != null;</span>
+<span class="nc" id="L318">    } catch (Exception e) {</span>
+<span class="nc" id="L319">      return false;</span>
+    }
+  }
+
+  /**
+   * Remove tenant from room when they vacate
+   */
+  public void removeTenantFromRoom(Long tenantId) {
+    try {
+<span class="nc" id="L328">      Optional&lt;TenantDetails&gt; tenantOpt = getTenantDetailsById(tenantId);</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">      if (tenantOpt.isPresent()) {</span>
+<span class="nc" id="L330">        TenantDetails tenant = tenantOpt.get();</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">        if (tenant.getRoomId() != null) {</span>
+          try {
+<span class="nc" id="L333">            Long roomId = Long.parseLong(tenant.getRoomId());</span>
+<span class="nc" id="L334">            roomService.removeTenantFromRoom(roomId, tenantId);</span>
+            
+            // Clear room assignment from tenant details
+<span class="nc" id="L337">            tenant.setRoomId(null);</span>
+<span class="nc" id="L338">            tenant.setRoomOccupancy(null);</span>
+<span class="nc" id="L339">            tenant.setRoomRentAmount(0.0);</span>
+<span class="nc" id="L340">            tenantDetailsRepository.save(tenant);</span>
+            
+<span class="nc" id="L342">          } catch (NumberFormatException e) {</span>
+<span class="nc" id="L343">            System.err.println(&quot;Invalid room ID format for tenant: &quot; + tenantId);</span>
+          }
+        }
+      }
+<span class="nc" id="L347">    } catch (Exception e) {</span>
+<span class="nc" id="L348">      System.err.println(&quot;Failed to remove tenant from room: &quot; + e.getMessage());</span>
+    }
+<span class="nc" id="L350">  }</span>
+
+  /**
+   * Reassign tenant to a different room
+   */
+  public boolean reassignTenantToRoom(Long tenantId, Long newRoomId, String newOccupancy) {
+    try {
+      // First remove tenant from current room
+<span class="nc" id="L358">      removeTenantFromRoom(tenantId);</span>
+      
+      // Validate new room assignment
+<span class="nc bnc" id="L361" title="All 2 branches missed.">      if (!roomService.canRoomAccommodateMoreTenants(newRoomId)) {</span>
+<span class="nc" id="L362">        return false;</span>
+      }
+      
+      // Assign to new room
+<span class="nc" id="L366">      roomService.assignTenantToRoom(newRoomId, tenantId);</span>
+      
+      // Update tenant details
+<span class="nc" id="L369">      Optional&lt;TenantDetails&gt; tenantOpt = getTenantDetailsById(tenantId);</span>
+<span class="nc bnc" id="L370" title="All 2 branches missed.">      if (tenantOpt.isPresent()) {</span>
+<span class="nc" id="L371">        TenantDetails tenant = tenantOpt.get();</span>
+<span class="nc" id="L372">        tenant.setRoomId(newRoomId.toString());</span>
+<span class="nc" id="L373">        tenant.setRoomOccupancy(newOccupancy);</span>
+        
+        // Recalculate rent based on new room
+<span class="nc" id="L376">        Optional&lt;com.tribe.onecolive.model.room.Room&gt; roomOpt = roomService.findRoomById(newRoomId);</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">        if (roomOpt.isPresent()) {</span>
+<span class="nc" id="L378">          var room = roomOpt.get();</span>
+<span class="nc" id="L379">          Double newRent = calculateRentBasedOnOccupancy(room.getRentAmount(), newOccupancy);</span>
+<span class="nc" id="L380">          tenant.setRoomRentAmount(newRent);</span>
+<span class="nc" id="L381">          tenant.setTotalPendingAmount(newRent);</span>
+        }
+        
+<span class="nc" id="L384">        tenantDetailsRepository.save(tenant);</span>
+<span class="nc" id="L385">        return true;</span>
+      }
+      
+<span class="nc" id="L388">      return false;</span>
+<span class="nc" id="L389">    } catch (Exception e) {</span>
+<span class="nc" id="L390">      System.err.println(&quot;Failed to reassign tenant to room: &quot; + e.getMessage());</span>
+<span class="nc" id="L391">      return false;</span>
+    }
+  }
+
+  /**
+   * Calculate rent based on occupancy type
+   */
+  private Double calculateRentBasedOnOccupancy(Double baseRent, String occupancy) {
+<span class="nc bnc" id="L399" title="All 4 branches missed.">    if (baseRent == null || baseRent &lt;= 0) {</span>
+<span class="nc" id="L400">      return 0.0;</span>
+    }
+    
+<span class="nc bnc" id="L403" title="All 2 branches missed.">    if (occupancy == null) {</span>
+<span class="nc" id="L404">      return baseRent;</span>
+    }
+    
+<span class="nc bnc" id="L407" title="All 5 branches missed.">    switch (occupancy.toLowerCase()) {</span>
+      case &quot;single&quot;:
+      case &quot;1&quot;:
+<span class="nc" id="L410">        return baseRent; // Full rent for single occupancy</span>
+      case &quot;double&quot;:
+      case &quot;2&quot;:
+<span class="nc" id="L413">        return baseRent * 0.75; // 75% of base rent for double occupancy</span>
+      case &quot;triple&quot;:
+      case &quot;3&quot;:
+<span class="nc" id="L416">        return baseRent * 0.6; // 60% of base rent for triple occupancy</span>
+      case &quot;quad&quot;:
+      case &quot;4&quot;:
+<span class="nc" id="L419">        return baseRent * 0.5; // 50% of base rent for quad occupancy</span>
+      default:
+<span class="nc" id="L421">        return baseRent;</span>
+    }
+  }
+
+  /**
+   * Assign tenant to a specific room
+   */
+  public boolean assignTenantToRoom(Long tenantId, Long roomId) {
+    try {
+<span class="nc" id="L430">      Optional&lt;TenantDetails&gt; tenantOpt = getTenantDetailsById(tenantId);</span>
+<span class="nc bnc" id="L431" title="All 2 branches missed.">      if (!tenantOpt.isPresent()) {</span>
+<span class="nc" id="L432">        throw new TenantValidationException(&quot;Tenant not found with ID: &quot; + tenantId);</span>
+      }
+
+<span class="nc" id="L435">      TenantDetails tenant = tenantOpt.get();</span>
+      
+      // Check if room has capacity
+<span class="nc bnc" id="L438" title="All 2 branches missed.">      if (!roomService.canRoomAccommodateMoreTenants(roomId)) {</span>
+<span class="nc" id="L439">        throw new RoomValidationException(&quot;Room is at full capacity&quot;);</span>
+      }
+
+      // Check if tenant is already assigned to a room
+<span class="nc bnc" id="L443" title="All 2 branches missed.">      if (tenant.getRoomId() != null) {</span>
+<span class="nc" id="L444">        throw new TenantValidationException(&quot;Tenant is already assigned to a room. Use reassign instead.&quot;);</span>
+      }
+
+      // Assign tenant to room
+<span class="nc" id="L448">      roomService.assignTenantToRoom(roomId, tenantId);</span>
+      
+      // Update tenant details
+<span class="nc" id="L451">      tenant.setRoomId(roomId.toString());</span>
+<span class="nc" id="L452">      tenantDetailsRepository.save(tenant);</span>
+      
+<span class="nc" id="L454">      return true;</span>
+<span class="nc" id="L455">    } catch (Exception e) {</span>
+<span class="nc" id="L456">      throw new RuntimeException(&quot;Failed to assign tenant to room: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Vacate tenant from current room
+   */
+  public boolean vacateTenantFromRoom(Long tenantId) {
+    try {
+<span class="nc" id="L465">      Optional&lt;TenantDetails&gt; tenantOpt = getTenantDetailsById(tenantId);</span>
+<span class="nc bnc" id="L466" title="All 2 branches missed.">      if (!tenantOpt.isPresent()) {</span>
+<span class="nc" id="L467">        throw new TenantValidationException(&quot;Tenant not found with ID: &quot; + tenantId);</span>
+      }
+
+<span class="nc" id="L470">      TenantDetails tenant = tenantOpt.get();</span>
+      
+<span class="nc bnc" id="L472" title="All 2 branches missed.">      if (tenant.getRoomId() == null) {</span>
+<span class="nc" id="L473">        throw new TenantValidationException(&quot;Tenant is not assigned to any room&quot;);</span>
+      }
+
+<span class="nc" id="L476">      Long roomId = Long.parseLong(tenant.getRoomId());</span>
+      
+      // Remove tenant from room
+<span class="nc" id="L479">      roomService.removeTenantFromRoom(roomId, tenantId);</span>
+      
+      // Clear room assignment from tenant
+<span class="nc" id="L482">      tenant.setRoomId(null);</span>
+<span class="nc" id="L483">      tenant.setRoomOccupancy(null);</span>
+<span class="nc" id="L484">      tenant.setRoomRentAmount(0.0);</span>
+<span class="nc" id="L485">      tenantDetailsRepository.save(tenant);</span>
+      
+<span class="nc" id="L487">      return true;</span>
+<span class="nc" id="L488">    } catch (Exception e) {</span>
+<span class="nc" id="L489">      throw new RuntimeException(&quot;Failed to vacate tenant from room: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Get tenant's current room assignment details
+   */
+  public java.util.Map&lt;String, Object&gt; getTenantRoomAssignment(Long tenantId) {
+    try {
+<span class="nc" id="L498">      Optional&lt;TenantDetails&gt; tenantOpt = getTenantDetailsById(tenantId);</span>
+<span class="nc bnc" id="L499" title="All 2 branches missed.">      if (!tenantOpt.isPresent()) {</span>
+<span class="nc" id="L500">        throw new TenantValidationException(&quot;Tenant not found with ID: &quot; + tenantId);</span>
+      }
+
+<span class="nc" id="L503">      TenantDetails tenant = tenantOpt.get();</span>
+      
+<span class="nc bnc" id="L505" title="All 2 branches missed.">      if (tenant.getRoomId() == null) {</span>
+<span class="nc" id="L506">        return java.util.Map.of(</span>
+<span class="nc" id="L507">            &quot;tenantId&quot;, tenantId,</span>
+<span class="nc" id="L508">            &quot;tenantName&quot;, tenant.getTenantName(),</span>
+<span class="nc" id="L509">            &quot;roomAssigned&quot;, false,</span>
+<span class="nc" id="L510">            &quot;message&quot;, &quot;Tenant is not assigned to any room&quot;</span>
+        );
+      }
+
+<span class="nc" id="L514">      Long roomId = Long.parseLong(tenant.getRoomId());</span>
+<span class="nc" id="L515">      Optional&lt;com.tribe.onecolive.model.room.Room&gt; roomOpt = roomService.findRoomById(roomId);</span>
+      
+<span class="nc bnc" id="L517" title="All 2 branches missed.">      if (!roomOpt.isPresent()) {</span>
+<span class="nc" id="L518">        return java.util.Map.of(</span>
+<span class="nc" id="L519">            &quot;tenantId&quot;, tenantId,</span>
+<span class="nc" id="L520">            &quot;tenantName&quot;, tenant.getTenantName(),</span>
+<span class="nc" id="L521">            &quot;roomAssigned&quot;, false,</span>
+<span class="nc" id="L522">            &quot;message&quot;, &quot;Room not found&quot;</span>
+        );
+      }
+
+<span class="nc" id="L526">      com.tribe.onecolive.model.room.Room room = roomOpt.get();</span>
+      
+<span class="nc" id="L528">      return java.util.Map.of(</span>
+<span class="nc" id="L529">          &quot;tenantId&quot;, tenantId,</span>
+<span class="nc" id="L530">          &quot;tenantName&quot;, tenant.getTenantName(),</span>
+<span class="nc" id="L531">          &quot;roomAssigned&quot;, true,</span>
+<span class="nc" id="L532">          &quot;roomId&quot;, room.getId(),</span>
+<span class="nc" id="L533">          &quot;roomNumber&quot;, room.getRoomNumber(),</span>
+<span class="nc" id="L534">          &quot;rentAmount&quot;, tenant.getRoomRentAmount(),</span>
+<span class="nc" id="L535">          &quot;occupancy&quot;, tenant.getRoomOccupancy()</span>
+      );
+<span class="nc" id="L537">    } catch (Exception e) {</span>
+<span class="nc" id="L538">      throw new RuntimeException(&quot;Failed to get tenant room assignment: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Get all available rooms for tenant assignment
+   */
+  public java.util.List&lt;java.util.Map&lt;String, Object&gt;&gt; getAvailableRoomsForAssignment(Long propertyId) {
+    try {
+<span class="nc" id="L547">      List&lt;com.tribe.onecolive.model.room.Room&gt; availableRooms = roomService.getAvailableRoomsByProperty(propertyId);</span>
+      
+<span class="nc" id="L549">      return availableRooms.stream()</span>
+<span class="nc" id="L550">          .filter(room -&gt; room.canAccommodateMoreTenants())</span>
+<span class="nc" id="L551">          .map(room -&gt; {</span>
+<span class="nc" id="L552">            java.util.Map&lt;String, Object&gt; roomMap = new java.util.HashMap&lt;&gt;();</span>
+<span class="nc" id="L553">            roomMap.put(&quot;roomId&quot;, room.getId());</span>
+<span class="nc" id="L554">            roomMap.put(&quot;roomNumber&quot;, room.getRoomNumber());</span>
+<span class="nc" id="L555">            roomMap.put(&quot;rentAmount&quot;, room.getRentAmount());</span>
+<span class="nc" id="L556">            roomMap.put(&quot;currentOccupancy&quot;, room.getCurrentOccupancy());</span>
+<span class="nc" id="L557">            roomMap.put(&quot;maxOccupancy&quot;, room.getMaxOccupancy());</span>
+<span class="nc" id="L558">            roomMap.put(&quot;availableSpots&quot;, room.getMaxOccupancy() - room.getCurrentOccupancy());</span>
+<span class="nc" id="L559">            return roomMap;</span>
+          })
+<span class="nc" id="L561">          .collect(java.util.stream.Collectors.toList());</span>
+<span class="nc" id="L562">    } catch (Exception e) {</span>
+<span class="nc" id="L563">      throw new RuntimeException(&quot;Failed to get available rooms: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Get comprehensive tenant dashboard data
+   */
+  public ComprehensiveTenantDashboardResponse getComprehensiveTenantDashboard() {
+<span class="nc" id="L571">    ComprehensiveTenantDashboardResponse response = new ComprehensiveTenantDashboardResponse();</span>
+    
+    try {
+      // Get tenant details
+<span class="nc" id="L575">      List&lt;TenantDetails&gt; tenants = getTenantDetailsByCurrentUser();</span>
+      
+      // Convert to TenantResponseDTO list with basic fields only
+<span class="nc" id="L578">      List&lt;TenantResponseDTO&gt; tenantDTOs = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L579" title="All 2 branches missed.">      for (TenantDetails tenant : tenants) {</span>
+<span class="nc" id="L580">        TenantResponseDTO dto = new TenantResponseDTO();</span>
+<span class="nc" id="L581">        dto.setId(tenant.getId());</span>
+<span class="nc" id="L582">        dto.setTenantName(tenant.getTenantName());</span>
+<span class="nc" id="L583">        dto.setEmail(tenant.getEmail());</span>
+<span class="nc" id="L584">        dto.setPhoneNumber(tenant.getMobileNumber());</span>
+<span class="nc" id="L585">        dto.setGender(tenant.getGender());</span>
+<span class="nc" id="L586">        dto.setOccupation(tenant.getOccupation());</span>
+<span class="nc" id="L587">        tenantDTOs.add(dto);</span>
+      }
+      
+<span class="nc" id="L590">      response.setTenants(tenantDTOs);</span>
+      
+      // Set empty lists for property and room summaries
+<span class="nc" id="L593">      response.setPropertySummaries(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L594">      response.setRoomSummaries(new ArrayList&lt;&gt;());</span>
+      
+      // Calculate basic financial summaries
+<span class="nc" id="L597">      Double totalRentCollected = calculateTotalRentCollected(tenants);</span>
+<span class="nc" id="L598">      Double totalPendingRent = calculateTotalPendingRent(tenants);</span>
+<span class="nc" id="L599">      Map&lt;String, Object&gt; rentSummary = getRentCollectionSummary(tenants);</span>
+      
+<span class="nc" id="L601">      response.setTotalRentCollected(totalRentCollected);</span>
+<span class="nc" id="L602">      response.setTotalPendingRent(totalPendingRent);</span>
+<span class="nc" id="L603">      response.setRentCollectionSummary(rentSummary);</span>
+      
+      // Set summary statistics
+<span class="nc" id="L606">      response.setTotalTenants(tenants.size());</span>
+<span class="nc" id="L607">      response.setActiveTenantsCount((int) tenants.stream().filter(t -&gt; Boolean.TRUE.equals(t.getIsRentPaid())).count());</span>
+<span class="nc" id="L608">      response.setOccupancyRate(75.0); // Mock value for now</span>
+      
+<span class="nc" id="L610">    } catch (Exception e) {</span>
+<span class="nc" id="L611">      System.err.println(&quot;Error creating comprehensive tenant dashboard: &quot; + e.getMessage());</span>
+      // Return empty response on error
+<span class="nc" id="L613">      response = new ComprehensiveTenantDashboardResponse();</span>
+<span class="nc" id="L614">      response.setTenants(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L615">      response.setPropertySummaries(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L616">      response.setRoomSummaries(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L617">      response.setTotalTenants(0);</span>
+<span class="nc" id="L618">      response.setActiveTenantsCount(0);</span>
+<span class="nc" id="L619">      response.setTotalRentCollected(0.0);</span>
+<span class="nc" id="L620">      response.setTotalPendingRent(0.0);</span>
+<span class="nc" id="L621">      response.setOccupancyRate(0.0);</span>
+    }
+    
+<span class="nc" id="L624">    return response;</span>
+  }
+  
+  private Double calculateTotalRentCollected(List&lt;TenantDetails&gt; tenants) {
+<span class="nc" id="L628">    return tenants.stream()</span>
+<span class="nc" id="L629">        .filter(tenant -&gt; Boolean.TRUE.equals(tenant.getIsRentPaid()))</span>
+<span class="nc bnc" id="L630" title="All 2 branches missed.">        .mapToDouble(tenant -&gt; tenant.getRoomRentAmount() != null ? tenant.getRoomRentAmount() : 0.0)</span>
+<span class="nc" id="L631">        .sum();</span>
+  }
+  
+  private Double calculateTotalPendingRent(List&lt;TenantDetails&gt; tenants) {
+<span class="nc" id="L635">    return tenants.stream()</span>
+<span class="nc bnc" id="L636" title="All 2 branches missed.">        .filter(tenant -&gt; !Boolean.TRUE.equals(tenant.getIsRentPaid()))</span>
+<span class="nc bnc" id="L637" title="All 2 branches missed.">        .mapToDouble(tenant -&gt; tenant.getTotalPendingAmount() != null ? tenant.getTotalPendingAmount() : 0.0)</span>
+<span class="nc" id="L638">        .sum();</span>
+  }
+  
+  private Map&lt;String, Object&gt; getRentCollectionSummary(List&lt;TenantDetails&gt; tenants) {
+<span class="nc" id="L642">    Map&lt;String, Object&gt; summary = new HashMap&lt;&gt;();</span>
+    
+<span class="nc" id="L644">    long paidCount = tenants.stream().filter(t -&gt; Boolean.TRUE.equals(t.getIsRentPaid())).count();</span>
+<span class="nc" id="L645">    long pendingCount = tenants.size() - paidCount;</span>
+    
+<span class="nc" id="L647">    summary.put(&quot;totalTenants&quot;, tenants.size());</span>
+<span class="nc" id="L648">    summary.put(&quot;paidCount&quot;, paidCount);</span>
+<span class="nc" id="L649">    summary.put(&quot;pendingCount&quot;, pendingCount);</span>
+<span class="nc bnc" id="L650" title="All 2 branches missed.">    summary.put(&quot;collectionRate&quot;, tenants.size() &gt; 0 ? (double) paidCount / tenants.size() * 100 : 0.0);</span>
+    
+<span class="nc" id="L652">    return summary;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

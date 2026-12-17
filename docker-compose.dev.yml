@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   # MySQL Database for Development
   mysql-dev:
     image: mysql:8.0
-    container_name: tribeone-mysql-dev
+    container_name: Keshavnest-mysql-dev
     environment:
-      MYSQL_ROOT_PASSWORD: tribeone
-      MYSQL_DATABASE: tribeone_dev
+      MYSQL_ROOT_PASSWORD: Keshavnest
+      MYSQL_DATABASE: Keshavnest_dev
       MYSQL_USER: dev_user
       MYSQL_PASSWORD: dev_password
     ports:
@@ -16,32 +14,32 @@ services:
       - mysql_dev_data:/var/lib/mysql
       - ./docker/mysql/init:/docker-entrypoint-initdb.d
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
 
   # Redis for Caching (Development)
   redis-dev:
     image: redis:7-alpine
-    container_name: tribeone-redis-dev
+    container_name: Keshavnest-redis-dev
     ports:
       - "6379:6379"
     volumes:
       - redis_dev_data:/data
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
     command: redis-server --appendonly yes
 
   # MailHog for Email Testing
   mailhog:
     image: mailhog/mailhog:latest
-    container_name: tribeone-mailhog
+    container_name: Keshavnest-mailhog
     ports:
       - "1025:1025"  # SMTP port
       - "8025:8025"  # Web UI port
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
 
   # Spring Boot Application (Development)
@@ -49,19 +47,20 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    container_name: tribeone-app-dev
+    container_name: Keshavnest-app-dev
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DB_HOST: mysql-dev
       DB_PORT: 3306
-      DB_NAME: tribeone_dev
+      DB_NAME: Keshavnest_dev
       DB_USERNAME: dev_user
       DB_PASSWORD: dev_password
       REDIS_HOST: redis-dev
       REDIS_PORT: 6379
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
-      JWT_SECRET_KEY: dev_jwt_secret_key_for_development_only
+      JWT_SECRET_KEY: dHJpYmUtb25lLWRldi1qd3Qta2V5LWZvci1sb2NhbC11c2Utb25seS0zMi1ieXRlcyE=
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebaseService.json
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000
     ports:
       - "8005:8005"
@@ -69,9 +68,10 @@ services:
     volumes:
       - ./uploads:/app/uploads
       - ./logs:/app/logs
+      - ${FIREBASE_SERVICE_ACCOUNT_FILE:-./src/main/resources/firebaseService.json}:/run/secrets/firebaseService.json:ro
       - .:/workspace
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     depends_on:
       - mysql-dev
       - redis-dev
@@ -83,11 +83,11 @@ services:
   # Adminer for Database Management
   adminer:
     image: adminer:latest
-    container_name: tribeone-adminer
+    container_name: Keshavnest-adminer
     ports:
       - "8080:8080"
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
     environment:
       ADMINER_DEFAULT_SERVER: mysql-dev
@@ -95,14 +95,14 @@ services:
   # Prometheus for Monitoring (Development)
   prometheus:
     image: prom/prometheus:latest
-    container_name: tribeone-prometheus-dev
+    container_name: Keshavnest-prometheus-dev
     ports:
       - "9090:9090"
     volumes:
       - ./docker/prometheus/prometheus.dev.yml:/etc/prometheus/prometheus.yml
       - prometheus_dev_data:/prometheus
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -115,14 +115,14 @@ services:
   # Grafana for Visualization (Development)
   grafana:
     image: grafana/grafana:latest
-    container_name: tribeone-grafana-dev
+    container_name: Keshavnest-grafana-dev
     ports:
       - "3000:3000"
     volumes:
       - grafana_dev_data:/var/lib/grafana
       - ./docker/grafana/provisioning:/etc/grafana/provisioning
     networks:
-      - tribeone-dev-network
+      - Keshavnest-dev-network
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: admin
@@ -140,8 +140,8 @@ volumes:
     driver: local
 
 networks:
-  tribeone-dev-network:
+  Keshavnest-dev-network:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.20.0.0/16
+        - subnet: 172.21.0.0/16
