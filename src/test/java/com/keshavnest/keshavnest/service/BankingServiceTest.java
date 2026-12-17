@@ -1,17 +1,17 @@
-package com.keshavnest.keshavnest.service;
+package com.tribe.onecolive.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.banking.BankingRepository;
-import com.keshavnest.keshavnest.controller.banking.BankingService;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.model.banking.AddBankRequest;
-import com.keshavnest.keshavnest.model.banking.BankDetailsDB;
-import com.keshavnest.keshavnest.model.banking.BankDetailsResponse;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.banking.BankingRepository;
+import com.tribe.onecolive.controller.banking.BankingService;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.banking.AddBankRequest;
+import com.tribe.onecolive.model.banking.BankDetailsDB;
+import com.tribe.onecolive.model.banking.BankDetailsResponse;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.util.Utils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

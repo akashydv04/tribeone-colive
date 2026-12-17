@@ -1,12 +1,12 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.Role;
-import com.keshavnest.keshavnest.service.RoleService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.service.RoleService;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

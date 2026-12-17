@@ -1,17 +1,17 @@
-package com.keshavnest.keshavnest.service.tenant;
+package com.tribe.onecolive.service.tenant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.exception.MaxLimitException;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.model.tenant.request.TenantRaiseComplaintFrontRequest;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.model.tenant.response.TenantRaiseComplaintDetails;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantComplaintRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.exception.MaxLimitException;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.tenant.request.TenantRaiseComplaintFrontRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantRaiseComplaintDetails;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantComplaintRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

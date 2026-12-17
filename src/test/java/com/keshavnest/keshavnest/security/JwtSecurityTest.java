@@ -1,10 +1,10 @@
-package com.keshavnest.keshavnest.security;
+package com.tribe.onecolive.security;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.service.JwtService;
-import com.keshavnest.keshavnest.service.TokenBlacklistService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.service.JwtService;
+import com.tribe.onecolive.service.TokenBlacklistService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;

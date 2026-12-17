@@ -1,4 +1,4 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -8,12 +8,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.Post;
-import com.keshavnest.keshavnest.model.PostPropertyRequest;
-import com.keshavnest.keshavnest.model.Role;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.service.PostService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.Post;
+import com.tribe.onecolive.model.PostPropertyRequest;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.service.PostService;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

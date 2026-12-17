@@ -1,15 +1,15 @@
-package com.keshavnest.keshavnest.controller.home;
+package com.tribe.onecolive.controller.home;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.controller.rent.Rent;
-import com.keshavnest.keshavnest.controller.rent.RentRepository;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequestRepository;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.repository.tenant.TenantComplaintRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequestRepository;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.tenant.TenantComplaintRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

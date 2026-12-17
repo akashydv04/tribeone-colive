@@ -1,13 +1,13 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.home.DashboardService;
-import com.keshavnest.keshavnest.controller.home.TenantDashboardResponse;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.home.DashboardService;
+import com.tribe.onecolive.controller.home.TenantDashboardResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

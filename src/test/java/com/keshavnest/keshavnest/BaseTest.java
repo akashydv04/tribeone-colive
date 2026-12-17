@@ -1,11 +1,11 @@
-package com.keshavnest.keshavnest;
+package com.tribe.onecolive;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.keshavnest.keshavnest.model.Role;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.service.JwtService;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.service.JwtService;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;

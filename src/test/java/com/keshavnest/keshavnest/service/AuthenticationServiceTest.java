@@ -1,18 +1,18 @@
-package com.keshavnest.keshavnest.service;
+package com.tribe.onecolive.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.exception.InvalidCredentialsException;
-import com.keshavnest.keshavnest.exception.UserAlreadyExistsException;
-import com.keshavnest.keshavnest.model.LoginUserDto;
-import com.keshavnest.keshavnest.model.RegisterUserDto;
-import com.keshavnest.keshavnest.model.Role;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.repository.UserRepository;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.exception.InvalidCredentialsException;
+import com.tribe.onecolive.exception.UserAlreadyExistsException;
+import com.tribe.onecolive.model.LoginUserDto;
+import com.tribe.onecolive.model.RegisterUserDto;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;

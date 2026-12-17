@@ -1,12 +1,12 @@
-package com.keshavnest.keshavnest.performance;
+package com.tribe.onecolive.performance;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.config.TestConfig;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.config.TestConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;

@@ -1,8 +1,8 @@
-package com.keshavnest.keshavnest.exception;
+package com.tribe.onecolive.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.keshavnest.keshavnest.model.ErrorResponse;
+import com.tribe.onecolive.model.ErrorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

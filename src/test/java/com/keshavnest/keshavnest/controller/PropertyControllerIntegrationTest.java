@@ -1,15 +1,15 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.Mockito.mockStatic;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.property.PropertyRepository;
-import com.keshavnest.keshavnest.model.property.PropertyDetailsDTO;
-import com.keshavnest.keshavnest.model.property.PropertyDetailsRequest;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.property.PropertyRepository;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.util.Utils;
 import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,16 +1,16 @@
-package com.keshavnest.keshavnest.util;
+package com.tribe.onecolive.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.keshavnest.keshavnest.controller.home.TenantDashboardResponse;
-import com.keshavnest.keshavnest.controller.rent.Rent;
-import com.keshavnest.keshavnest.controller.rent.RentRequestDTO;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequest;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequestDTO;
-import com.keshavnest.keshavnest.model.*;
-import com.keshavnest.keshavnest.model.property.PropertyDetailsDTO;
-import com.keshavnest.keshavnest.model.property.PropertyDetailsRequest;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.model.tenant.response.TenantRaiseComplaintDetails;
+import com.tribe.onecolive.controller.home.TenantDashboardResponse;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRequestDTO;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequest;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequestDTO;
+import com.tribe.onecolive.model.*;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantRaiseComplaintDetails;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.http.MediaType;

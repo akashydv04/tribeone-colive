@@ -1,15 +1,15 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.rent.Rent;
-import com.keshavnest.keshavnest.controller.rent.RentRepository;
-import com.keshavnest.keshavnest.controller.rent.RentRequestDTO;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.rent.RentRequestDTO;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

@@ -1,12 +1,12 @@
-package com.keshavnest.keshavnest.security;
+package com.tribe.onecolive.security;
 
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.LoginUserDto;
-import com.keshavnest.keshavnest.service.TokenBlacklistService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.LoginUserDto;
+import com.tribe.onecolive.service.TokenBlacklistService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

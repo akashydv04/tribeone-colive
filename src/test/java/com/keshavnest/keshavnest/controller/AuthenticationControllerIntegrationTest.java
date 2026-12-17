@@ -1,4 +1,4 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -6,12 +6,12 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.*;
-import com.keshavnest.keshavnest.service.AuthenticationService;
-import com.keshavnest.keshavnest.service.FirebaseAuthService;
-import com.keshavnest.keshavnest.service.JwtService;
-import com.keshavnest.keshavnest.service.PasswordResetService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.*;
+import com.tribe.onecolive.service.AuthenticationService;
+import com.tribe.onecolive.service.FirebaseAuthService;
+import com.tribe.onecolive.service.JwtService;
+import com.tribe.onecolive.service.PasswordResetService;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

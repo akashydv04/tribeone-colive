@@ -1,15 +1,15 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequest;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequestDTO;
-import com.keshavnest.keshavnest.controller.serviceRequest.ServiceRequestRepository;
-import com.keshavnest.keshavnest.controller.serviceRequest.UpdateServiceRequest;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequest;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequestDTO;
+import com.tribe.onecolive.controller.serviceRequest.ServiceRequestRepository;
+import com.tribe.onecolive.controller.serviceRequest.UpdateServiceRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

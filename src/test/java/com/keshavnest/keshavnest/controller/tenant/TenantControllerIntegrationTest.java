@@ -1,21 +1,21 @@
-package com.keshavnest.keshavnest.controller.tenant;
+package com.tribe.onecolive.controller.tenant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.APIResponse;
-import com.keshavnest.keshavnest.model.CommonRequest;
-import com.keshavnest.keshavnest.model.property.PropertyDetailsDTO;
-import com.keshavnest.keshavnest.model.room.Room;
-import com.keshavnest.keshavnest.model.room.RoomType;
-import com.keshavnest.keshavnest.model.tenant.request.AddTenantRequest;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.controller.property.PropertyRepository;
-import com.keshavnest.keshavnest.repository.room.RoomRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.room.Room;
+import com.tribe.onecolive.model.room.RoomType;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.controller.property.PropertyRepository;
+import com.tribe.onecolive.repository.room.RoomRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

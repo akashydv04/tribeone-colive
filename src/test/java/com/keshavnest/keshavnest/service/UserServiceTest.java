@@ -1,14 +1,14 @@
-package com.keshavnest.keshavnest.service;
+package com.tribe.onecolive.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.model.Role;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.repository.UserRepository;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.model.Role;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

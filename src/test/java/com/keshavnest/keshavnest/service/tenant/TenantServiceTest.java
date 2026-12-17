@@ -1,19 +1,19 @@
-package com.keshavnest.keshavnest.service.tenant;
+package com.tribe.onecolive.service.tenant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.controller.property.PropertyService;
-import com.keshavnest.keshavnest.exception.PostNotFoundException;
-import com.keshavnest.keshavnest.model.APIResponse;
-import com.keshavnest.keshavnest.model.CommonRequest;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.model.room.Room;
-import com.keshavnest.keshavnest.model.tenant.request.AddTenantRequest;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.controller.property.PropertyService;
+import com.tribe.onecolive.exception.PostNotFoundException;
+import com.tribe.onecolive.model.APIResponse;
+import com.tribe.onecolive.model.CommonRequest;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.room.Room;
+import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

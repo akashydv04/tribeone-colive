@@ -1,6 +1,6 @@
-package com.keshavnest.keshavnest.security;
+package com.tribe.onecolive.security;
 
-import com.keshavnest.keshavnest.BaseTest;
+import com.tribe.onecolive.BaseTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,9 +1,9 @@
-package com.keshavnest.keshavnest.config;
+package com.tribe.onecolive.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.service.JwtService;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.service.JwtService;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;

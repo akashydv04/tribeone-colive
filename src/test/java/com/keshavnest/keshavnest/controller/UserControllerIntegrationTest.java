@@ -1,4 +1,4 @@
-package com.keshavnest.keshavnest.controller;
+package com.tribe.onecolive.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -8,11 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
-import com.keshavnest.keshavnest.BaseTest;
-import com.keshavnest.keshavnest.controller.banking.BankingService;
-import com.keshavnest.keshavnest.model.*;
-import com.keshavnest.keshavnest.model.userinfo.UserInfo;
-import com.keshavnest.keshavnest.service.UserService;
+import com.tribe.onecolive.BaseTest;
+import com.tribe.onecolive.controller.banking.BankingService;
+import com.tribe.onecolive.model.*;
+import com.tribe.onecolive.model.userinfo.UserInfo;
+import com.tribe.onecolive.service.UserService;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

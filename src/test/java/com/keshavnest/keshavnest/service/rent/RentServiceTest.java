@@ -1,19 +1,19 @@
-package com.keshavnest.keshavnest.service.rent;
+package com.tribe.onecolive.service.rent;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.keshavnest.keshavnest.controller.property_owner.PropertyOwnerTransactionRepository;
-import com.keshavnest.keshavnest.controller.rent.Rent;
-import com.keshavnest.keshavnest.controller.rent.RentRepository;
-import com.keshavnest.keshavnest.controller.rent.RentRequestDTO;
-import com.keshavnest.keshavnest.exception.ResourceNotFoundException;
-import com.keshavnest.keshavnest.model.User;
-import com.keshavnest.keshavnest.model.property_owner.PropertyOwnerTransactionDetails;
-import com.keshavnest.keshavnest.model.tenant.response.TenantDetails;
-import com.keshavnest.keshavnest.repository.UserRepository;
-import com.keshavnest.keshavnest.repository.tenant.TenantRepository;
-import com.keshavnest.keshavnest.util.Utils;
+import com.tribe.onecolive.controller.property_owner.PropertyOwnerTransactionRepository;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.rent.RentRequestDTO;
+import com.tribe.onecolive.exception.ResourceNotFoundException;
+import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property_owner.PropertyOwnerTransactionDetails;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.util.Utils;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
