@@ -171,7 +171,10 @@ public class UserService {
 
   public UserInfo uploadImage(String image) {
     User user = Utils.getCurrentAuthenticatedUser(userRepository);
-    user.setProfileImage(image);
+
+    // Convert image URL string to bytes and store as BLOB in MySQL
+    user.setProfileImage(image.getBytes(StandardCharsets.UTF_8));
+
     userRepository.save(user);
     UserInfo userInfo = new UserInfo(user);
     return userInfo;
