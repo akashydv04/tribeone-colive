@@ -1,6 +1,16 @@
 package com.tribe.onecolive.model.property;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.tribe.onecolive.model.room.RoomType;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class PropertyDetailsRequest {
@@ -13,6 +23,8 @@ public class PropertyDetailsRequest {
   private String propertyStatus;
   private String propertyPrice;
   private String propertyOwner;
+
+  @JsonDeserialize(using = FlexibleStringListDeserializer.class)
   private List<String> propertyImage;
   private String propertyLocation;
   private String propertyOwnerEmail;
@@ -180,5 +192,42 @@ public class PropertyDetailsRequest {
 
   public void setRoomTypes(List<RoomType> roomTypes) {
     this.roomTypes = roomTypes;
+  }
+
+  public static class FlexibleStringListDeserializer extends JsonDeserializer<List<String>> {
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    @Override
+    public List<String> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+      JsonToken token = p.currentToken();
+      if (token == JsonToken.VALUE_NULL) {
+        return null;
+      }
+      if (token == JsonToken.START_ARRAY) {
+        List<String> result = new ArrayList<>();
+        while (p.nextToken() != JsonToken.END_ARRAY) {
+          if (p.currentToken() != JsonToken.VALUE_NULL) {
+            result.add(p.getValueAsString());
+          }
+        }
+        return result;
+      }
+      if (token == JsonToken.VALUE_STRING) {
+        String text = p.getValueAsString();
+        if (text == null || text.isBlank()) {
+          return Collections.emptyList();
+        }
+        String trimmed = text.trim();
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+          try {
+            return MAPPER.readValue(trimmed, new TypeReference<List<String>>() {});
+          } catch (Exception ignored) {
+            // Fall through to single-element list
+          }
+        }
+        return Collections.singletonList(trimmed);
+      }
+      return Collections.emptyList();
+    }
   }
 }

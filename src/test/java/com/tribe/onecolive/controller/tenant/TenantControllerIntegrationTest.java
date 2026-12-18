@@ -56,7 +56,6 @@ class TenantControllerIntegrationTest extends BaseTest {
         "Available",
         "50000",
         "1", // property owner ID
-        "[]", // empty images JSON
         "Test Location",
         "owner@test.com",
         "9876543210",
@@ -148,7 +147,6 @@ class TenantControllerIntegrationTest extends BaseTest {
         "Available",
         "50000",
         "1", // property owner ID
-        "[]", // empty images JSON
         "Test Location",
         "owner@test.com",
         "9876543210",

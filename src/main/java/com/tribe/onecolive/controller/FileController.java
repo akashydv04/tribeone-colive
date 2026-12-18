@@ -1,8 +1,13 @@
 package com.tribe.onecolive.controller;
 
+import com.tribe.onecolive.controller.property.PropertyImageRepository;
+import com.tribe.onecolive.controller.property.PropertyRepository;
 import com.tribe.onecolive.model.User;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
+import com.tribe.onecolive.model.property.PropertyImage;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.FileStorageService;
+import com.tribe.onecolive.util.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
@@ -26,6 +31,12 @@ public class FileController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PropertyImageRepository propertyImageRepository;
+
+    @Autowired
+    private PropertyRepository propertyRepository;
 
     @GetMapping("/invoices/{fileName}")
     public ResponseEntity<ByteArrayResource> downloadInvoice(@PathVariable String fileName) {
@@ -120,6 +131,111 @@ public class FileController {
 
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Serve property image stored as BLOB in MySQL database by image ID
+     * Example: GET /api/files/properties/image/{imageId}
+     */
+    @GetMapping("/properties/image/{imageId}")
+    public ResponseEntity<ByteArrayResource> getPropertyImageById(@PathVariable Long imageId) {
+        try {
+            Optional<PropertyImage> imageOptional = propertyImageRepository.findById(imageId);
+            if (imageOptional.isEmpty()
+                    || imageOptional.get().getImageData() == null
+                    || imageOptional.get().getImageData().length == 0) {
+                return ResponseEntity.notFound().build();
+            }
+
+            PropertyImage propertyImage = imageOptional.get();
+            byte[] imageData = propertyImage.getImageData();
+
+            String contentType = propertyImage.getContentType();
+            if (contentType == null || contentType.isBlank()) {
+                contentType = Utils.detectImageContentType(imageData);
+            }
+
+            MediaType mediaType;
+            try {
+                mediaType = MediaType.parseMediaType(contentType);
+            } catch (Exception e) {
+                mediaType = MediaType.APPLICATION_OCTET_STREAM;
+                contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+            }
+
+            String ext = Utils.getExtensionForContentType(contentType);
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.CONTENT_TYPE, contentType);
+            headers.add(
+                    HttpHeaders.CONTENT_DISPOSITION,
+                    "inline; filename=property_image_" + imageId + "." + ext);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(imageData.length)
+                    .contentType(mediaType)
+                    .body(new ByteArrayResource(imageData));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PostMapping("/upload/property")
+    public ResponseEntity<Map<String, String>> uploadPropertyImage(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "propertyId", required = false) Long propertyId) {
+        try {
+            User user = Utils.getCurrentAuthenticatedUser(userRepository);
+
+            if (file == null || file.isEmpty()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "File cannot be empty");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            }
+
+            PropertyDetailsDTO property = null;
+            if (propertyId != null) {
+                Optional<PropertyDetailsDTO> propertyOpt = propertyRepository.findById(propertyId);
+                if (propertyOpt.isEmpty()) {
+                    Map<String, String> errorResponse = new HashMap<>();
+                    errorResponse.put("error", "Property not found");
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+                }
+                property = propertyOpt.get();
+                if (property.getPropertyOwner() != null
+                        && !property.getPropertyOwner().equals(user.getId().toString())) {
+                    Map<String, String> errorResponse = new HashMap<>();
+                    errorResponse.put("error", "Unauthorized access to property");
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+                }
+            }
+
+            byte[] imageBytes = file.getBytes();
+            String contentType = file.getContentType();
+            if (contentType == null
+                    || contentType.isBlank()
+                    || MediaType.APPLICATION_OCTET_STREAM_VALUE.equalsIgnoreCase(contentType)) {
+                contentType = Utils.detectImageContentType(imageBytes);
+            }
+
+            PropertyImage propertyImage =
+                    new PropertyImage(imageBytes, contentType, property, user.getId());
+            PropertyImage savedImage = propertyImageRepository.save(propertyImage);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("url", "/api/files/properties/image/" + savedImage.getId());
+            response.put("imageId", String.valueOf(savedImage.getId()));
+            response.put("message", "Property image uploaded successfully");
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Failed to upload property image: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        } catch (RuntimeException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
         }
     }
 
@@ -254,34 +370,6 @@ public class FileController {
      * Defaults to JPEG if unknown.
      */
     private String detectContentType(byte[] imageData) {
-        if (imageData == null || imageData.length < 4) {
-            return MediaType.IMAGE_JPEG_VALUE;
-        }
-
-        // PNG signature: 89 50 4E 47
-        if (imageData[0] == (byte) 0x89 && imageData[1] == 0x50
-                && imageData[2] == 0x4E && imageData[3] == 0x47) {
-            return MediaType.IMAGE_PNG_VALUE;
-        }
-
-        // JPEG signature: FF D8 FF
-        if (imageData[0] == (byte) 0xFF && imageData[1] == (byte) 0xD8 && imageData[2] == (byte) 0xFF) {
-            return MediaType.IMAGE_JPEG_VALUE;
-        }
-
-        // GIF signature: 47 49 46
-        if (imageData[0] == 0x47 && imageData[1] == 0x49 && imageData[2] == 0x46) {
-            return MediaType.IMAGE_GIF_VALUE;
-        }
-
-        // WebP signature: 52 49 46 42 .... 57 45 42 50
-        if (imageData.length >= 12 && imageData[0] == 0x52 && imageData[1] == 0x49
-                && imageData[2] == 0x46 && imageData[3] == 0x42
-                && imageData[8] == 0x57 && imageData[9] == 0x45
-                && imageData[10] == 0x42 && imageData[11] == 0x50) {
-            return "image/webp";
-        }
-
-        return MediaType.IMAGE_JPEG_VALUE;
+        return Utils.detectImageContentType(imageData);
     }
 }

@@ -1,29 +1,41 @@
 package com.tribe.onecolive.controller.property;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.property.PropertyDetailsRequest;
-import com.tribe.onecolive.model.room.RoomType;
-import com.tribe.onecolive.model.room.RoomStatus;
+import com.tribe.onecolive.model.property.PropertyImage;
 import com.tribe.onecolive.model.room.Room;
+import com.tribe.onecolive.model.room.RoomStatus;
+import com.tribe.onecolive.model.room.RoomType;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.room.RoomRepository;
 import com.tribe.onecolive.service.room.RoomService;
 import com.tribe.onecolive.util.Utils;
-import java.util.List;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
+@Transactional
 public class PropertyService {
 
   @Autowired private PropertyRepository propertyRepository;
+
+  @Autowired private PropertyImageRepository propertyImageRepository;
 
   @Autowired private UserRepository userRepository;
 
@@ -43,11 +55,7 @@ public class PropertyService {
       request.setPropertyOwnerEmail(user.getEmail());
       request.setPropertyOwnerMobile(user.getMobileNumber());
 
-      // convert into json request.getPropertyImage()
-      ObjectMapper objectMapper = new ObjectMapper();
-      String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());
-
-      PropertyDetailsDTO property =
+       PropertyDetailsDTO property =
           new PropertyDetailsDTO(
               request.getPropertyName(),
               request.getPropertyAddress(),
@@ -57,13 +65,16 @@ public class PropertyService {
               "Available",
               request.getPropertyPrice(),
               request.getPropertyOwner(),
-              imagesJson,
               request.getPropertyLocation(),
               request.getPropertyOwnerEmail(),
               request.getPropertyOwnerMobile(),
               request.getPricePerRooms());
 
       PropertyDetailsDTO savedProperty = propertyRepository.save(property);
+
+      // Store/link property images as BLOBs in property_images table
+      syncPropertyImages(savedProperty, request.getPropertyImage(), user, false);
+      initializeImages(savedProperty);
 
       // Create rooms for the property
       int numberOfRooms = Integer.parseInt(request.getNoOfRooms());
@@ -92,8 +103,10 @@ public class PropertyService {
       if (property == null) {
         return new APIResponse<>(false, "Property not found", null);
       }
-      ObjectMapper objectMapper = new ObjectMapper();
-      String imagesJson = objectMapper.writeValueAsString(request.getPropertyImage());
+      if (property.getPropertyOwner() != null
+          && !property.getPropertyOwner().equals(user.getId().toString())) {
+        return new APIResponse<>(false, "Unauthorized access to property", null);
+      }
       request.setPropertyOwner(user.getId().toString());
       request.setPropertyOwnerEmail(user.getEmail());
       request.setPropertyOwnerMobile(user.getMobileNumber());
@@ -109,13 +122,17 @@ public class PropertyService {
       property.setPropertyStatus(request.getPropertyStatus());
       property.setPropertyPrice(request.getPropertyPrice());
       property.setPropertyOwner(request.getPropertyOwner());
-      property.setPropertyImage(imagesJson);
       property.setPropertyLocation(request.getPropertyLocation());
       property.setPropertyOwnerEmail(request.getPropertyOwnerEmail());
       property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());
       property.setPricePerRooms(request.getPricePerRooms());
 
+      if (request.getPropertyImage() != null) {
+        syncPropertyImages(property, request.getPropertyImage(), user, true);
+      }
+
       PropertyDetailsDTO savedProperty = propertyRepository.save(property);
+      initializeImages(savedProperty);
 
       // Handle room count changes
       if (oldRoomCount != newRoomCount) {
@@ -133,16 +150,21 @@ public class PropertyService {
   }
 
   // get properties by userid
+  @Transactional(readOnly = true)
   public APIResponse<Object> getPropertiesByUserId() {
     User user = Utils.getCurrentAuthenticatedUser(userRepository);
     if (user == null) {
       return new APIResponse<>(false, "User not found", null);
     }
     try {
-      return new APIResponse<>(
-          true,
-          "Properties fetched successfully",
-          propertyRepository.findByPropertyOwner(user.getId().toString()));
+      List<PropertyDetailsDTO> properties =
+          propertyRepository.findByPropertyOwner(user.getId().toString());
+      for (PropertyDetailsDTO property : properties) {
+        if (property.getImages() != null) {
+          property.getImages().size();
+        }
+      }
+      return new APIResponse<>(true, "Properties fetched successfully", properties);
     } catch (Exception e) {
       return new APIResponse<>(false, e.getMessage(), null);
     }
@@ -227,6 +249,7 @@ public class PropertyService {
       // In a more complex system, you might have a separate rooms table
       property.setPropertyStatus("Partially Booked");
       propertyRepository.save(property);
+      initializeImages(property);
 
       return new APIResponse<>(true, "Room " + roomId + " marked as booked successfully", property);
     } catch (Exception e) {
@@ -303,6 +326,7 @@ public class PropertyService {
 
       property.setPropertyStatus(status);
       PropertyDetailsDTO updatedProperty = propertyRepository.save(property);
+      initializeImages(updatedProperty);
 
       return new APIResponse<>(true, "Property status updated successfully", updatedProperty);
     } catch (Exception e) {
@@ -469,6 +493,214 @@ public class PropertyService {
       return new APIResponse<>(true, "Property dashboard retrieved successfully", dashboard);
     } catch (Exception e) {
       return new APIResponse<>(false, "Error retrieving property dashboard: " + e.getMessage(), null);
+    }
+  }
+
+  private void initializeImages(PropertyDetailsDTO property) {
+    if (property == null || property.getId() == null || propertyImageRepository == null) {
+      return;
+    }
+    try {
+      property.setImages(propertyImageRepository.findByPropertyId(property.getId()));
+    } catch (Exception ignored) {
+      // Keep the entity usable if image metadata cannot be loaded.
+    }
+  }
+
+  private void syncPropertyImages(
+      PropertyDetailsDTO property,
+      List<String> imageValues,
+      User user,
+      boolean replaceExisting) {
+    if (property == null || propertyImageRepository == null || imageValues == null) {
+      return;
+    }
+
+    List<PropertyImage> existing = propertyImageRepository.findByPropertyId(property.getId());
+    Set<Long> retainedIds = new HashSet<>();
+
+    for (String value : imageValues) {
+      if (value == null || value.isBlank()) {
+        continue;
+      }
+      String imageValue = value.trim();
+      if (imageValue.equals("[]")) {
+        continue;
+      }
+
+      if (imageValue.contains("/api/files/properties/image/")) {
+        String idText =
+            imageValue.substring(imageValue.lastIndexOf("/") + 1).replaceAll("[^0-9]", "");
+        if (!idText.isEmpty()) {
+          try {
+            Long imageId = Long.parseLong(idText);
+            Optional<PropertyImage> existingImage = propertyImageRepository.findById(imageId);
+            if (existingImage.isPresent()
+                && (existingImage.get().getProperty() == null
+                    || Objects.equals(existingImage.get().getProperty().getId(), property.getId()))) {
+              PropertyImage image = existingImage.get();
+              image.setProperty(property);
+              if (image.getUserId() == null) {
+                image.setUserId(user.getId());
+              }
+              propertyImageRepository.save(image);
+              property.addImage(image);
+              retainedIds.add(imageId);
+            }
+          } catch (NumberFormatException ignored) {
+            // Ignore malformed image URLs.
+          }
+        }
+        continue;
+      }
+
+      String encodedData = imageValue;
+      String contentType = "application/octet-stream";
+      if (imageValue.startsWith("data:")) {
+        int commaIndex = imageValue.indexOf(',');
+        if (commaIndex < 0) {
+          continue;
+        }
+        String metadata = imageValue.substring(5, commaIndex);
+        encodedData = imageValue.substring(commaIndex + 1);
+        if (metadata.contains(";")) {
+          contentType = metadata.substring(0, metadata.indexOf(';'));
+        } else if (!metadata.isBlank()) {
+          contentType = metadata;
+        }
+      }
+
+      try {
+        byte[] imageData = Base64.getDecoder().decode(encodedData);
+        if (imageData.length == 0) {
+          continue;
+        }
+        PropertyImage image =
+            new PropertyImage(imageData, contentType, property, user.getId());
+        PropertyImage savedImage = propertyImageRepository.save(image);
+        property.addImage(savedImage);
+      } catch (IllegalArgumentException ignored) {
+        // Ignore values that are not image URLs or base64-encoded image data.
+      }
+    }
+
+    if (replaceExisting) {
+      for (PropertyImage image : existing) {
+        if (image != null
+            && image.getId() != null
+            && !retainedIds.contains(image.getId())) {
+          property.removeImage(image);
+          propertyImageRepository.delete(image);
+        }
+      }
+    }
+  }
+
+  public APIResponse<Object> uploadPropertyImages(Long propertyId, List<MultipartFile> files) {
+    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+    if (user == null) {
+      return new APIResponse<>(false, "User not found", null);
+    }
+    if (propertyImageRepository == null) {
+      return new APIResponse<>(false, "Property image repository unavailable", null);
+    }
+
+    try {
+      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);
+      if (property == null) {
+        return new APIResponse<>(false, "Property not found", null);
+      }
+      if (property.getPropertyOwner() != null
+          && !property.getPropertyOwner().equals(user.getId().toString())) {
+        return new APIResponse<>(false, "Unauthorized access to property", null);
+      }
+      if (files == null || files.isEmpty()) {
+        return new APIResponse<>(false, "No image files provided", null);
+      }
+
+      List<PropertyImage> savedImages = new ArrayList<>();
+      for (MultipartFile file : files) {
+        if (file == null || file.isEmpty()) {
+          continue;
+        }
+        byte[] imageBytes = file.getBytes();
+        if (imageBytes.length == 0) {
+          continue;
+        }
+        String contentType = file.getContentType();
+        if (contentType == null
+            || contentType.isBlank()
+            || MediaType.APPLICATION_OCTET_STREAM_VALUE.equalsIgnoreCase(contentType)) {
+          contentType = Utils.detectImageContentType(imageBytes);
+        }
+        PropertyImage propertyImage =
+            new PropertyImage(imageBytes, contentType, property, user.getId());
+        PropertyImage savedImage = propertyImageRepository.save(propertyImage);
+        property.addImage(savedImage);
+        savedImages.add(savedImage);
+      }
+
+      if (savedImages.isEmpty()) {
+        return new APIResponse<>(false, "No valid image files provided", null);
+      }
+
+      return new APIResponse<>(true, "Property images uploaded successfully", savedImages);
+    } catch (Exception e) {
+      return new APIResponse<>(false, "Error uploading property images: " + e.getMessage(), null);
+    }
+  }
+
+  @Transactional(readOnly = true)
+  public APIResponse<Object> getPropertyImages(Long propertyId) {
+    if (propertyImageRepository == null) {
+      return new APIResponse<>(false, "Property image repository unavailable", null);
+    }
+    try {
+      Optional<PropertyDetailsDTO> propertyOpt = propertyRepository.findById(propertyId);
+      if (propertyOpt.isEmpty()) {
+        return new APIResponse<>(false, "Property not found", null);
+      }
+      List<PropertyImage> images = propertyImageRepository.findByPropertyId(propertyId);
+      return new APIResponse<>(true, "Property images retrieved successfully", images);
+    } catch (Exception e) {
+      return new APIResponse<>(false, "Error retrieving property images: " + e.getMessage(), null);
+    }
+  }
+
+  public APIResponse<Object> deletePropertyImage(Long propertyId, Long imageId) {
+    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+    if (user == null) {
+      return new APIResponse<>(false, "User not found", null);
+    }
+    if (propertyImageRepository == null) {
+      return new APIResponse<>(false, "Property image repository unavailable", null);
+    }
+
+    try {
+      PropertyDetailsDTO property = propertyRepository.findById(propertyId).orElse(null);
+      if (property == null) {
+        return new APIResponse<>(false, "Property not found", null);
+      }
+      if (property.getPropertyOwner() != null
+          && !property.getPropertyOwner().equals(user.getId().toString())) {
+        return new APIResponse<>(false, "Unauthorized access to property", null);
+      }
+
+      Optional<PropertyImage> imageOpt = propertyImageRepository.findById(imageId);
+      if (imageOpt.isEmpty()) {
+        return new APIResponse<>(false, "Image not found", null);
+      }
+
+      PropertyImage image = imageOpt.get();
+      if (image.getProperty() == null || !Objects.equals(image.getProperty().getId(), propertyId)) {
+        return new APIResponse<>(false, "Image does not belong to the specified property", null);
+      }
+
+      property.removeImage(image);
+      propertyImageRepository.delete(image);
+      return new APIResponse<>(true, "Property image deleted successfully", null);
+    } catch (Exception e) {
+      return new APIResponse<>(false, "Error deleting property image: " + e.getMessage(), null);
     }
   }
 }

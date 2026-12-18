@@ -1,10 +1,14 @@
 package com.tribe.onecolive.model.property;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.room.Room;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import org.hibernate.Hibernate;
 
 @Entity
 @Table(
@@ -17,6 +21,8 @@ import java.util.List;
       @Index(name = "idx_property_owner_email", columnList = "property_owner_email")
     })
 public class PropertyDetailsDTO {
+
+  private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,8 +52,9 @@ public class PropertyDetailsDTO {
   @Column(name = "property_owner")
   private String propertyOwner;
 
-  @Column(name = "property_image")
-  private String propertyImage;
+  @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference("property-images")
+  private List<PropertyImage> images = new ArrayList<>();
 
   @Column(name = "property_location")
   private String propertyLocation;
@@ -76,7 +83,6 @@ public class PropertyDetailsDTO {
       String propertyStatus,
       String propertyPrice,
       String propertyOwner,
-      String propertyImage,
       String propertyLocation,
       String propertyOwnerEmail,
       String propertyOwnerMobile,
@@ -89,7 +95,6 @@ public class PropertyDetailsDTO {
     this.propertyStatus = propertyStatus;
     this.propertyPrice = propertyPrice;
     this.propertyOwner = propertyOwner;
-    this.propertyImage = propertyImage;
     this.propertyLocation = propertyLocation;
     this.propertyOwnerEmail = propertyOwnerEmail;
     this.propertyOwnerMobile = propertyOwnerMobile;
@@ -169,12 +174,65 @@ public class PropertyDetailsDTO {
     this.propertyOwner = propertyOwner;
   }
 
-  public String getPropertyImage() {
-    return propertyImage;
+  public List<PropertyImage> getImages() {
+    return images;
   }
 
+  public void setImages(List<PropertyImage> images) {
+    if (this.images == null) {
+      this.images = new ArrayList<>();
+    } else {
+      this.images.clear();
+    }
+    if (images != null) {
+      for (PropertyImage image : images) {
+        if (image != null) {
+          this.images.add(image);
+          image.setProperty(this);
+        }
+      }
+    }
+  }
+
+  public void addImage(PropertyImage image) {
+    if (image != null) {
+      if (this.images == null) {
+        this.images = new ArrayList<>();
+      }
+      this.images.add(image);
+      image.setProperty(this);
+    }
+  }
+
+  public void removeImage(PropertyImage image) {
+    if (image != null && this.images != null) {
+      this.images.remove(image);
+      image.setProperty(null);
+    }
+  }
+
+  @Transient
+  @JsonProperty("propertyImage")
+  public String getPropertyImage() {
+    if (images == null || !Hibernate.isInitialized(images) || images.isEmpty()) {
+      return "[]";
+    }
+    List<String> urls =
+        images.stream()
+            .filter(img -> img != null && img.getId() != null)
+            .map(img -> "/api/files/properties/image/" + img.getId())
+            .collect(Collectors.toList());
+    try {
+      return OBJECT_MAPPER.writeValueAsString(urls);
+    } catch (Exception e) {
+      return "[]";
+    }
+  }
+
+  @Transient
+  @JsonProperty("propertyImage")
   public void setPropertyImage(String propertyImage) {
-    this.propertyImage = propertyImage;
+    // Transient compatibility setter for JSON deserialization; images are stored as BLOBs in PropertyImage
   }
 
   public String getPropertyLocation() {

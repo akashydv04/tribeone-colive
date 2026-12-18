@@ -9,11 +9,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Property Management", description = "Property management and operations endpoints")
 @RestController
@@ -69,6 +73,23 @@ public class PropertyController {
     if (request == null) {
       return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
     }
+    APIResponse<Object> result = propertyService.updateProperty(request);
+    if (result == null) {
+      return ResponseEntity.internalServerError()
+          .body(new APIResponse<>(false, "Internal Server Error", null));
+    }
+    return ResponseEntity.ok(result);
+  }
+
+  @Operation(summary = "Update property by ID", description = "Update existing property details by ID")
+  @PreAuthorize("hasRole('PROPERTY_OWNER')")
+  @PutMapping("/update/{propertyId}")
+  public ResponseEntity<APIResponse<Object>> updatePropertyById(
+      @PathVariable Long propertyId, @RequestBody PropertyDetailsRequest request) {
+    if (request == null) {
+      return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
+    }
+    request.setPropertyId(propertyId);
     APIResponse<Object> result = propertyService.updateProperty(request);
     if (result == null) {
       return ResponseEntity.internalServerError()
@@ -223,5 +244,57 @@ public class PropertyController {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(new APIResponse<>(false, "Error retrieving property dashboard: " + e.getMessage(), null));
     }
+  }
+
+  @Operation(
+      summary = "Upload property images",
+      description = "Upload one or more images as BLOBs for a property")
+  @PreAuthorize("hasRole('PROPERTY_OWNER')")
+  @PostMapping(value = "/{propertyId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<APIResponse<Object>> uploadPropertyImages(
+      @PathVariable Long propertyId,
+      @RequestParam(value = "files", required = false) List<MultipartFile> files,
+      @RequestParam(value = "file", required = false) MultipartFile file) {
+    List<MultipartFile> allFiles = new ArrayList<>();
+    if (files != null) {
+      allFiles.addAll(files);
+    }
+    if (file != null) {
+      allFiles.add(file);
+    }
+    APIResponse<Object> result = propertyService.uploadPropertyImages(propertyId, allFiles);
+    if (result == null) {
+      return ResponseEntity.internalServerError()
+          .body(new APIResponse<>(false, "Internal Server Error", null));
+    }
+    return ResponseEntity.ok(result);
+  }
+
+  @Operation(
+      summary = "Get property images",
+      description = "Retrieve all image metadata and URLs for a property")
+  @GetMapping("/{propertyId}/images")
+  public ResponseEntity<APIResponse<Object>> getPropertyImages(@PathVariable Long propertyId) {
+    APIResponse<Object> result = propertyService.getPropertyImages(propertyId);
+    if (result == null) {
+      return ResponseEntity.internalServerError()
+          .body(new APIResponse<>(false, "Internal Server Error", null));
+    }
+    return ResponseEntity.ok(result);
+  }
+
+  @Operation(
+      summary = "Delete property image",
+      description = "Delete a specific BLOB image from a property")
+  @PreAuthorize("hasRole('PROPERTY_OWNER')")
+  @DeleteMapping("/{propertyId}/images/{imageId}")
+  public ResponseEntity<APIResponse<Object>> deletePropertyImage(
+      @PathVariable Long propertyId, @PathVariable Long imageId) {
+    APIResponse<Object> result = propertyService.deletePropertyImage(propertyId, imageId);
+    if (result == null) {
+      return ResponseEntity.internalServerError()
+          .body(new APIResponse<>(false, "Internal Server Error", null));
+    }
+    return ResponseEntity.ok(result);
   }
 }

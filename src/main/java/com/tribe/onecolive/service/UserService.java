@@ -1,15 +1,18 @@
 package com.tribe.onecolive.service;
 
+import com.tribe.onecolive.controller.property.PropertyImageRepository;
 import com.tribe.onecolive.exception.InvalidCredentialsException;
 import com.tribe.onecolive.exception.UserAlreadyExistsException;
 import com.tribe.onecolive.model.UpdateUserProfileDto;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.UserProfileDto;
+import com.tribe.onecolive.model.property.PropertyImage;
 import com.tribe.onecolive.model.userinfo.UserInfo;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.util.Utils;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,6 +27,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class UserService {
 
   @Autowired private UserRepository userRepository;
+
+  @Autowired(required = false)
+  private PropertyImageRepository propertyImageRepository;
 
   private final PasswordEncoder passwordEncoder;
 
@@ -132,8 +138,46 @@ public class UserService {
           updateUserProfileDto.getRole()); // Assuming you store the selected role in a single field
     }
     if (updateUserProfileDto.getProfileImage() != null) {
-      // Convert profile image string to bytes and store as BLOB in MySQL
-      user.setProfileImage(updateUserProfileDto.getProfileImage().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      String profileImgInput = updateUserProfileDto.getProfileImage().trim();
+      byte[] resolvedBytes = null;
+
+      // If client uploaded via /api/media-upload and passed /api/files/properties/image/{id}
+      int idx = profileImgInput.indexOf("/api/files/properties/image/");
+      if (idx != -1 && propertyImageRepository != null) {
+        String idPart = profileImgInput.substring(idx + "/api/files/properties/image/".length());
+        int qIdx = idPart.indexOf('?');
+        if (qIdx != -1) {
+          idPart = idPart.substring(0, qIdx);
+        }
+        try {
+          Long imageId = Long.parseLong(idPart);
+          Optional<PropertyImage> imgOpt = propertyImageRepository.findById(imageId);
+          if (imgOpt.isPresent()
+              && (imgOpt.get().getUserId() == null
+                  || imgOpt.get().getUserId().equals(user.getId()))) {
+            resolvedBytes = imgOpt.get().getImageData();
+          }
+        } catch (NumberFormatException ignored) {
+          // Fall through to default handling
+        }
+      } else if (profileImgInput.startsWith("data:") && profileImgInput.contains(";base64,")) {
+        try {
+          String base64Part =
+              profileImgInput.substring(profileImgInput.indexOf(";base64,") + ";base64,".length());
+          resolvedBytes = Base64.getDecoder().decode(base64Part.replaceAll("\\s+", ""));
+        } catch (IllegalArgumentException ignored) {
+          // Fall through to default handling
+        }
+      }
+
+      if (resolvedBytes != null && resolvedBytes.length > 0) {
+        user.setProfileImage(resolvedBytes);
+      } else if (!profileImgInput.endsWith("/api/files/profiles/user/" + user.getId())
+          || user.getProfileImage() == null) {
+        // Convert profile image string to bytes and store as BLOB in MySQL
+        user.setProfileImage(
+            updateUserProfileDto.getProfileImage().getBytes(StandardCharsets.UTF_8));
+      }
     }
     user.setNewUser(false);
 

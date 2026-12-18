@@ -28,6 +28,7 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/invoice/InvoiceController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/payment/RazorpayController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/property/PropertyController.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/property/PropertyImageRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/property/PropertyRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/property/PropertyService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/property_owner/PropertyOwnerTransactionController.java
@@ -95,6 +96,7 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/payment/PaymentSuccessful.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyDetailsDTO.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyDetailsRequest.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyImage.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyItem.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/v2/PropertyRequestDTO.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/v2/PropertyResponseDTO.java

@@ -58,7 +58,7 @@ public class User implements UserDetails {
   private String firebaseUid;
 
   @Lob
-  @Column(name = "profile_image", columnDefinition = "LONGBLOB")
+  @Column(name = "profile_image", length = 16777215)
   private byte[] profileImage;
 
   private boolean isNewUser;

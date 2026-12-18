@@ -32,16 +32,18 @@ public class PropertyService {
         // For demonstration, we assume a method to update the core property record
         // and then map it back to the DTO structure provided.
 
-        System.out.println("--- Executing property detail update for ID: " + propertyId);
+        // 2. Update logic for general details (assuming Property entity exists)
         
-        // In a real scenario, you would load the entity, apply updates from DTO, 
-        // and save/flush the entity.
-        // Example of saving updated data: propertyRepository.save(updatedPropertyEntity);
+        // Logic to update core property records based on DTO data
+        updatedDetailsDTO.setPropertyName(updatedDetailsDTO.getPropertyName());
+        updatedDetailsDTO.setPropertyAddress(updatedDetailsDTO.getPropertyAddress());
+        updatedDetailsDTO.setPropertyDescription(updatedDetailsDTO.getPropertyDescription());
+        updatedDetailsDTO.setNoOfRooms(updatedDetailsDTO.getNoOfRooms());
+        updatedDetailsDTO.setPropertyType(updatedDetailsDTO.getPropertyType());
+        // 4. Save the updated DTO object via repository (Assuming propertyRepository handles update by ID)
+        PropertyDetailsDTO updatedProperties = propertyRepository.save(updatedDetailsDTO);
 
-        System.out.println("Successfully simulated updating property details.");
-
-        // Return a mock response representing the fully updated object
-        return updatedDetailsDTO;
+        return updatedProperties;
     }
 
 
