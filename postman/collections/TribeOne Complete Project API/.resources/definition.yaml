@@ -1,0 +1,11 @@
+$kind: collection
+description: Full API collection with Auth, Payloads, and Environment variables.
+variables:
+  base_url: http://localhost:8080
+  auth_token: YOUR_JWT_TOKEN_HERE
+auth:
+  - id: bc77a03a-4a3f-4487-8edb-ed3ba3f6fab4
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{auth_token}}"

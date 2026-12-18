@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/properties"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "title": "Luxury Studio",
+        "description": "Fully furnished",
+        "areaSqFt": 500,
+        "bedrooms": 1,
+        "bathrooms": 1,
+        "amenities": {
+            "HIGH_SPEED_WI_FI": true,
+            "AIR_CONDITIONING": true,
+            "GYM_FITNESS": false
+        }
+    }
+order: 1000

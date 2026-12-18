@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/properties/:id"
+method: GET
+pathVariables:
+  id: ""
+order: 3000

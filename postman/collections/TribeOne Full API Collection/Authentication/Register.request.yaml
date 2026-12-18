@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/register"
+method: POST
+order: 2000

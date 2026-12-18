@@ -8,6 +8,7 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/config/SwaggerConfig.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/config/WebConfig.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/AdminController.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/AmenityController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/FileController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/ManagerController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/MediaController.java
@@ -94,6 +95,10 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/invoice/Invoice.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/payment/PaymentRequest.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/payment/PaymentSuccessful.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/AmenityValueType.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyAmenitiesConverter.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyAmenityCatalog.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyAmenityOption.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyDetailsDTO.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyDetailsRequest.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyImage.java

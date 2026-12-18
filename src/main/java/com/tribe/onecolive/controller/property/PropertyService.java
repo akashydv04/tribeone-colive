@@ -5,6 +5,7 @@ import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.property.PropertyDetailsRequest;
 import com.tribe.onecolive.model.property.PropertyImage;
+import com.tribe.onecolive.model.property.PropertyAmenityCatalog;
 import com.tribe.onecolive.model.room.Room;
 import com.tribe.onecolive.model.room.RoomStatus;
 import com.tribe.onecolive.model.room.RoomType;
@@ -50,6 +51,8 @@ public class PropertyService {
       return new APIResponse<>(false, "User not found", null);
     }
 
+    PropertyAmenityCatalog.validate(request.getAmenities());
+
     try {
       request.setPropertyOwner(user.getId().toString());
       request.setPropertyOwnerEmail(user.getEmail());
@@ -69,6 +72,7 @@ public class PropertyService {
               request.getPropertyOwnerEmail(),
               request.getPropertyOwnerMobile(),
               request.getPricePerRooms());
+      property.setAmenities(request.getAmenities());
 
       PropertyDetailsDTO savedProperty = propertyRepository.save(property);
 
@@ -97,6 +101,8 @@ public class PropertyService {
     if (user == null) {
       return new APIResponse<>(false, "User not found", null);
     }
+    PropertyAmenityCatalog.validate(request.getAmenities());
+
     try {
       PropertyDetailsDTO property =
           propertyRepository.findById(request.getPropertyId()).orElse(null);
@@ -126,6 +132,9 @@ public class PropertyService {
       property.setPropertyOwnerEmail(request.getPropertyOwnerEmail());
       property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());
       property.setPricePerRooms(request.getPricePerRooms());
+      if (request.getAmenities() != null) {
+        property.setAmenities(request.getAmenities());
+      }
 
       if (request.getPropertyImage() != null) {
         syncPropertyImages(property, request.getPropertyImage(), user, true);

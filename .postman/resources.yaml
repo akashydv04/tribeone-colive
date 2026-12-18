@@ -1,0 +1,25 @@
+# Use this workspace to collaborate
+workspace:
+  id: e485c3fa-d9ac-402e-89f4-bf98cc614b17
+
+localResources:
+  collections:
+    - ../TribeOne-Colive-API-Updated.postman_collection.json
+    - ../TribeOne-Colive-API.postman_collection.json
+    - ../TribeOne_Full_Project_API.postman_collection.json
+    - ../TribeOne_Property_API.postman_collection.json
+  environments:
+    - ../TribeOne-Colive-API-DEV.postman_environment.json
+    - ../TribeOne-Colive-API-PROD.postman_environment.json
+    - ../TribeOne-Colive-API-STAGING.postman_environment.json
+    - ../TribeOne-Colive-API.postman_environment.json
+  specs:
+    - ../api-docs.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/TribeOne Property API: c25b88ff-880f-42d4-9af2-225b72028aa7
+    ../postman/collections/TribeOne Full API Collection: f3afeea9-55a6-4bb3-ba0f-6b0fbdcdfe6b
+    ../postman/collections/TribeOne Complete Project API: 3b9b7ff1-89e3-421b-b82e-75a6c5fcb237

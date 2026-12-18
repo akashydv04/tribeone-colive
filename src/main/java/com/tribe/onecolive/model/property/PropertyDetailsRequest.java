@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class PropertyDetailsRequest {
   private Long propertyId;
@@ -23,6 +24,7 @@ public class PropertyDetailsRequest {
   private String propertyStatus;
   private String propertyPrice;
   private String propertyOwner;
+  private Map<String, Object> amenities;
 
   @JsonDeserialize(using = FlexibleStringListDeserializer.class)
   private List<String> propertyImage;
@@ -136,6 +138,14 @@ public class PropertyDetailsRequest {
 
   public void setPropertyOwner(String propertyOwner) {
     this.propertyOwner = propertyOwner;
+  }
+
+  public Map<String, Object> getAmenities() {
+    return amenities;
+  }
+
+  public void setAmenities(Map<String, Object> amenities) {
+    this.amenities = amenities;
   }
 
   public List<String> getPropertyImage() {

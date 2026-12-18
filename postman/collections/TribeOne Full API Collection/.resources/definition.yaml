@@ -1,0 +1,4 @@
+$kind: collection
+description: Comprehensive Postman collection for the TribeOne Backend API.
+variables:
+  base_url: http://localhost:8080

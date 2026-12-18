@@ -1,7 +1,7 @@
 package com.tribe.onecolive.service;
 
-import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.controller.property.PropertyRepository;
+import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +15,7 @@ public class PropertyService {
 
     /**
      * Updates the main details of a property listing.
-     * This method handles updating general information like address, description, etc., 
+     * This method handles updating general information like address, description, etc.,
      * but assumes room updates must be handled separately or via a dedicated batch process.
      * @param propertyId The ID of the property to update.
      * @param updatedDetailsDTO DTO containing the new property details.
@@ -33,7 +33,7 @@ public class PropertyService {
         // and then map it back to the DTO structure provided.
 
         // 2. Update logic for general details (assuming Property entity exists)
-        
+
         // Logic to update core property records based on DTO data
         updatedDetailsDTO.setPropertyName(updatedDetailsDTO.getPropertyName());
         updatedDetailsDTO.setPropertyAddress(updatedDetailsDTO.getPropertyAddress());
@@ -46,7 +46,6 @@ public class PropertyService {
         return updatedProperties;
     }
 
-
     /**
      * Placeholder for comprehensive update logic which includes properties and rooms.
      * This method would be used if an entire listing was being resaved.
@@ -55,10 +54,9 @@ public class PropertyService {
         // 1. Update main property details using the method above (or directly)
         updatePropertyDetails(propertyId, details);
 
-        // 2. Logic to handle associated rooms: 
+        // 2. Logic to handle associated rooms:
         // This would involve checking for room count changes or individual room updates/deletions.
         System.out.println("--- Handling associated Room updates for Property ID: " + propertyId + "...");
         // e.g., service.roomService.updateRoomsForProperty(propertyId, roomsToUpdateDTO);
     }
-
 }

@@ -6,9 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tribe.onecolive.model.room.Room;
 import jakarta.persistence.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.hibernate.Hibernate;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(
@@ -51,6 +55,11 @@ public class PropertyDetailsDTO {
 
   @Column(name = "property_owner")
   private String propertyOwner;
+
+  @Convert(converter = PropertyAmenitiesConverter.class)
+  @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+  @Column(name = "amenities_data")
+  private Map<String, Object> amenities = new LinkedHashMap<>();
 
   @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference("property-images")
@@ -172,6 +181,14 @@ public class PropertyDetailsDTO {
 
   public void setPropertyOwner(String propertyOwner) {
     this.propertyOwner = propertyOwner;
+  }
+
+  public Map<String, Object> getAmenities() {
+    return amenities == null ? Map.of() : amenities;
+  }
+
+  public void setAmenities(Map<String, Object> amenities) {
+    this.amenities = amenities == null ? new LinkedHashMap<>() : new LinkedHashMap<>(amenities);
   }
 
   public List<PropertyImage> getImages() {

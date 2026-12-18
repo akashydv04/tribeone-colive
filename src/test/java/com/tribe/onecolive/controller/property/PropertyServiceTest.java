@@ -15,6 +15,7 @@ import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -75,6 +76,7 @@ class PropertyServiceTest {
   @Test
   void addProperty_Success() {
     try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+      testPropertyRequest.setAmenities(Map.of("HIGH_SPEED_WIFI_BROADBAND", true));
       mockedUtils
           .when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
           .thenReturn(testUser);
@@ -82,6 +84,8 @@ class PropertyServiceTest {
       doNothing().when(roomService).createRoomsForProperty(anyLong(), anyInt(), any(), anyDouble());
 
       APIResponse<Object> result = propertyService.addProperty(testPropertyRequest);
+      var savedProperty = ArgumentCaptor.forClass(PropertyDetailsDTO.class);
+      verify(propertyRepository).save(savedProperty.capture());
 
       assertNotNull(result);
       if (!result.isSuccess()) {
@@ -90,8 +94,9 @@ class PropertyServiceTest {
       assertTrue(result.isSuccess());
       assertEquals("Property added successfully with rooms", result.getMessage());
       assertNotNull(result.getData());
+      assertEquals(
+          Map.of("HIGH_SPEED_WIFI_BROADBAND", true), savedProperty.getValue().getAmenities());
 
-      verify(propertyRepository).save(any(PropertyDetailsDTO.class));
       verify(roomService).createRoomsForProperty(anyLong(), anyInt(), any(), anyDouble());
     }
   }
@@ -148,6 +153,47 @@ class PropertyServiceTest {
 
       verify(propertyRepository).findById(1L);
       verify(propertyRepository).save(any(PropertyDetailsDTO.class));
+    }
+  }
+
+  @Test
+  void updatePropertyWithoutAmenitiesPreservesStoredAmenities() {
+    testProperty.setAmenities(Map.of("PET_FRIENDLY", true));
+
+    try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+      mockedUtils
+          .when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
+          .thenReturn(testUser);
+      when(propertyRepository.findById(1L)).thenReturn(Optional.of(testProperty));
+      when(propertyRepository.save(any(PropertyDetailsDTO.class))).thenReturn(testProperty);
+
+      APIResponse<Object> result = propertyService.updateProperty(testPropertyRequest);
+      var savedProperty = ArgumentCaptor.forClass(PropertyDetailsDTO.class);
+      verify(propertyRepository).save(savedProperty.capture());
+
+      assertTrue(result.isSuccess());
+      assertEquals(Map.of("PET_FRIENDLY", true), savedProperty.getValue().getAmenities());
+    }
+  }
+
+  @Test
+  void updatePropertyWithEmptyAmenitiesClearsStoredAmenities() {
+    testProperty.setAmenities(Map.of("PET_FRIENDLY", true));
+    testPropertyRequest.setAmenities(Map.of());
+
+    try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+      mockedUtils
+          .when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
+          .thenReturn(testUser);
+      when(propertyRepository.findById(1L)).thenReturn(Optional.of(testProperty));
+      when(propertyRepository.save(any(PropertyDetailsDTO.class))).thenReturn(testProperty);
+
+      APIResponse<Object> result = propertyService.updateProperty(testPropertyRequest);
+      var savedProperty = ArgumentCaptor.forClass(PropertyDetailsDTO.class);
+      verify(propertyRepository).save(savedProperty.capture());
+
+      assertTrue(result.isSuccess());
+      assertEquals(Map.of(), savedProperty.getValue().getAmenities());
     }
   }
 

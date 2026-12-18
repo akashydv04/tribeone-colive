@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/properties/:id"
+method: PUT
+headers:
+  Content-Type: application/json
+pathVariables:
+  id: "1"
+body:
+  type: text
+  content: |-
+    {
+        "title": "Updated Co-Living Studio",
+        "amenities": {
+            "HIGH_SPEED_WI_FI": true,
+            "GYM_FITNESS": false
+        }
+    }
+order: 4000

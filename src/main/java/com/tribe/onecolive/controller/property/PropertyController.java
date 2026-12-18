@@ -4,6 +4,8 @@ import com.tribe.onecolive.exception.PropertyValidationException;
 import com.tribe.onecolive.exception.RoomValidationException;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.model.property.PropertyAmenityCatalog;
+import com.tribe.onecolive.model.property.PropertyAmenityOption;
 import com.tribe.onecolive.model.room.RoomStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -28,6 +30,15 @@ public class PropertyController {
   @Autowired 
   private PropertyService propertyService;
 
+  @Operation(summary = "List property amenities", description = "Return the supported amenities and their value types")
+  @PreAuthorize("hasRole('PROPERTY_OWNER')")
+  @GetMapping("/amenities")
+  public ResponseEntity<APIResponse<List<PropertyAmenityOption>>> getPropertyAmenities() {
+    return ResponseEntity.ok(
+        new APIResponse<>(
+            true, "Property amenities retrieved successfully", PropertyAmenityCatalog.getOptions()));
+  }
+
   @Operation(summary = "Add property", description = "Add a new property to the system")
   @ApiResponses(
       value = {
@@ -46,7 +57,12 @@ public class PropertyController {
       return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
     }
 
-    APIResponse<Object> result = propertyService.addProperty(request);
+    APIResponse<Object> result;
+    try {
+      result = propertyService.addProperty(request);
+    } catch (IllegalArgumentException e) {
+      return invalidAmenities(e);
+    }
 
     if (result == null) {
       return ResponseEntity.internalServerError()
@@ -73,7 +89,12 @@ public class PropertyController {
     if (request == null) {
       return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
     }
-    APIResponse<Object> result = propertyService.updateProperty(request);
+    APIResponse<Object> result;
+    try {
+      result = propertyService.updateProperty(request);
+    } catch (IllegalArgumentException e) {
+      return invalidAmenities(e);
+    }
     if (result == null) {
       return ResponseEntity.internalServerError()
           .body(new APIResponse<>(false, "Internal Server Error", null));
@@ -90,7 +111,12 @@ public class PropertyController {
       return ResponseEntity.ok(new APIResponse<>(false, "Bad Request", null));
     }
     request.setPropertyId(propertyId);
-    APIResponse<Object> result = propertyService.updateProperty(request);
+    APIResponse<Object> result;
+    try {
+      result = propertyService.updateProperty(request);
+    } catch (IllegalArgumentException e) {
+      return invalidAmenities(e);
+    }
     if (result == null) {
       return ResponseEntity.internalServerError()
           .body(new APIResponse<>(false, "Internal Server Error", null));
@@ -296,5 +322,10 @@ public class PropertyController {
           .body(new APIResponse<>(false, "Internal Server Error", null));
     }
     return ResponseEntity.ok(result);
+  }
+
+  private ResponseEntity<APIResponse<Object>> invalidAmenities(IllegalArgumentException exception) {
+    return ResponseEntity.badRequest()
+        .body(new APIResponse<>(false, exception.getMessage(), null));
   }
 }
