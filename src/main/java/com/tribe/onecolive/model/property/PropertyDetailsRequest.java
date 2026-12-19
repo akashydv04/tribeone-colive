@@ -35,6 +35,11 @@ public class PropertyDetailsRequest {
   private RoomType defaultRoomType; // Default room type for all rooms in this property
   private List<RoomType>
       roomTypes; // Optional: specific room types if different rooms have different types
+  private Integer bathroomCount;
+  private Integer bedCount;
+  private Double builtUpAreaSqFt;
+  private Integer numberOfFloors;
+  private PropertyType bhkType;
 
   public PropertyDetailsRequest() {}
 
@@ -51,7 +56,12 @@ public class PropertyDetailsRequest {
       String propertyLocation,
       String propertyOwnerEmail,
       String propertyOwnerMobile,
-      String pricePerRooms) {
+      String pricePerRooms,
+      Integer bathroomCount,
+      Integer bedCount,
+      Double builtUpAreaSqFt,
+      Integer numberOfFloors,
+      PropertyType bhkType) {
     this.propertyName = propertyName;
     this.propertyAddress = propertyAddress;
     this.propertyDescription = propertyDescription;
@@ -65,6 +75,11 @@ public class PropertyDetailsRequest {
     this.propertyOwnerEmail = propertyOwnerEmail;
     this.propertyOwnerMobile = propertyOwnerMobile;
     this.pricePerRooms = pricePerRooms;
+    this.bathroomCount = bathroomCount;
+    this.bedCount = bedCount;
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+    this.numberOfFloors = numberOfFloors;
+    this.bhkType = bhkType;
     this.defaultRoomType = RoomType.DOUBLE; // Default to DOUBLE sharing
   }
 
@@ -202,6 +217,46 @@ public class PropertyDetailsRequest {
 
   public void setRoomTypes(List<RoomType> roomTypes) {
     this.roomTypes = roomTypes;
+  }
+
+  public Integer getBathroomCount() {
+    return bathroomCount;
+  }
+
+  public void setBathroomCount(Integer bathroomCount) {
+    this.bathroomCount = bathroomCount;
+  }
+
+  public Integer getBedCount() {
+    return bedCount;
+  }
+
+  public void setBedCount(Integer bedCount) {
+    this.bedCount = bedCount;
+  }
+
+  public Double getBuiltUpAreaSqFt() {
+    return builtUpAreaSqFt;
+  }
+
+  public void setBuiltUpAreaSqFt(Double builtUpAreaSqFt) {
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+  }
+
+  public Integer getNumberOfFloors() {
+    return numberOfFloors;
+  }
+
+  public void setNumberOfFloors(Integer numberOfFloors) {
+    this.numberOfFloors = numberOfFloors;
+  }
+
+  public PropertyType getBhkType() {
+    return bhkType;
+  }
+
+  public void setBhkType(PropertyType bhkType) {
+    this.bhkType = bhkType;
   }
 
   public static class FlexibleStringListDeserializer extends JsonDeserializer<List<String>> {

@@ -103,6 +103,7 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyDetailsRequest.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyImage.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyItem.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/PropertyType.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/v2/PropertyRequestDTO.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property/v2/PropertyResponseDTO.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/property_owner/PropertyOwnerTransactionDetails.java

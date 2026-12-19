@@ -1,0 +1,77 @@
+{
+	"info": {
+		"name": "TribeOne Complete Project API",
+		"description": "Full API collection with Auth, Payloads, and Environment variables.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{ "key": "token", "value": "{{auth_token}}", "type": "string" }
+		]
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@tribeone.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{base_url}}/api/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Property Management",
+			"item": [
+				{
+					"name": "Create Property",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"propertyName\": \"Luxury Studio\",\n    \"propertyAddress\": \"123 Main Street\",\n    \"propertyDescription\": \"Fully furnished luxury apartment\",\n    \"roomCount\": 1,\n    \"bedCount\": 1,\n    \"bathroomCount\": 1,\n    \"builtUpAreaSqFt\": 500.0,\n    \"numberOfFloors\": 1,\n    \"bhkType\": \"1_RK\",\n    \"propertyType\": \"APARTMENT\",\n    \"propertyLocation\": \"Downtown\",\n    \"pricePerRoom\": 25000.0,\n    \"propertyImage\": [],\n    \"amenities\": {\n        \"HIGH_SPEED_WIFI_BROADBAND\": true,\n        \"AIR_CONDITIONING\": true,\n        \"GYM_FITNESS\": false\n    }\n}"
+						},
+						"url": "{{base_url}}/api/v1/properties"
+					}
+				},
+				{
+					"name": "List Amenities",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/v1/amenities"
+					}
+				}
+			]
+		},
+		{
+			"name": "Tenant & Service Requests",
+			"item": [
+				{
+					"name": "Create Service Request",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Leaking faucet in kitchen\",\n    \"priority\": \"HIGH\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/service-requests"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "base_url", "value": "http://localhost:8080" },
+		{ "key": "auth_token", "value": "YOUR_JWT_TOKEN_HERE" }
+	]
+}

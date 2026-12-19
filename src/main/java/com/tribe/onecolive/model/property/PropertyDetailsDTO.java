@@ -77,6 +77,21 @@ public class PropertyDetailsDTO {
   @Column(name = "price_per_rooms")
   private String pricePerRooms;
 
+  @Column(name = "bathroom_count")
+  private Integer bathroomCount;
+
+  @Column(name = "bed_count")
+  private Integer bedCount;
+
+  @Column(name = "built_up_area_sq_ft")
+  private Double builtUpAreaSqFt;
+
+  @Column(name = "number_of_floors")
+  private Integer numberOfFloors;
+
+  @Column(name = "bhk_type")
+  private String bhkType;
+
   @OneToMany(mappedBy = "property", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   @JsonManagedReference
   private List<Room> rooms = new ArrayList<>();
@@ -95,7 +110,12 @@ public class PropertyDetailsDTO {
       String propertyLocation,
       String propertyOwnerEmail,
       String propertyOwnerMobile,
-      String pricePerRooms) {
+      String pricePerRooms,
+      Integer bathroomCount,
+      Integer bedCount,
+      Double builtUpAreaSqFt,
+      Integer numberOfFloors,
+      String bhkType) {
     this.propertyName = propertyName;
     this.propertyAddress = propertyAddress;
     this.propertyDescription = propertyDescription;
@@ -108,6 +128,44 @@ public class PropertyDetailsDTO {
     this.propertyOwnerEmail = propertyOwnerEmail;
     this.propertyOwnerMobile = propertyOwnerMobile;
     this.pricePerRooms = pricePerRooms;
+    this.bathroomCount = bathroomCount;
+    this.bedCount = bedCount;
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+    this.numberOfFloors = numberOfFloors;
+    this.bhkType = bhkType;
+  }
+
+  public PropertyDetailsDTO(
+      String propertyName,
+      String propertyAddress,
+      String propertyDescription,
+      String noOfRooms,
+      String propertyType,
+      String propertyStatus,
+      String propertyPrice,
+      String propertyOwner,
+      String propertyLocation,
+      String propertyOwnerEmail,
+      String propertyOwnerMobile,
+      String pricePerRooms) {
+    this(
+        propertyName,
+        propertyAddress,
+        propertyDescription,
+        noOfRooms,
+        propertyType,
+        propertyStatus,
+        propertyPrice,
+        propertyOwner,
+        propertyLocation,
+        propertyOwnerEmail,
+        propertyOwnerMobile,
+        pricePerRooms,
+        null,
+        null,
+        null,
+        null,
+        null);
   }
 
   // Getters and setters
@@ -181,6 +239,46 @@ public class PropertyDetailsDTO {
 
   public void setPropertyOwner(String propertyOwner) {
     this.propertyOwner = propertyOwner;
+  }
+
+  public Integer getBathroomCount() {
+    return bathroomCount;
+  }
+
+  public void setBathroomCount(Integer bathroomCount) {
+    this.bathroomCount = bathroomCount;
+  }
+
+  public Integer getBedCount() {
+    return bedCount;
+  }
+
+  public void setBedCount(Integer bedCount) {
+    this.bedCount = bedCount;
+  }
+
+  public Double getBuiltUpAreaSqFt() {
+    return builtUpAreaSqFt;
+  }
+
+  public void setBuiltUpAreaSqFt(Double builtUpAreaSqFt) {
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+  }
+
+  public Integer getNumberOfFloors() {
+    return numberOfFloors;
+  }
+
+  public void setNumberOfFloors(Integer numberOfFloors) {
+    this.numberOfFloors = numberOfFloors;
+  }
+
+  public String getBhkType() {
+    return bhkType;
+  }
+
+  public void setBhkType(String bhkType) {
+    this.bhkType = bhkType;
   }
 
   public Map<String, Object> getAmenities() {

@@ -1,5 +1,6 @@
 package com.tribe.onecolive.model.property.v2;
 
+import com.tribe.onecolive.model.property.PropertyType;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class PropertyRequestDTO {
 
   @NotNull(message = "Number of rooms is required") @Min(value = 1, message = "Property must have at least 1 room")
   @Max(value = 100, message = "Property cannot have more than 100 rooms")
-  private Integer noOfRooms;
+  private Integer roomCount;
 
   @NotBlank(message = "Property type is required")
   private String propertyType;
@@ -28,7 +29,21 @@ public class PropertyRequestDTO {
   @NotNull(message = "Price per room is required") @DecimalMin(value = "0.0", inclusive = false, message = "Price per room must be greater than 0")
   private Double pricePerRoom;
 
+  @Min(value = 0, message = "Bathroom count cannot be negative")
+  private Integer bathroomCount;
+
+  @Min(value = 0, message = "Bed count cannot be negative")
+  private Integer bedCount;
+
+  @DecimalMin(value = "0.0", inclusive = false, message = "Built up area must be greater than 0")
+  private Double builtUpAreaSqFt;
+
+  @Min(value = 1, message = "Number of floors must be at least 1")
+  private Integer numberOfFloors;
+
   private String propertyImage;
+
+  private PropertyType bhkType;
 
   // Room configuration for auto-generation
   @Min(value = 1, message = "Max occupancy per room must be at least 1")
@@ -46,17 +61,25 @@ public class PropertyRequestDTO {
       String propertyName,
       String propertyAddress,
       String propertyDescription,
-      Integer noOfRooms,
+      Integer roomCount,
       String propertyType,
       String propertyLocation,
-      Double pricePerRoom) {
+      Double pricePerRoom,
+      Integer bathroomCount,
+      Integer bedCount,
+      Double builtUpAreaSqFt,
+      Integer numberOfFloors) {
     this.propertyName = propertyName;
     this.propertyAddress = propertyAddress;
     this.propertyDescription = propertyDescription;
-    this.noOfRooms = noOfRooms;
+    this.roomCount = roomCount;
     this.propertyType = propertyType;
     this.propertyLocation = propertyLocation;
     this.pricePerRoom = pricePerRoom;
+    this.bathroomCount = bathroomCount;
+    this.bedCount = bedCount;
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+    this.numberOfFloors = numberOfFloors;
   }
 
   // Getters and Setters
@@ -84,12 +107,12 @@ public class PropertyRequestDTO {
     this.propertyDescription = propertyDescription;
   }
 
-  public Integer getNoOfRooms() {
-    return noOfRooms;
+  public Integer getRoomCount() {
+    return roomCount;
   }
 
-  public void setNoOfRooms(Integer noOfRooms) {
-    this.noOfRooms = noOfRooms;
+  public void setRoomCount(Integer roomCount) {
+    this.roomCount = roomCount;
   }
 
   public String getPropertyType() {
@@ -114,6 +137,38 @@ public class PropertyRequestDTO {
 
   public void setPricePerRoom(Double pricePerRoom) {
     this.pricePerRoom = pricePerRoom;
+  }
+
+  public Integer getBathroomCount() {
+    return bathroomCount;
+  }
+
+  public void setBathroomCount(Integer bathroomCount) {
+    this.bathroomCount = bathroomCount;
+  }
+
+  public Integer getBedCount() {
+    return bedCount;
+  }
+
+  public void setBedCount(Integer bedCount) {
+    this.bedCount = bedCount;
+  }
+
+  public Double getBuiltUpAreaSqFt() {
+    return builtUpAreaSqFt;
+  }
+
+  public void setBuiltUpAreaSqFt(Double builtUpAreaSqFt) {
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+  }
+
+  public Integer getNumberOfFloors() {
+    return numberOfFloors;
+  }
+
+  public void setNumberOfFloors(Integer numberOfFloors) {
+    this.numberOfFloors = numberOfFloors;
   }
 
   public String getPropertyImage() {
@@ -157,8 +212,8 @@ public class PropertyRequestDTO {
         + ", propertyAddress='"
         + propertyAddress
         + '\''
-        + ", noOfRooms="
-        + noOfRooms
+        + ", roomCount="
+        + roomCount
         + ", propertyType='"
         + propertyType
         + '\''

@@ -1,5 +1,6 @@
 package com.tribe.onecolive.model.property.v2;
 
+import com.tribe.onecolive.model.property.PropertyType;
 import com.tribe.onecolive.model.room.v2.RoomResponseDTO;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -11,10 +12,16 @@ public class PropertyResponseDTO {
   private String propertyAddress;
   private String propertyDescription;
   private Integer noOfRooms;
+  private Integer roomCount;
   private String propertyType;
   private String propertyLocation;
   private String propertyStatus;
   private Double pricePerRoom;
+  private Integer bathroomCount;
+  private Integer bedCount;
+  private Double builtUpAreaSqFt;
+  private Integer numberOfFloors;
+  private PropertyType bhkType;
   private String propertyImage;
   private String userId;
 
@@ -124,6 +131,46 @@ public class PropertyResponseDTO {
 
   public void setPricePerRoom(Double pricePerRoom) {
     this.pricePerRoom = pricePerRoom;
+  }
+
+  public Integer getBathroomCount() {
+    return bathroomCount;
+  }
+
+  public void setBathroomCount(Integer bathroomCount) {
+    this.bathroomCount = bathroomCount;
+  }
+
+  public Integer getBedCount() {
+    return bedCount;
+  }
+
+  public void setBedCount(Integer bedCount) {
+    this.bedCount = bedCount;
+  }
+
+  public Double getBuiltUpAreaSqFt() {
+    return builtUpAreaSqFt;
+  }
+
+  public void setBuiltUpAreaSqFt(Double builtUpAreaSqFt) {
+    this.builtUpAreaSqFt = builtUpAreaSqFt;
+  }
+
+  public Integer getNumberOfFloors() {
+    return numberOfFloors;
+  }
+
+  public void setNumberOfFloors(Integer numberOfFloors) {
+    this.numberOfFloors = numberOfFloors;
+  }
+
+  public PropertyType getBhkType() {
+    return bhkType;
+  }
+
+  public void setBhkType(PropertyType bhkType) {
+    this.bhkType = bhkType;
   }
 
   public String getPropertyImage() {

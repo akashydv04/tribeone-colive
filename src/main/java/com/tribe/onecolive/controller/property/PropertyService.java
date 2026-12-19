@@ -4,6 +4,7 @@ import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.property.PropertyDetailsRequest;
+import com.tribe.onecolive.model.property.PropertyType;
 import com.tribe.onecolive.model.property.PropertyImage;
 import com.tribe.onecolive.model.property.PropertyAmenityCatalog;
 import com.tribe.onecolive.model.room.Room;
@@ -132,6 +133,11 @@ public class PropertyService {
       property.setPropertyOwnerEmail(request.getPropertyOwnerEmail());
       property.setPropertyOwnerMobile(request.getPropertyOwnerMobile());
       property.setPricePerRooms(request.getPricePerRooms());
+      property.setBathroomCount(request.getBathroomCount());
+      property.setBedCount(request.getBedCount());
+      property.setBuiltUpAreaSqFt(request.getBuiltUpAreaSqFt());
+      property.setNumberOfFloors(request.getNumberOfFloors());
+      property.setBhkType(request.getBhkType() != null ? request.getBhkType().name() : null);
       if (request.getAmenities() != null) {
         property.setAmenities(request.getAmenities());
       }
