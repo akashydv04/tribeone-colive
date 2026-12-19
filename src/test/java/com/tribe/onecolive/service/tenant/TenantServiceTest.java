@@ -12,6 +12,7 @@ import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
+import com.tribe.onecolive.service.room.RoomService;
 import com.tribe.onecolive.util.Utils;
 import java.util.Arrays;
 import java.util.List;
@@ -32,6 +33,8 @@ class TenantServiceTest {
   @Mock private UserRepository userRepository;
 
   @Mock private PropertyService propertyService;
+
+  @Mock private RoomService roomService;
 
   @InjectMocks private TenantService tenantService;
 
@@ -85,6 +88,27 @@ class TenantServiceTest {
       assertEquals(testTenant.getTenantName(), result.getTenantName());
       assertEquals(testTenant.getEmail(), result.getEmail());
       verify(tenantRepository).save(any(TenantDetails.class));
+    }
+  }
+
+  @Test
+  void saveTenantDetails_AssignsSelectedRoomOnceAfterSavingTenant() {
+    addTenantRequest.setPropertyId(7L);
+    addTenantRequest.setRoomId("42");
+
+    try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+      mockedUtils
+          .when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
+          .thenReturn(testUser);
+
+      when(propertyService.getRoomRentByPropertyId("7")).thenReturn(600.0);
+      when(tenantRepository.findAll()).thenReturn(List.of());
+      when(tenantRepository.save(any(TenantDetails.class))).thenReturn(testTenant);
+
+      tenantService.saveTenantDetails(addTenantRequest);
+
+      verify(roomService, times(1)).assignTenantToRoom(42L, testTenant.getId());
+      verify(propertyService).markRoomAsBooked("7", "42");
     }
   }
 

@@ -38,6 +38,7 @@ public class TenantService {
 
   Long tenantId;
 
+  @Transactional
   public TenantDetails saveTenantDetails(AddTenantRequest addTenantRequest) {
     // Get the currently authenticated user
     User user = Utils.getCurrentAuthenticatedUser(userRepository);
@@ -72,55 +73,31 @@ public class TenantService {
       details.setId(tenantId);
     }
 
-    // Enhanced room assignment logic with proper validation
+    Long roomIdForAssignment = null;
     if (addTenantRequest.getPropertyId() != null && addTenantRequest.getRoomId() != null) {
       try {
-        Long roomId = Long.parseLong(addTenantRequest.getRoomId());
-        
-        // Use RoomService for proper room assignment
-        roomService.assignTenantToRoom(roomId, details.getId() != null ? details.getId() : 0L);
-        
-        // Mark the room as booked in PropertyService (legacy support)
-        propertyService.markRoomAsBooked(
-            addTenantRequest.getPropertyId().toString(), addTenantRequest.getRoomId());
-            
+        roomIdForAssignment = Long.parseLong(addTenantRequest.getRoomId());
       } catch (NumberFormatException e) {
-        // Handle case where roomId is not a number - try to find by property and room number
-        if (addTenantRequest.getRoomNumber() != null) {
-          var roomOpt = roomService.findRoomByPropertyAndRoomNumber(
-              addTenantRequest.getPropertyId(), addTenantRequest.getRoomNumber());
-          if (roomOpt.isPresent()) {
-            var room = roomOpt.get();
-            roomService.assignTenantToRoom(room.getId(), details.getId() != null ? details.getId() : 0L);
-            
-            // Update the roomId in the request for consistency
-            addTenantRequest.setRoomId(room.getId().toString());
-            details.setRoomId(room.getId().toString());
-            
-            // Mark the room as booked in PropertyService (legacy support)
-            propertyService.markRoomAsBooked(
-                addTenantRequest.getPropertyId().toString(), room.getId().toString());
-          } else {
-            throw new RoomValidationException("Room not found with number: " + addTenantRequest.getRoomNumber());
-          }
-        } else {
+        if (addTenantRequest.getRoomNumber() == null) {
           throw new RoomValidationException("Invalid room ID format: " + addTenantRequest.getRoomId());
         }
+        var room = roomService.findRoomByPropertyAndRoomNumber(
+                addTenantRequest.getPropertyId(), addTenantRequest.getRoomNumber())
+            .orElseThrow(
+                () -> new RoomValidationException(
+                    "Room not found with number: " + addTenantRequest.getRoomNumber()));
+        roomIdForAssignment = room.getId();
+        addTenantRequest.setRoomId(roomIdForAssignment.toString());
+        details.setRoomId(roomIdForAssignment.toString());
       }
+
+      propertyService.markRoomAsBooked(
+          addTenantRequest.getPropertyId().toString(), roomIdForAssignment.toString());
     }
 
-    // Save tenant details first to get the ID
     TenantDetails savedTenant = tenantDetailsRepository.save(details);
-    
-    // Now update the room assignment with the actual tenant ID
-    if (addTenantRequest.getPropertyId() != null && addTenantRequest.getRoomId() != null) {
-      try {
-        Long roomId = Long.parseLong(addTenantRequest.getRoomId());
-        roomService.assignTenantToRoom(roomId, savedTenant.getId());
-      } catch (Exception e) {
-        // Log error but don't fail the tenant creation
-        System.err.println("Failed to update room assignment with tenant ID: " + e.getMessage());
-      }
+    if (roomIdForAssignment != null) {
+      roomService.assignTenantToRoom(roomIdForAssignment, savedTenant.getId());
     }
 
     return savedTenant;
