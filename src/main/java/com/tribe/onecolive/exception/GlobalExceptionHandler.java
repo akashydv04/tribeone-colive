@@ -419,4 +419,43 @@ public ResponseEntity<ErrorResponse> handleAuthenticationException(Authenticatio
             HttpStatus.BAD_REQUEST.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
   }
+
+  @ExceptionHandler(ChatNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleChatNotFoundException(
+      ChatNotFoundException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Chat not found", ex.getMessage(), "CHAT_NOT_FOUND", HttpStatus.NOT_FOUND.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(TicketNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleTicketNotFoundException(
+      TicketNotFoundException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Ticket not found", ex.getMessage(), "TICKET_NOT_FOUND", HttpStatus.NOT_FOUND.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(UnauthorizedChatAccessException.class)
+  public ResponseEntity<ErrorResponse> handleUnauthorizedChatAccessException(
+      UnauthorizedChatAccessException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Unauthorized access",
+            ex.getMessage(),
+            "UNAUTHORIZED_CHAT_ACCESS",
+            HttpStatus.FORBIDDEN.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+  }
+
+  @ExceptionHandler(ChatDisabledException.class)
+  public ResponseEntity<ErrorResponse> handleChatDisabledException(
+      ChatDisabledException ex, WebRequest request) {
+    ErrorResponse errorResponse =
+        new ErrorResponse(
+            "Chat disabled", ex.getMessage(), "CHAT_DISABLED", HttpStatus.FORBIDDEN.value());
+    return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+  }
 }

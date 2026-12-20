@@ -22,6 +22,8 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/banking/BankingController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/banking/BankingRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/banking/BankingService.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/chat/TicketChatController.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/chat/TicketReopenController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/home/DashboardController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/home/DashboardService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/home/HomeController.java
@@ -50,6 +52,13 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/tenant/TenantController.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/tenant/UpdateTenantRent.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/controller/upload/FileUploadController.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/dto/chat/ParticipantDTO.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/dto/chat/ReopenTicketRequest.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/dto/chat/SendMessageRequest.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/dto/chat/TicketConversationDTO.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/dto/chat/TicketMessageDTO.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/ChatDisabledException.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/ChatNotFoundException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/GlobalExceptionHandler.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/InvalidCredentialsException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/InvalidPostDataException.java
@@ -63,6 +72,8 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/RoomOccupancyException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/RoomValidationException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/TenantValidationException.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/TicketNotFoundException.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/UnauthorizedChatAccessException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/UserAlreadyExistsException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/exception/UserNotFoundException.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/filter/ApiRequestLoggingFilter.java
@@ -92,6 +103,14 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/banking/AddBankRequest.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/banking/BankDetailsDB.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/banking/BankDetailsResponse.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/chat/MessageReadStatus.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/chat/TicketConversation.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/chat/TicketMessage.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/chat/TicketReopenHistory.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/chat/UnreadMessageCount.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/enums/MessageStatus.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/enums/MessageType.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/enums/TicketType.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/invoice/Invoice.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/payment/PaymentRequest.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/model/payment/PaymentSuccessful.java
@@ -129,6 +148,11 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/PasswordResetTokenRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/PostRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/UserRepository.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/chat/MessageReadStatusRepository.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/chat/TicketConversationRepository.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/chat/TicketMessageRepository.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/chat/TicketReopenHistoryRepository.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/chat/UnreadMessageCountRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/room/RoomRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/tenant/TenantComplaintRepository.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/repository/tenant/TenantRepository.java
@@ -144,6 +168,8 @@
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/RoleService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/TokenBlacklistService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/UserService.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/chat/TicketChatService.java
+/Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/chat/TicketReopenService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/rent/RentService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/room/RoomService.java
 /Users/akashyadav/AndroidStudioProjects/TribeOneBackend/tribeone-colive-backend/src/main/java/com/tribe/onecolive/service/tenant/TenantComplaintService.java

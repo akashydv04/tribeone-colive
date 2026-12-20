@@ -11,14 +11,15 @@ import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TenantComplaintService {
 
   @Autowired private TenantComplaintRepository tenantComplaintRepository;
-  ;
 
   @Autowired private UserRepository userRepository;
   @Autowired private TenantRepository tenantDetailsRepository;
@@ -57,9 +58,36 @@ public class TenantComplaintService {
     return tenantComplaintRepository.findByTenantId(result.getId());
   }
 
-  public List<TenantRaiseComplaintDetails> getComplaintListByOwner() {
-    User user = Utils.getCurrentAuthenticatedUser(userRepository);
-    return tenantComplaintRepository.findByPropertyOwnerId(user.getId());
+  public List<TenantRaiseComplaintDetails> getComplaintListByOwner(Long propertyOwnerId) {
+    return tenantComplaintRepository.findByPropertyOwnerId(propertyOwnerId);
+  }
+
+  public Optional<String> getComplaintStatus(Long complaintId) {
+    return tenantComplaintRepository
+        .findById(complaintId)
+        .map(TenantRaiseComplaintDetails::getComplaintStatus);
+  }
+
+  public Optional<TenantRaiseComplaintDetails> getComplaintDetails(Long complaintId) {
+    return tenantComplaintRepository.findById(complaintId);
+  }
+
+  @Transactional
+  public String reopenComplaint(Long complaintId, Long userId, String reopenReason) {
+    TenantRaiseComplaintDetails complaint =
+        tenantComplaintRepository
+            .findById(complaintId)
+            .orElseThrow(() -> new RuntimeException("Complaint not found"));
+
+    String previousStatus = complaint.getComplaintStatus();
+    if (!"Resolved".equals(previousStatus) && !"Closed".equals(previousStatus)) {
+      throw new IllegalStateException(
+          "Complaint cannot be reopened from status: " + previousStatus);
+    }
+
+    complaint.setComplaintStatus("Reopened");
+    tenantComplaintRepository.save(complaint);
+    return previousStatus;
   }
 
   private void validateComplaints(Long id) {

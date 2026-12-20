@@ -40,9 +40,10 @@ public class TenantComplaintController {
     return new ResponseEntity<>(tenants, HttpStatus.OK);
   }
 
-  @GetMapping("/getComplaintListByOwner")
-  public ResponseEntity<List<TenantRaiseComplaintDetails>> getComplaintListByOwner() {
-    List<TenantRaiseComplaintDetails> tenants = tenantService.getComplaintListByOwner();
+  @GetMapping("/getComplaintListByOwner/{propertyOwnerId}")
+  public ResponseEntity<List<TenantRaiseComplaintDetails>> getComplaintListByOwner(
+      @PathVariable Long propertyOwnerId) {
+    List<TenantRaiseComplaintDetails> tenants = tenantService.getComplaintListByOwner(propertyOwnerId);
     return new ResponseEntity<>(tenants, HttpStatus.OK);
   }
 
