@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -75,17 +76,19 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
   }
 
-  @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
-  public ResponseEntity<ErrorResponse> handleAuthenticationException(
-      org.springframework.security.core.AuthenticationException ex, WebRequest request) {
-    ErrorResponse errorResponse =
-        new ErrorResponse(
-            "Session expired",
-            "Your session has expired. Please log in again.",
-            "TOKEN_EXPIRED",
+  @ExceptionHandler(AuthenticationException.class)
+public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
+    // Log the actual exception for debugging purposes
+    log.error("Authentication failed during API call", ex);
+
+    // Construct standardized error response with 401 Unauthorized status
+    ErrorResponse errorResponse = new ErrorResponse(
+            "Authentication Failed", 
+            ex.getMessage() != null ? ex.getMessage() : "Invalid credentials or token provided.", 
+            "AUTHENTICATION_FAILED", 
             HttpStatus.UNAUTHORIZED.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
-  }
+}
 
   @ExceptionHandler(NoHandlerFoundException.class)
   public ResponseEntity<ErrorResponse> handleNoHandlerFoundException(
@@ -274,7 +277,6 @@ public class GlobalExceptionHandler {
             HttpStatus.INTERNAL_SERVER_ERROR.value());
     return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
   }
-
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex, WebRequest request) {
     // Log the actual exception for debugging
