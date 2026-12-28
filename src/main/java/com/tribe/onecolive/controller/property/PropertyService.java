@@ -46,15 +46,20 @@ public class PropertyService {
   @Autowired private RoomRepository roomRepository;
 
   public APIResponse<Object> addProperty(PropertyDetailsRequest request) {
-    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+    User user;
+    try {
+      user = Utils.getCurrentAuthenticatedUser(userRepository);
+    } catch (RuntimeException e) {
+      return new APIResponse<>(false, e.getMessage(), null);
+    }
 
     if (user == null) {
       return new APIResponse<>(false, "User not found", null);
     }
 
-    PropertyAmenityCatalog.validate(request.getAmenities());
-
     try {
+      PropertyAmenityCatalog.validate(request.getAmenities());
+
       request.setPropertyOwner(user.getId().toString());
       request.setPropertyOwnerEmail(user.getEmail());
       request.setPropertyOwnerMobile(user.getMobileNumber());
@@ -98,13 +103,19 @@ public class PropertyService {
 
   // update properties
   public APIResponse<Object> updateProperty(PropertyDetailsRequest request) {
-    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+    User user;
+    try {
+      user = Utils.getCurrentAuthenticatedUser(userRepository);
+    } catch (RuntimeException e) {
+      return new APIResponse<>(false, e.getMessage(), null);
+    }
     if (user == null) {
       return new APIResponse<>(false, "User not found", null);
     }
-    PropertyAmenityCatalog.validate(request.getAmenities());
 
     try {
+      PropertyAmenityCatalog.validate(request.getAmenities());
+
       PropertyDetailsDTO property =
           propertyRepository.findById(request.getPropertyId()).orElse(null);
       if (property == null) {

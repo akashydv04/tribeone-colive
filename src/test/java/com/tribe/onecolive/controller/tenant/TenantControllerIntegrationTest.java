@@ -12,10 +12,14 @@ import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.room.Room;
 import com.tribe.onecolive.model.room.RoomType;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
+import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantListResponseDTO;
 import com.tribe.onecolive.controller.property.PropertyRepository;
 import com.tribe.onecolive.repository.room.RoomRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -270,10 +274,50 @@ class TenantControllerIntegrationTest extends BaseTest {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON))
             .andReturn();
 
-    // Verify response structure
+    // Verify response structure - now wrapped in APIResponse with DTOs
     String responseContent = result.getResponse().getContentAsString();
     assertNotNull(responseContent);
-    assertTrue(responseContent.startsWith("["));
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
+    assertNotNull(response.getData());
+    assertTrue(response.getData() instanceof List);
+  }
+
+  @Test
+  void testGetTenantDetails_Self_Success() throws Exception {
+    // Create a tenant record for the test tenant user
+    TenantDetails tenant = new TenantDetails();
+    tenant.setEmail("tenant@test.com");
+    tenant.setTenantName("Tenant User");
+    tenant.setMobileNumber("1234567893");
+    tenant.setRoomId("TribeOne 1");
+    tenant.setRoomOccupancy("Single");
+    tenant.setRoomRentAmount(10000.0);
+    tenant.setTotalPendingAmount(5000.0);
+    tenant.setIsRentPaid(false);
+    tenantRepository.save(tenant);
+
+    TenantDetailRequest request = new TenantDetailRequest();
+    request.setTenantId("tenant@test.com");
+
+    MvcResult result =
+        mockMvc
+            .perform(
+                get("/api/tenant/self")
+                    .header("Authorization", getTenantAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(toJson(request)))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+    String responseContent = result.getResponse().getContentAsString();
+    assertNotNull(responseContent);
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
+    assertNotNull(response.getData());
+    // The data field is deserialized as a Map due to generic Object type; verify it's non-empty
+    assertTrue(response.getData() instanceof Map);
   }
 
   @Test

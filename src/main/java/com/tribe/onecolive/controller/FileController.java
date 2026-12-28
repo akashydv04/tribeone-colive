@@ -5,7 +5,11 @@ import com.tribe.onecolive.controller.property.PropertyRepository;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.property.PropertyDetailsDTO;
 import com.tribe.onecolive.model.property.PropertyImage;
+import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantImage;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantImageRepository;
+import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.service.FileStorageService;
 import com.tribe.onecolive.util.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +22,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,6 +43,12 @@ public class FileController {
 
     @Autowired
     private PropertyRepository propertyRepository;
+
+    @Autowired
+    private TenantImageRepository tenantImageRepository;
+
+    @Autowired
+    private TenantRepository tenantRepository;
 
     @GetMapping("/invoices/{fileName}")
     public ResponseEntity<ByteArrayResource> downloadInvoice(@PathVariable String fileName) {
@@ -272,9 +284,16 @@ public class FileController {
             user.setProfileImage(imageBytes);
             userRepository.save(user);
 
+            // Sync the same profile image URL to the tenant table so user and tenant images stay consistent
+            String imageUrl = "/api/files/profiles/user/" + user.getId();
+            tenantRepository.findByUserId(user.getId()).forEach(tenant -> {
+                tenant.setTenantImage(imageUrl);
+                tenantRepository.save(tenant);
+            });
+
             Map<String, String> response = new HashMap<>();
             // Return URL to fetch the BLOB image from database
-            response.put("url", "/api/files/profiles/user/" + user.getId());
+            response.put("url", imageUrl);
             response.put("message", "Profile image uploaded successfully");
             return ResponseEntity.ok(response);
         } catch (IOException e) {
@@ -360,15 +379,120 @@ public class FileController {
                 return MediaType.APPLICATION_JSON_VALUE;
             case "xml":
                 return MediaType.APPLICATION_XML_VALUE;
-            default:
+        default:
                 return MediaType.APPLICATION_OCTET_STREAM_VALUE;
         }
     }
 
     /**
-     * Detect image content type from magic bytes (file signature).
-     * Defaults to JPEG if unknown.
+     * Upload tenant image as BLOB and save to TenantImage entity
      */
+    @PostMapping("/upload/tenant")
+    public ResponseEntity<Map<String, String>> uploadTenantImage(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "tenantId", required = false) Long tenantId) {
+        try {
+            User user = Utils.getCurrentAuthenticatedUser(userRepository);
+
+            if (file == null || file.isEmpty()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "File cannot be empty");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            }
+
+            if (tenantId == null) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "tenantId is required");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            }
+
+            com.tribe.onecolive.model.tenant.response.TenantDetails tenantEntity =
+                    tenantRepository.findById(tenantId).orElse(null);
+            if (tenantEntity == null) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Tenant not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+            }
+
+            byte[] imageData = file.getBytes();
+            String contentType = file.getContentType();
+
+            TenantImage image =
+                    new TenantImage(imageData, contentType, user != null ? user.getId() : null, tenantEntity);
+            TenantImage savedImage = tenantImageRepository.save(image);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("id", savedImage.getId().toString());
+            response.put("url", "/api/files/tenants/image/" + savedImage.getId());
+            response.put("contentType", contentType);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Failed to upload tenant image: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        }
+    }
+
+    /**
+     * Serve tenant image by ID
+     */
+    @GetMapping("/tenants/image/{id}")
+    public ResponseEntity<ByteArrayResource> getTenantImage(@PathVariable Long id) {
+        try {
+            TenantImage image = tenantImageRepository.findById(id).orElse(null);
+            if (image == null || image.getImageData() == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            MediaType mediaType = MediaType.parseMediaType(image.getContentType());
+            if (mediaType == null) {
+                mediaType = MediaType.APPLICATION_OCTET_STREAM;
+            }
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(mediaType);
+            headers.setContentLength(image.getImageData().length);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(image.getImageData().length)
+                    .contentType(mediaType)
+                    .body(new ByteArrayResource(image.getImageData()));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Get all images for a tenant
+     */
+    @GetMapping("/tenants/{tenantId}")
+    public ResponseEntity<Map<String, Object>> getTenantImages(@PathVariable Long tenantId) {
+        try {
+            List<TenantImage> images = tenantImageRepository.findByTenantId(tenantId);
+
+            List<Map<String, Object>> imageList = new ArrayList<>();
+            for (TenantImage image : images) {
+                Map<String, Object> imageInfo = new HashMap<>();
+                imageInfo.put("id", image.getId());
+                imageInfo.put("url", "/api/files/tenants/image/" + image.getId());
+                imageInfo.put("contentType", image.getContentType());
+                imageList.add(imageInfo);
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("tenantId", tenantId);
+            response.put("images", imageList);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Failed to get tenant images: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        }
+    }
+
     private String detectContentType(byte[] imageData) {
         return Utils.detectImageContentType(imageData);
     }

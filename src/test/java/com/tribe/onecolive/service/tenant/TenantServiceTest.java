@@ -4,12 +4,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.tribe.onecolive.controller.property.PropertyService;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.controller.rent.RentRepository;
 import com.tribe.onecolive.exception.PostNotFoundException;
 import com.tribe.onecolive.model.APIResponse;
 import com.tribe.onecolive.model.CommonRequest;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantListResponseDTO;
+import com.tribe.onecolive.model.tenant.response.TenantRentSummaryDTO;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.service.room.RoomService;
@@ -36,6 +40,8 @@ class TenantServiceTest {
 
   @Mock private RoomService roomService;
 
+  @Mock private RentRepository rentRepository;
+
   @InjectMocks private TenantService tenantService;
 
   private User testUser;
@@ -57,6 +63,9 @@ class TenantServiceTest {
     testTenant.setUserId(1L);
     testTenant.setRoomId("TribeOne 1");
     testTenant.setRoomOccupancy("Single");
+    testTenant.setRoomRentAmount(10000.0);
+    testTenant.setTotalPendingAmount(5000.0);
+    testTenant.setIsRentPaid(false);
 
     addTenantRequest = new AddTenantRequest();
     addTenantRequest.setTenantName("John Doe");
@@ -227,5 +236,114 @@ class TenantServiceTest {
     assertTrue(result.isSuccess());
     assertEquals("Properties retrieved successfully", result.getMessage());
     verify(propertyService).getPropertiesByUserId();
+  }
+
+  @Test
+  void buildRentSummary_WhenRentPaid_ReturnsPaidStatus() {
+    TenantDetails paidTenant = new TenantDetails();
+    paidTenant.setId(1L);
+    paidTenant.setRoomRentAmount(10000.0);
+    paidTenant.setTotalPendingAmount(0.0);
+    paidTenant.setIsRentPaid(true);
+
+    TenantRentSummaryDTO summary = tenantService.buildRentSummary(paidTenant);
+
+    assertNotNull(summary);
+    assertEquals("PAID", summary.getRentStatus());
+    assertEquals(0, summary.getDaysOverdue());
+    assertEquals(true, summary.getIsRentPaid());
+  }
+
+  @Test
+  void buildRentSummary_WhenPendingAmountGreaterThanZero_ReturnsPendingStatus() {
+    TenantDetails pendingTenant = new TenantDetails();
+    pendingTenant.setId(1L);
+    pendingTenant.setRoomRentAmount(10000.0);
+    pendingTenant.setTotalPendingAmount(5000.0);
+    pendingTenant.setIsRentPaid(false);
+
+    Rent rent = new Rent();
+    rent.setDueDate("2027-01-15"); // future date
+    rent.setIsPaid(false);
+    when(rentRepository.findByTenantId(1L)).thenReturn(Arrays.asList(rent));
+
+    TenantRentSummaryDTO summary = tenantService.buildRentSummary(pendingTenant);
+
+    assertNotNull(summary);
+    assertEquals("PENDING", summary.getRentStatus());
+    assertEquals(0, summary.getDaysOverdue());
+  }
+
+  @Test
+  void buildRentSummary_WhenOverdue_ReturnsOverdueStatus() {
+    TenantDetails overdueTenant = new TenantDetails();
+    overdueTenant.setId(1L);
+    overdueTenant.setRoomRentAmount(10000.0);
+    overdueTenant.setTotalPendingAmount(5000.0);
+    overdueTenant.setIsRentPaid(false);
+
+    Rent rent = new Rent();
+    rent.setDueDate("2026-01-01"); // past date
+    rent.setIsPaid(false);
+    when(rentRepository.findByTenantId(1L)).thenReturn(Arrays.asList(rent));
+
+    TenantRentSummaryDTO summary = tenantService.buildRentSummary(overdueTenant);
+
+    assertNotNull(summary);
+    assertEquals("OVERDUE", summary.getRentStatus());
+    assertTrue(summary.getDaysOverdue() > 0);
+  }
+
+  @Test
+  void buildRentSummary_WhenNoRentRecord_ReturnsPendingStatus() {
+    TenantDetails tenant = new TenantDetails();
+    tenant.setId(1L);
+    tenant.setRoomRentAmount(10000.0);
+    tenant.setTotalPendingAmount(3000.0);
+    tenant.setIsRentPaid(false);
+
+    when(rentRepository.findByTenantId(1L)).thenReturn(Arrays.asList());
+
+    TenantRentSummaryDTO summary = tenantService.buildRentSummary(tenant);
+
+    assertNotNull(summary);
+    assertEquals("PENDING", summary.getRentStatus());
+  }
+
+  @Test
+  void toListDto_MapsAllFieldsCorrectly() {
+    TenantListResponseDTO dto = tenantService.toListDto(testTenant);
+
+    assertNotNull(dto);
+    assertEquals(testTenant.getId(), dto.getId());
+    assertEquals(testTenant.getTenantName(), dto.getTenantName());
+    assertEquals(testTenant.getEmail(), dto.getEmail());
+    assertNotNull(dto.getRentSummary());
+    assertEquals(testTenant.getRoomRentAmount(), dto.getRentSummary().getRoomRentAmount());
+    assertEquals(testTenant.getTotalPendingAmount(), dto.getRentSummary().getTotalPendingAmount());
+    assertEquals(testTenant.getIsRentPaid(), dto.getRentSummary().getIsRentPaid());
+  }
+
+  @Test
+  void getAllTenantListDtos_ReturnsListOfDtos() {
+    when(tenantRepository.findAll()).thenReturn(Arrays.asList(testTenant));
+
+    List<TenantListResponseDTO> result = tenantService.getAllTenantListDtos();
+
+    assertNotNull(result);
+    assertEquals(1, result.size());
+    assertEquals(testTenant.getTenantName(), result.get(0).getTenantName());
+    verify(tenantRepository).findAll();
+  }
+
+  @Test
+  void getTenantDetailDtoByEmail_ReturnsDtoForExistingTenant() {
+    when(tenantRepository.findByEmail("john@example.com")).thenReturn(Optional.of(testTenant));
+
+    TenantListResponseDTO result = tenantService.getTenantDetailDtoByEmail("john@example.com");
+
+    assertNotNull(result);
+    assertEquals(testTenant.getEmail(), result.getEmail());
+    assertNotNull(result.getRentSummary());
   }
 }

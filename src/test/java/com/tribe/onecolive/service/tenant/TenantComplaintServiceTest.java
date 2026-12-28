@@ -185,7 +185,8 @@ class TenantComplaintServiceTest {
       List<TenantRaiseComplaintDetails> complaintsList = Arrays.asList(complaintDetails);
       when(tenantComplaintRepository.findByPropertyOwnerId(1L)).thenReturn(complaintsList);
 
-      List<TenantRaiseComplaintDetails> result = tenantComplaintService.getComplaintListByOwner();
+      List<TenantRaiseComplaintDetails> result =
+          tenantComplaintService.getComplaintListByOwner(1L);
 
       assertNotNull(result);
       assertEquals(1, result.size());
@@ -244,7 +245,8 @@ class TenantComplaintServiceTest {
 
       when(tenantComplaintRepository.findByPropertyOwnerId(1L)).thenReturn(Arrays.asList());
 
-      List<TenantRaiseComplaintDetails> result = tenantComplaintService.getComplaintListByOwner();
+      List<TenantRaiseComplaintDetails> result =
+          tenantComplaintService.getComplaintListByOwner(1L);
 
       assertNotNull(result);
       assertTrue(result.isEmpty());

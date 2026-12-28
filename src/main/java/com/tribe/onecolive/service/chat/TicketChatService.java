@@ -84,6 +84,16 @@ public class TicketChatService {
     TicketConversation conversation;
     if (existing.isPresent()) {
       conversation = existing.get();
+      // Sync chat availability with current ticket status — a ticket may have
+      // transitioned to RESOLVED/CLOSED since the conversation was created.
+      boolean chatAvailable = isChatAvailable(ticketId, ticketType);
+      if (!Boolean.TRUE.equals(conversation.getIsActive()) && chatAvailable) {
+        conversation.setIsActive(true);
+        conversation = conversationRepository.save(conversation);
+      } else if (Boolean.TRUE.equals(conversation.getIsActive()) && !chatAvailable) {
+        conversation.setIsActive(false);
+        conversation = conversationRepository.save(conversation);
+      }
     } else {
       conversation = new TicketConversation();
       conversation.setTicketId(ticketId);
@@ -205,6 +215,34 @@ public class TicketChatService {
       default:
         return false;
     }
+  }
+
+  /**
+   * Enable chat for a ticket — sets isActive=true on the ticket's conversation.
+   * Called when a ticket is reopened.
+   */
+  public void enableChatForTicket(Long ticketId, TicketType ticketType) {
+    conversationRepository
+        .findByTicketIdAndTicketType(ticketId, ticketType)
+        .ifPresent(
+            c -> {
+              c.setIsActive(true);
+              conversationRepository.save(c);
+            });
+  }
+
+  /**
+   * Disable chat for a ticket — sets isActive=false on the ticket's conversation.
+   * Called when a ticket transitions to RESOLVED/CLOSED.
+   */
+  public void disableChatForTicket(Long ticketId, TicketType ticketType) {
+    conversationRepository
+        .findByTicketIdAndTicketType(ticketId, ticketType)
+        .ifPresent(
+            c -> {
+              c.setIsActive(false);
+              conversationRepository.save(c);
+            });
   }
 
   private void validateTicketAccess(Long ticketId, TicketType ticketType, Long userId) {

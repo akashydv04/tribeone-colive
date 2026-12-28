@@ -9,8 +9,11 @@ import com.tribe.onecolive.model.RegisterUserDto;
 import com.tribe.onecolive.model.Role;
 import com.tribe.onecolive.model.User;
 import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
-import com.tribe.onecolive.model.tenant.request.TenantDetailRequest;
+import com.tribe.onecolive.model.tenant.request.UpdateTenantProfileRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
+import com.tribe.onecolive.model.tenant.response.TenantImageResponse;
+import com.tribe.onecolive.model.tenant.response.TenantListResponseDTO;
+import com.tribe.onecolive.model.tenant.response.TenantRentSummaryDTO;
 import com.tribe.onecolive.model.tenant.response.ComprehensiveTenantDashboardResponse;
 import com.tribe.onecolive.repository.UserRepository;
 import com.tribe.onecolive.service.AuthenticationService;
@@ -23,11 +26,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Tenant Management", description = "Tenant operations and management endpoints")
 @RestController
@@ -180,28 +186,72 @@ public class TenantController {
   }
 
   @GetMapping
-  public ResponseEntity<List<TenantDetails>> getAllTenants() {
+  public ResponseEntity<APIResponse<List<TenantListResponseDTO>>> getAllTenants() {
     // Get the currently authenticated user
     User currentUser = Utils.getCurrentAuthenticatedUser(userRepository);
 
-    List<TenantDetails> tenants;
+    List<TenantListResponseDTO> tenants;
 
     // Check if the user is a property owner
     if (currentUser.getRoles().contains(Role.PROPERTY_OWNER)) {
       // Property owners can only see their own tenants
-      tenants = tenantService.getTenantDetailsByCurrentUser();
+      List<TenantDetails> tenantEntities = tenantService.getTenantDetailsByCurrentUser();
+      tenants = new ArrayList<>();
+      for (TenantDetails td : tenantEntities) {
+        tenants.add(tenantService.toListDto(td));
+      }
     } else {
       // Other roles (like APP_ADMIN) can see all tenants
-      tenants = tenantService.getAllTenantDetails();
+      tenants = tenantService.getAllTenantListDtos();
     }
 
-    return new ResponseEntity<>(tenants, HttpStatus.OK);
+    return new ResponseEntity<>(
+        new APIResponse<>(true, "Tenants retrieved successfully", tenants), HttpStatus.OK);
   }
 
   @GetMapping("/self")
-  public ResponseEntity<TenantDetails> getTenantDetails(@RequestBody TenantDetailRequest request) {
-    TenantDetails tenants = tenantService.getTenantByEmail(request.getTenantId());
-    return new ResponseEntity<>(tenants, HttpStatus.OK);
+  public ResponseEntity<APIResponse<TenantListResponseDTO>> getTenantDetails() {
+    // Derive identity from the authenticated JWT (sub = email), not from a request body.
+    User currentUser = Utils.getCurrentAuthenticatedUser(userRepository);
+    TenantListResponseDTO tenantDto =
+        tenantService.getTenantDetailDtoByEmail(currentUser.getEmail());
+    return new ResponseEntity<>(
+        new APIResponse<>(true, "Tenant details retrieved successfully", tenantDto), HttpStatus.OK);
+  }
+
+  @Operation(
+      summary = "Update tenant profile",
+      description = "Update the authenticated tenant's profile details such as name, image, email, mobile number and address.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Tenant profile updated successfully",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = TenantDetails.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid tenant profile data"),
+        @ApiResponse(responseCode = "404", description = "Tenant not found")
+      })
+  @PutMapping("/update")
+  public ResponseEntity<?> updateTenantProfile(
+      @RequestBody UpdateTenantProfileRequest request) {
+    try {
+      TenantDetails existing =
+          tenantService.getTenantDetailsById(request.getTenantId()).orElseThrow();
+      existing.setTenantName(request.getTenantName());
+      existing.setTenantImage(request.getTenantImage());
+      existing.setEmail(request.getEmail());
+      existing.setMobileNumber(request.getMobileNumber());
+      existing.setAddress(request.getAddress());
+      TenantDetails updated = tenantService.updateTenantDetails(request.getTenantId(), existing);
+      return new ResponseEntity<>(
+          new APIResponse<>(true, "Tenant profile updated successfully", updated), HttpStatus.OK);
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(new APIResponse<>(false, "Error updating tenant profile: " + e.getMessage(), null));
+    }
   }
 
   @PutMapping("/updateTenantRentDetails")
@@ -331,6 +381,57 @@ public class TenantController {
       return new APIResponse<>(true, "Comprehensive tenant dashboard retrieved successfully", dashboard);
     } catch (Exception e) {
       return new APIResponse<>(false, "Failed to retrieve comprehensive tenant dashboard: " + e.getMessage(), null);
+    }
+  }
+
+  @Operation(
+      summary = "Upload tenant image",
+      description = "Upload an image for a tenant. The image is stored as BLOB and served via a dedicated endpoint.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Image uploaded successfully",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = TenantImageResponse.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid file or tenant not found")
+      })
+  @PostMapping(value = "/upload-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<APIResponse<TenantImageResponse>> uploadTenantImage(
+      @RequestParam("file") MultipartFile file, @RequestParam Long tenantId) {
+    try {
+      TenantImageResponse response = tenantService.uploadTenantImage(file, tenantId);
+      return ResponseEntity.ok(new APIResponse<>(true, "Image uploaded successfully", response));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().body(new APIResponse<>(false, e.getMessage(), null));
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(new APIResponse<>(false, "Error uploading image: " + e.getMessage(), null));
+    }
+  }
+
+  @Operation(
+      summary = "Get tenant images",
+      description = "Retrieve all images associated with a tenant.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Tenant images retrieved successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = TenantImageResponse.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid tenant ID")
+      })
+  @GetMapping("/images/{tenantId}")
+  public ResponseEntity<APIResponse<List<TenantImageResponse>>> getTenantImages(
+      @PathVariable Long tenantId) {
+    try {
+      List<TenantImageResponse> images = tenantService.getTenantImages(tenantId);
+      return ResponseEntity.ok(
+          new APIResponse<>(true, "Tenant images retrieved successfully", images));
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(new APIResponse<>(false, "Error retrieving images: " + e.getMessage(), null));
     }
   }
 }

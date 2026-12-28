@@ -11,10 +11,20 @@ import com.tribe.onecolive.model.tenant.request.AddTenantRequest;
 import com.tribe.onecolive.model.tenant.response.TenantDetails;
 import com.tribe.onecolive.model.tenant.v2.TenantResponseDTO;
 import com.tribe.onecolive.model.tenant.response.ComprehensiveTenantDashboardResponse;
+import com.tribe.onecolive.controller.rent.RentRepository;
+import com.tribe.onecolive.controller.rent.Rent;
+import com.tribe.onecolive.model.tenant.response.TenantListResponseDTO;
+import com.tribe.onecolive.model.tenant.response.TenantRentSummaryDTO;
+import com.tribe.onecolive.model.tenant.response.TenantImage;
+import com.tribe.onecolive.model.tenant.response.TenantImageResponse;
 import com.tribe.onecolive.repository.UserRepository;
+import com.tribe.onecolive.repository.tenant.TenantImageRepository;
 import com.tribe.onecolive.repository.tenant.TenantRepository;
 import com.tribe.onecolive.util.Utils;
 import jakarta.transaction.Transactional;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class TenantService {
@@ -29,6 +40,10 @@ public class TenantService {
   @Autowired private TenantRepository tenantDetailsRepository;
 
   @Autowired private UserRepository userRepository;
+
+  @Autowired private RentRepository rentRepository;
+
+  @Autowired private TenantImageRepository tenantImageRepository;
 
   @Autowired PropertyService propertyService;
 
@@ -262,6 +277,103 @@ public class TenantService {
       Long tenantId, double roomRentAmount, double totalPendingAmount, Boolean isRentPaid) {
     tenantDetailsRepository.updateRentDetails(
         tenantId, roomRentAmount, totalPendingAmount, isRentPaid);
+  }
+
+  /**
+   * Build a structured rent summary DTO for a tenant, computing rent status and days overdue
+   * from the tenant's latest Rent record.
+   */
+  public TenantRentSummaryDTO buildRentSummary(TenantDetails tenant) {
+    TenantRentSummaryDTO summary = new TenantRentSummaryDTO();
+    summary.setRoomRentAmount(tenant.getRoomRentAmount());
+    summary.setTotalPendingAmount(tenant.getTotalPendingAmount());
+    summary.setIsRentPaid(tenant.getIsRentPaid());
+
+    Boolean isRentPaid = tenant.getIsRentPaid();
+    Double pending = tenant.getTotalPendingAmount() != null ? tenant.getTotalPendingAmount() : 0.0;
+
+    String rentStatus;
+    Integer daysOverdue = 0;
+    String dueDate = null;
+
+    // Look up the latest rent record for this tenant to get due date
+    if (tenant.getId() != null) {
+      List<Rent> rents = rentRepository.findByTenantId(tenant.getId());
+      if (!rents.isEmpty()) {
+        Rent latestRent = rents.get(0); // findByTenantId returns unsorted; use first as latest
+        dueDate = latestRent.getDueDate();
+        Boolean rentPaid = latestRent.getIsPaid();
+        if (rentPaid != null && rentPaid) {
+          rentStatus = "PAID";
+        } else if (dueDate != null && !dueDate.isEmpty()) {
+          try {
+            LocalDate due = LocalDate.parse(dueDate, DateTimeFormatter.ISO_DATE);
+            LocalDate now = LocalDate.now();
+            if (now.isAfter(due)) {
+              daysOverdue = (int) java.time.temporal.ChronoUnit.DAYS.between(due, now);
+              rentStatus = "OVERDUE";
+            } else {
+              rentStatus = "PENDING";
+            }
+          } catch (Exception e) {
+            rentStatus = pending > 0 ? "PENDING" : "PAID";
+          }
+        } else {
+          rentStatus = pending > 0 ? "PENDING" : "PAID";
+        }
+      } else {
+        rentStatus = pending > 0 ? "PENDING" : "PAID";
+      }
+    } else {
+      rentStatus = pending > 0 ? "PENDING" : "PAID";
+    }
+
+    if (isRentPaid != null && isRentPaid) {
+      rentStatus = "PAID";
+      daysOverdue = 0;
+    }
+
+    summary.setRentStatus(rentStatus);
+    summary.setDaysOverdue(daysOverdue);
+    summary.setDueDate(dueDate);
+    return summary;
+  }
+
+  /**
+   * Convert a TenantDetails entity to a TenantListResponseDTO including structured rent summary.
+   */
+  public TenantListResponseDTO toListDto(TenantDetails tenant) {
+    TenantListResponseDTO dto = new TenantListResponseDTO();
+    dto.setId(tenant.getId());
+    dto.setTenantName(tenant.getTenantName());
+    dto.setEmail(tenant.getEmail());
+    dto.setMobileNumber(tenant.getMobileNumber());
+    dto.setRoomId(tenant.getRoomId());
+    dto.setRoomOccupancy(tenant.getRoomOccupancy());
+    dto.setAddress(tenant.getAddress());
+    dto.setTenantImage(tenant.getTenantImage());
+    dto.setRentSummary(buildRentSummary(tenant));
+    return dto;
+  }
+
+  /**
+   * Return all tenants as structured DTOs with rent summary.
+   */
+  public List<TenantListResponseDTO> getAllTenantListDtos() {
+    List<TenantDetails> tenants = tenantDetailsRepository.findAll();
+    List<TenantListResponseDTO> dtos = new ArrayList<>();
+    for (TenantDetails tenant : tenants) {
+      dtos.add(toListDto(tenant));
+    }
+    return dtos;
+  }
+
+  /**
+   * Return a tenant's details as a structured DTO by email.
+   */
+  public TenantListResponseDTO getTenantDetailDtoByEmail(String email) {
+    TenantDetails tenant = getTenantByEmail(email);
+    return toListDto(tenant);
   }
 
   public List<String> getAvailableRooms(CommonRequest request) {
@@ -665,5 +777,80 @@ public class TenantService {
     summary.put("collectionRate", tenants.size() > 0 ? (double) paidCount / tenants.size() * 100 : 0.0);
     
     return summary;
+  }
+
+  /**
+   * Upload a tenant image as BLOB and save to TenantImage entity
+   *
+   * @param file the multipart file to upload
+   * @param tenantId the tenant ID to associate the image with
+   * @return TenantImageResponse with id, url, and contentType
+   * @throws IOException if file processing fails
+   */
+  @Transactional
+  public TenantImageResponse uploadTenantImage(MultipartFile file, Long tenantId) throws IOException {
+    if (file == null || file.isEmpty()) {
+      throw new IllegalArgumentException("File cannot be empty");
+    }
+
+    TenantDetails tenant = tenantDetailsRepository.findById(tenantId).orElse(null);
+    if (tenant == null) {
+      throw new IllegalArgumentException("Tenant not found with id: " + tenantId);
+    }
+
+    byte[] imageData = file.getBytes();
+    String contentType = file.getContentType();
+
+    TenantImage image =
+        new TenantImage(imageData, contentType, tenant.getUserId(), tenant);
+    TenantImage savedImage = tenantImageRepository.save(image);
+
+    String url = "/api/files/tenants/image/" + savedImage.getId();
+
+    return new TenantImageResponse(savedImage.getId(), url, contentType);
+  }
+
+  /**
+   * Get all images for a tenant
+   *
+   * @param tenantId the tenant ID
+   * @return list of TenantImageResponse objects
+   */
+  public List<TenantImageResponse> getTenantImages(Long tenantId) {
+    List<TenantImage> images = tenantImageRepository.findByTenantId(tenantId);
+    List<TenantImageResponse> responses = new ArrayList<>();
+    for (TenantImage image : images) {
+      String url = "/api/files/tenants/image/" + image.getId();
+      responses.add(new TenantImageResponse(image.getId(), url, image.getContentType()));
+    }
+    return responses;
+  }
+
+  /**
+   * Get image data by image ID for serving
+   *
+   * @param imageId the image ID
+   * @return byte[] image data
+   */
+  public byte[] getTenantImageData(Long imageId) {
+    TenantImage image = tenantImageRepository.findById(imageId).orElse(null);
+    if (image == null) {
+      return null;
+    }
+    return image.getImageData();
+  }
+
+  /**
+   * Get image content type by image ID
+   *
+   * @param imageId the image ID
+   * @return content type string
+   */
+  public String getTenantImageContentType(Long imageId) {
+    TenantImage image = tenantImageRepository.findById(imageId).orElse(null);
+    if (image == null) {
+      return null;
+    }
+    return image.getContentType();
   }
 }
