@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -329,5 +330,68 @@ class TenantControllerIntegrationTest extends BaseTest {
                 .header("Authorization", "Bearer invalid_token")
                 .contentType(MediaType.APPLICATION_JSON))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void testUploadTenantImage_Success() throws Exception {
+    // Clear existing data to avoid ID conflicts with other tests
+    tenantRepository.deleteAll();
+
+    // Create a tenant record to associate the image with
+    TenantDetails tenant = new TenantDetails();
+    tenant.setTenantName("Test Tenant");
+    tenant.setEmail("tenant@test.com");
+    tenant.setMobileNumber("1234567890");
+    tenant.setUserId(1L);
+    TenantDetails savedTenant = tenantRepository.save(tenant);
+
+    MockMultipartFile file =
+        new MockMultipartFile(
+            "file", "photo.jpg", "image/jpeg", "fake-image-bytes".getBytes());
+
+    MvcResult result =
+        mockMvc
+            .perform(
+                multipart("/api/tenant/upload-image")
+                    .file(file)
+                    .param("tenantId", savedTenant.getId().toString())
+                    .header("Authorization", getAdminAuthHeader())
+                    .contentType(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(status().isOk())
+            .andReturn();
+
+    String responseContent = result.getResponse().getContentAsString();
+    assertNotNull(responseContent);
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
+    assertNotNull(response.getData());
+  }
+
+  @Test
+  void testGetTenantImages_Success() throws Exception {
+    // Clear existing data to avoid ID conflicts with other tests
+    tenantRepository.deleteAll();
+
+    // Create a tenant record
+    TenantDetails tenant = new TenantDetails();
+    tenant.setTenantName("Test Tenant 2");
+    tenant.setEmail("tenant2@test.com");
+    tenant.setMobileNumber("1234567891");
+    tenant.setUserId(1L);
+    TenantDetails savedTenant = tenantRepository.save(tenant);
+
+    MvcResult result =
+        mockMvc
+            .perform(
+                get("/api/tenant/images/{tenantId}", savedTenant.getId())
+                    .header("Authorization", getAdminAuthHeader())
+                    .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andReturn();
+
+    String responseContent = result.getResponse().getContentAsString();
+    assertNotNull(responseContent);
+    APIResponse<?> response = fromJson(responseContent, APIResponse.class);
+    assertTrue(response.isSuccess());
   }
 }

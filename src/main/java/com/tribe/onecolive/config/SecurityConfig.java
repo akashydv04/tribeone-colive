@@ -68,7 +68,8 @@ public class SecurityConfig {
                         HttpMethod.GET,
                         "/api/public/**",
                         "/api/files/profiles/**",
-                        "/api/files/properties/**")
+                        "/api/files/properties/**",
+                        "/api/files/tenants/**")
                     .permitAll() // Allow public GET access to public endpoints and stored image BLOBs
                     .anyRequest()
                     .authenticated())
