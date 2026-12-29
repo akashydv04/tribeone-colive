@@ -238,13 +238,37 @@ public class TenantController {
   public ResponseEntity<?> updateTenantProfile(
       @RequestBody UpdateTenantProfileRequest request) {
     try {
+      User currentUser = Utils.getCurrentAuthenticatedUser(userRepository);
       TenantDetails existing =
           tenantService.getTenantDetailsById(request.getTenantId()).orElseThrow();
-      existing.setTenantName(request.getTenantName());
-      existing.setTenantImage(request.getTenantImage());
-      existing.setEmail(request.getEmail());
-      existing.setMobileNumber(request.getMobileNumber());
-      existing.setAddress(request.getAddress());
+      boolean isSelf =
+          currentUser.getEmail() != null
+              && existing.getEmail() != null
+              && currentUser.getEmail().equalsIgnoreCase(existing.getEmail());
+      boolean isOwner =
+          existing.getUserId() != null && existing.getUserId().equals(currentUser.getId());
+      boolean isAdmin =
+          currentUser.getRoles() != null && currentUser.getRoles().contains(Role.APP_ADMIN);
+      if (!isSelf && !isOwner && !isAdmin) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(new APIResponse<>(false, "You are not authorized to update this profile", null));
+      }
+
+      if (request.getTenantName() != null) {
+        existing.setTenantName(request.getTenantName());
+      }
+      if (request.getTenantImage() != null) {
+        existing.setTenantImage(request.getTenantImage());
+      }
+      if (request.getEmail() != null) {
+        existing.setEmail(request.getEmail());
+      }
+      if (request.getMobileNumber() != null) {
+        existing.setMobileNumber(request.getMobileNumber());
+      }
+      if (request.getAddress() != null) {
+        existing.setAddress(request.getAddress());
+      }
       TenantDetails updated = tenantService.updateTenantDetails(request.getTenantId(), existing);
       return new ResponseEntity<>(
           new APIResponse<>(true, "Tenant profile updated successfully", updated), HttpStatus.OK);

@@ -2,11 +2,12 @@ package com.tribe.onecolive.model.tenant.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class UpdateTenantProfileRequest {
 
-  @NotBlank(message = "Tenant ID is required")
+  @NotNull(message = "Tenant ID is required")
   private Long tenantId;
 
   @NotBlank(message = "Tenant name is required")

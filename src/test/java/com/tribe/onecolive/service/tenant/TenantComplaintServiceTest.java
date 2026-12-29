@@ -78,7 +78,7 @@ class TenantComplaintServiceTest {
                       tenantRepository, testUser.getEmail(), testUser.getMobileNumber()))
           .thenReturn(testTenant);
 
-      when(tenantComplaintRepository.findByPropertyOwnerId(12L)).thenReturn(Arrays.asList());
+      when(tenantComplaintRepository.findByTenantId(1L)).thenReturn(Arrays.asList());
       when(tenantComplaintRepository.save(any(TenantRaiseComplaintDetails.class)))
           .thenReturn(complaintDetails);
 
@@ -106,11 +106,14 @@ class TenantComplaintServiceTest {
                       tenantRepository, testUser.getEmail(), testUser.getMobileNumber()))
           .thenReturn(testTenant);
 
-      // Mock 3 existing complaints to trigger max limit
+      // Mock 3 existing active complaints for this tenant to trigger max limit
       TenantRaiseComplaintDetails complaint1 = new TenantRaiseComplaintDetails();
+      complaint1.setComplaintStatus("Pending");
       TenantRaiseComplaintDetails complaint2 = new TenantRaiseComplaintDetails();
+      complaint2.setComplaintStatus("Pending");
       TenantRaiseComplaintDetails complaint3 = new TenantRaiseComplaintDetails();
-      when(tenantComplaintRepository.findByPropertyOwnerId(12L))
+      complaint3.setComplaintStatus("Reopened");
+      when(tenantComplaintRepository.findByTenantId(1L))
           .thenReturn(Arrays.asList(complaint1, complaint2, complaint3));
 
       assertThrows(
@@ -120,6 +123,38 @@ class TenantComplaintServiceTest {
           });
 
       verify(tenantComplaintRepository, never()).save(any(TenantRaiseComplaintDetails.class));
+    }
+  }
+
+  @Test
+  void saveTenantComplaint_IgnoresResolvedComplaintsInLimit() {
+    try (MockedStatic<Utils> mockedUtils = mockStatic(Utils.class)) {
+      mockedUtils
+          .when(() -> Utils.getCurrentAuthenticatedUser(userRepository))
+          .thenReturn(testUser);
+      mockedUtils
+          .when(
+              () ->
+                  Utils.getTenantDetails(
+                      tenantRepository, testUser.getEmail(), testUser.getMobileNumber()))
+          .thenReturn(testTenant);
+
+      TenantRaiseComplaintDetails resolved1 = new TenantRaiseComplaintDetails();
+      resolved1.setComplaintStatus("Resolved");
+      TenantRaiseComplaintDetails resolved2 = new TenantRaiseComplaintDetails();
+      resolved2.setComplaintStatus("Withdrawn");
+      TenantRaiseComplaintDetails pending = new TenantRaiseComplaintDetails();
+      pending.setComplaintStatus("Pending");
+      when(tenantComplaintRepository.findByTenantId(1L))
+          .thenReturn(Arrays.asList(resolved1, resolved2, pending));
+      when(tenantComplaintRepository.save(any(TenantRaiseComplaintDetails.class)))
+          .thenReturn(complaintDetails);
+
+      TenantRaiseComplaintDetails result =
+          tenantComplaintService.saveTenantComplaint(complaintRequest);
+
+      assertNotNull(result);
+      verify(tenantComplaintRepository).save(any(TenantRaiseComplaintDetails.class));
     }
   }
 

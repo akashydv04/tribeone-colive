@@ -90,12 +90,19 @@ public class TenantComplaintService {
     return previousStatus;
   }
 
-  private void validateComplaints(Long id) {
-
-    List<TenantRaiseComplaintDetails> list = new ArrayList<>();
-    list = tenantComplaintRepository.findByPropertyOwnerId(12L);
-    int count = list.size();
-    if (count >= 3) {
+  private void validateComplaints(Long tenantId) {
+    List<TenantRaiseComplaintDetails> list = tenantComplaintRepository.findByTenantId(tenantId);
+    long activeCount =
+        list.stream()
+            .filter(
+                c -> {
+                  String status = c.getComplaintStatus();
+                  return status == null
+                      || "Pending".equalsIgnoreCase(status)
+                      || "Reopened".equalsIgnoreCase(status);
+                })
+            .count();
+    if (activeCount >= 3) {
       throw new MaxLimitException(
           "You have reached the maximum limit of active complaints for this property.");
     }

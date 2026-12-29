@@ -43,14 +43,15 @@ public class RentService {
       Rent rent = createRentObject(request, tenant);
       updateRentIdIfExisting(rent, request);
       
-      if (request.getIsPaid() != null && request.getIsPaid()) {
+      Rent savedRent = rentRepository.save(rent);
+
+      if (Boolean.TRUE.equals(request.getIsPaid())) {
         updateTenantDetails(tenant, request.getAmount());
-        
-        // Generate invoice automatically when payment is made
+
+        // Generate invoice automatically after saving rent so rent_id is persisted
         try {
-          // Create invoice from rent and tenant data
-          com.tribe.onecolive.model.invoice.Invoice invoice = invoiceService.createInvoice(rent, tenant);
-          // Generate PDF and send emails
+          com.tribe.onecolive.model.invoice.Invoice invoice =
+              invoiceService.createInvoice(savedRent, tenant);
           invoiceService.generatePDFInvoice(invoice);
         } catch (Exception e) {
           System.err.println("Error generating invoice for rent payment: " + e.getMessage());
@@ -61,9 +62,9 @@ public class RentService {
         tenant.setIsRentPaid(false);
         tenantRepository.save(tenant);
       }
-      
+
       createTransactionRecord(tenant, request);
-      return rentRepository.save(rent);
+      return savedRent;
     } catch (ResourceNotFoundException e) {
       throw e; // Re-throw ResourceNotFoundException directly
     } catch (IllegalArgumentException e) {
@@ -260,7 +261,9 @@ public class RentService {
   private void updateRentIdIfExisting(Rent rent, RentRequestDTO request) {
     List<Rent> existingRents = rentRepository.findByTenantId(request.getTenantId());
     for (Rent existingRent : existingRents) {
-      if (existingRent.getNotes().equals(request.getNotes()) && !existingRent.getIsPaid()) {
+      if (existingRent.getNotes() != null
+          && existingRent.getNotes().equals(request.getNotes())
+          && !Boolean.TRUE.equals(existingRent.getIsPaid())) {
         rent.setId(existingRent.getId());
         break;
       }
@@ -319,15 +322,18 @@ public class RentService {
     Map<String, Rent> rentMap = new HashMap<>();
 
     for (Rent rent : existingRents) {
-      String noteMonth = rent.getNotes().replace("rent", "").trim().toLowerCase();
-      rentMap.put(noteMonth, rent);
+      if (rent.getNotes() != null) {
+        String noteMonth = rent.getNotes().replace("rent", "").trim().toLowerCase();
+        rentMap.put(noteMonth, rent);
+      }
     }
 
     TenantDetails tenant = tenantRepository.findById(tenantId)
         .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + tenantId));
 
     String onboardingDateStr = "";
-    if (!user.getLoggedInRole().equalsIgnoreCase("property_owner")) {
+    String loggedInRole = user.getLoggedInRole() != null ? user.getLoggedInRole() : "";
+    if (!loggedInRole.equalsIgnoreCase("property_owner")) {
       onboardingDateStr = user.dateOfOnboarding();
     } else {
       Optional<User> tenantUser = userRepository.findByEmail(tenant.getEmail());
@@ -381,8 +387,8 @@ public class RentService {
         rent.setDueDate(current.atDay(5).toString());
         rent.setIsPaid(false);
         totalPendingAmount += tenant.getRoomRentAmount();
-      } else if (!rent.getIsPaid()) {
-        totalPendingAmount += rent.getAmount();
+      } else if (!Boolean.TRUE.equals(rent.getIsPaid())) {
+        totalPendingAmount += rent.getAmount() != null ? rent.getAmount() : 0.0;
       }
 
       rentRecords.add(rent);

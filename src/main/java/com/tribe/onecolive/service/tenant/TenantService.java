@@ -201,13 +201,15 @@ public class TenantService {
   }
 
   public TenantDetails updateTenantDetails(Long id, TenantDetails tenantDetails) {
-    User user = Utils.getCurrentAuthenticatedUser(userRepository);
+    TenantDetails existing =
+        tenantDetailsRepository
+            .findById(id)
+            .orElseThrow(() -> new PostNotFoundException("Tenant not found with ID: " + id));
 
-    if (!tenantDetailsRepository.existsById(id)) {
-      throw new PostNotFoundException("Tenant not found with ID: " + id);
+    // Preserve the property owner's userId so tenant self-edits don't overwrite ownership.
+    if (tenantDetails.getUserId() == null) {
+      tenantDetails.setUserId(existing.getUserId());
     }
-
-    tenantDetails.setUserId(user.getId());
     tenantDetails.setId(id);
     return tenantDetailsRepository.save(tenantDetails);
   }
@@ -345,6 +347,7 @@ public class TenantService {
   public TenantListResponseDTO toListDto(TenantDetails tenant) {
     TenantListResponseDTO dto = new TenantListResponseDTO();
     dto.setId(tenant.getId());
+    dto.setUserId(tenant.getUserId());
     dto.setTenantName(tenant.getTenantName());
     dto.setEmail(tenant.getEmail());
     dto.setMobileNumber(tenant.getMobileNumber());
@@ -352,6 +355,20 @@ public class TenantService {
     dto.setRoomOccupancy(tenant.getRoomOccupancy());
     dto.setAddress(tenant.getAddress());
     dto.setTenantImage(tenant.getTenantImage());
+    dto.setDateOfBirth(tenant.getDateOfBirth());
+    dto.setJobAddress(tenant.getJobAddress());
+    dto.setOccupation(tenant.getOccupation());
+    dto.setGender(tenant.getGender());
+    dto.setAddressProofType(tenant.getAddressProofType());
+    if (tenant.getUserId() != null) {
+      userRepository
+          .findById(tenant.getUserId())
+          .ifPresent(
+              owner -> {
+                dto.setOwnerEmail(owner.getEmail());
+                dto.setOwnerMobileNumber(owner.getMobileNumber());
+              });
+    }
     dto.setRentSummary(buildRentSummary(tenant));
     return dto;
   }

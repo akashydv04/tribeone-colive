@@ -1,0 +1,7 @@
+- [x] Draft implementation plan
+- [/] Refactor PropertyController: Add hard-delete endpoint
+- [ ] Fix TenantComplaintService: Remove hardcoded `12L` owner ID
+- [ ] Update TenantListResponseDTO: Add missing profile fields for contact owner quick link
+- [ ] Refactor DashboardService: Fix null checks, avoid rent mutation on GET, and clean up exception handling
+- [ ] Implement robust invoice generation in InvoiceController
+- [ ] Build and verify backend compilation and tests

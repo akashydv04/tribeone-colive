@@ -31,19 +31,20 @@ public class DashboardService {
         tenantComplaintRepository.countByTenantIdAndComplaintStatus(tenantId, "Pending"));
     response.setPendingRequestCount(
         serviceRequestRepository.countByTenantIdAndStatus(tenantId, "Pending"));
-    TenantDetails tenantDetails = tenantRepository.findById(tenantId).get();
+    TenantDetails tenantDetails =
+        tenantRepository
+            .findById(tenantId)
+            .orElseThrow(() -> new IllegalArgumentException("Tenant not found with id: " + tenantId));
     response.setPendingRentAmount(tenantDetails.getTotalPendingAmount());
     boolean isRentPaid = false;
     List<Rent> rentList = rentRepository.findByTenantId(tenantId);
     String currentMonth = Utils.getCurrentMonthAndYear();
 
-    Long rentId = 0L;
     boolean isRentFounded = false;
     if (rentList != null && !rentList.isEmpty()) {
       for (Rent rent : rentList) {
-        if (rent.getNotes().contains(currentMonth)) {
-          rentId = rent.getId();
-          isRentPaid = rent.getIsPaid();
+        if (rent != null && rent.getNotes() != null && rent.getNotes().contains(currentMonth)) {
+          isRentPaid = Boolean.TRUE.equals(rent.getIsPaid());
           response.setRentPaid(isRentPaid);
           isRentFounded = true;
           break;
@@ -51,21 +52,12 @@ public class DashboardService {
       }
     }
     response.setRentPaid(isRentPaid);
-    if (!isRentPaid && !isRentFounded) {
-      Rent rent = new Rent();
-      rent.setId(rentId);
-      rent.setTenant(tenantDetails);
-      rent.setRentAmount(tenantDetails.getRoomRentAmount());
-      double amount = tenantDetails.getTotalPendingAmount() + tenantDetails.getRoomRentAmount();
-      response.setPendingRentAmount(amount);
-      tenantDetails.setTotalPendingAmount(amount);
-      rent.setAmount(amount);
-      rent.setDueDate(Utils.getPaymentDueDate());
-      rent.setIsPaid(false);
-      rent.setNotes(currentMonth + " rent");
-      rentRepository.save(rent);
-      tenantRepository.save(tenantDetails);
-    }
+
+    // NOTE: Data mutation removed from GET endpoint.
+    // Previously this block saved new Rent/Tenant records during a GET request,
+    // which caused unintended side effects. Rent creation should be handled via
+    // a dedicated POST endpoint or background task instead.
+
     if (isRentPaid) {
       response.setPaymentDueDate("");
     } else {

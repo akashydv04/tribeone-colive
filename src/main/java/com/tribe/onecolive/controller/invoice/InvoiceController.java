@@ -22,7 +22,10 @@ public class InvoiceController {
 
     @Autowired
     private InvoiceService invoiceService;
-    
+
+    @Autowired
+    private com.tribe.onecolive.controller.rent.RentRepository rentRepository;
+
     @Autowired
     private EmailService emailService;
 
@@ -94,11 +97,24 @@ public class InvoiceController {
     }
 
     @PostMapping("/generate/{rentId}")
-    public ResponseEntity<String> generateInvoiceForRent(@PathVariable Long rentId) {
+    public ResponseEntity<?> generateInvoiceForRent(@PathVariable Long rentId) {
         try {
-            // This endpoint can be used to manually generate invoices if needed
-            // Implementation would require fetching rent and tenant details
-            return ResponseEntity.ok("Invoice generation endpoint - implementation needed");
+            Optional<com.tribe.onecolive.controller.rent.Rent> rentOpt =
+                    rentRepository.findById(rentId);
+            if (rentOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Rent record not found with id: " + rentId);
+            }
+            com.tribe.onecolive.controller.rent.Rent rent = rentOpt.get();
+            List<Invoice> existing = invoiceService.findByRentId(rentId);
+            Invoice invoice =
+                    existing.isEmpty()
+                            ? invoiceService.createInvoice(rent, rent.getTenant())
+                            : existing.get(0);
+            if (invoice.getPdfUrl() == null || invoice.getPdfUrl().isBlank()) {
+                invoiceService.generatePDFInvoice(invoice);
+            }
+            return ResponseEntity.ok(invoice);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error generating invoice: " + e.getMessage());

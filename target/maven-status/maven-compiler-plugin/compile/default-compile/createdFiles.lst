@@ -2,7 +2,6 @@ com/tribe/onecolive/model/tenant/request/TenantRaiseComplaintFrontRequest.class
 com/tribe/onecolive/controller/OwnerController.class
 com/tribe/onecolive/controller/banking/BankingRepository.class
 com/tribe/onecolive/repository/tenant/TenantRepository.class
-com/tribe/onecolive/service/tenant/TenantService.class
 com/tribe/onecolive/service/PasswordResetService.class
 com/tribe/onecolive/service/room/RoomService.class
 com/tribe/onecolive/controller/FileController.class
@@ -70,6 +69,7 @@ com/tribe/onecolive/controller/MediaController.class
 com/tribe/onecolive/repository/PostRepository.class
 com/tribe/onecolive/model/Role.class
 com/tribe/onecolive/model/property_owner/PropertyOwnerTransactionDetails.class
+com/tribe/onecolive/controller/tenant/TenantController.class
 com/tribe/onecolive/model/PostPropertyRequest.class
 com/tribe/onecolive/model/TokenRefreshRequest.class
 com/tribe/onecolive/model/User.class
@@ -114,6 +114,7 @@ com/tribe/onecolive/model/property/PropertyItem.class
 com/tribe/onecolive/model/banking/BankDetailsResponse.class
 com/tribe/onecolive/config/SecurityConfig.class
 com/tribe/onecolive/exception/MaxLimitException.class
+com/tribe/onecolive/model/tenant/request/UpdateTenantProfileRequest.class
 com/tribe/onecolive/service/chat/TicketChatService.class
 com/tribe/onecolive/controller/PostController.class
 com/tribe/onecolive/model/tenant/response/TenantDetails.class
@@ -152,7 +153,6 @@ com/tribe/onecolive/model/property/PropertyAmenityCatalog.class
 com/tribe/onecolive/model/tenant/response/ComprehensiveTenantDashboardResponse$DashboardStats.class
 com/tribe/onecolive/controller/serviceRequest/ServiceRequestRepository.class
 com/tribe/onecolive/exception/RoomNotAvailableException.class
-com/tribe/onecolive/model/tenant/response/TenantListResponseDTO.class
 com/tribe/onecolive/model/chat/UnreadMessageCount.class
 com/tribe/onecolive/model/payment/PaymentSuccessful.class
 com/tribe/onecolive/service/InvoiceService.class
