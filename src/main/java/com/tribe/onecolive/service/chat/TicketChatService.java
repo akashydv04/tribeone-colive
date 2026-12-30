@@ -134,8 +134,13 @@ public class TicketChatService {
             .findById(conversationId)
             .orElseThrow(() -> new ChatNotFoundException("Conversation not found"));
 
-    if (!Boolean.TRUE.equals(conversation.getIsActive())) {
-      throw new ChatDisabledException("Chat is disabled for this ticket");
+    if (!isChatAvailable(conversation.getTicketId(), conversation.getTicketType())) {
+      if (Boolean.TRUE.equals(conversation.getIsActive())) {
+        conversation.setIsActive(false);
+        conversationRepository.save(conversation);
+      }
+      System.err.println("Chat disabled for ticket: " + conversation.getTicketId() + " type: " + conversation.getTicketType());
+      throw new ChatDisabledException("Chat is disabled for this ticket (Status mismatch)");
     }
 
     validateConversationAccess(conversation, currentUserId);
@@ -205,12 +210,24 @@ public class TicketChatService {
             .findById(ticketId)
             .map(sr -> {
               String status = sr.getStatus();
-              return "OPEN".equals(status) || "IN_PROGRESS".equals(status);
+              boolean available = "OPEN".equalsIgnoreCase(status)
+                  || "IN_PROGRESS".equalsIgnoreCase(status)
+                  || "PENDING".equalsIgnoreCase(status)
+                  || "REOPENED".equalsIgnoreCase(status);
+              System.err.println("isChatAvailable SERVICE_REQUEST ticket=" + ticketId + " status=" + status + " available=" + available);
+              return available;
             })
             .orElse(false);
       case COMPLAINT:
         return tenantComplaintService.getComplaintStatus(ticketId)
-            .map(status -> "OPEN".equals(status) || "IN_PROGRESS".equals(status))
+            .map(status -> {
+              boolean available = "OPEN".equalsIgnoreCase(status)
+                  || "IN_PROGRESS".equalsIgnoreCase(status)
+                  || "PENDING".equalsIgnoreCase(status)
+                  || "REOPENED".equalsIgnoreCase(status);
+              System.err.println("isChatAvailable COMPLAINT ticket=" + ticketId + " status=" + status + " available=" + available);
+              return available;
+            })
             .orElse(false);
       default:
         return false;
@@ -246,15 +263,33 @@ public class TicketChatService {
   }
 
   private void validateTicketAccess(Long ticketId, TicketType ticketType, Long userId) {
+    String email = SecurityContextHolder.getContext().getAuthentication().getName();
+    Long tenantDetailsId =
+        tenantDetailsRepository
+            .findByEmail(email)
+            .map(TenantDetails::getId)
+            .orElse(null);
+
     switch (ticketType) {
       case SERVICE_REQUEST:
         serviceRequestRepository
             .findById(ticketId)
             .ifPresentOrElse(
                 sr -> {
-                  if (!sr.getPropertyOwnerId().equals(userId)
-                      && sr.getTenant() != null
-                      && !sr.getTenant().getUserId().equals(userId)) {
+                  boolean isOwner = sr.getPropertyOwnerId() != null && sr.getPropertyOwnerId().equals(userId);
+                  boolean isTenant = false;
+                  if (sr.getTenant() != null) {
+                    if (userId != null && userId.equals(sr.getTenant().getUserId())) {
+                      isTenant = true;
+                    }
+                    if (email != null && email.equalsIgnoreCase(sr.getTenant().getEmail())) {
+                      isTenant = true;
+                    }
+                    if (tenantDetailsId != null && tenantDetailsId.equals(sr.getTenant().getId())) {
+                      isTenant = true;
+                    }
+                  }
+                  if (!isOwner && !isTenant) {
                     throw new UnauthorizedChatAccessException(
                         "You are not authorized to access this ticket");
                   }
@@ -267,18 +302,17 @@ public class TicketChatService {
         tenantComplaintService.getComplaintDetails(ticketId)
             .ifPresentOrElse(
                 cd -> {
-                  if (!cd.getPropertyOwnerId().equals(userId)) {
-                    // For tenant access, resolve tenant_details ID from user email
-                    String email = SecurityContextHolder.getContext().getAuthentication().getName();
-                    Long tenantDetailsId =
-                        tenantDetailsRepository
-                            .findByEmail(email)
-                            .map(TenantDetails::getId)
-                            .orElse(null);
-                    if (tenantDetailsId == null || !tenantDetailsId.equals(cd.getTenantId())) {
-                      throw new UnauthorizedChatAccessException(
-                          "You are not authorized to access this ticket");
-                    }
+                  boolean isOwner = cd.getPropertyOwnerId() != null && cd.getPropertyOwnerId().equals(userId);
+                  boolean isTenant = false;
+                  if (userId != null && userId.equals(cd.getTenantId())) {
+                    isTenant = true;
+                  }
+                  if (tenantDetailsId != null && tenantDetailsId.equals(cd.getTenantId())) {
+                    isTenant = true;
+                  }
+                  if (!isOwner && !isTenant) {
+                    throw new UnauthorizedChatAccessException(
+                        "You are not authorized to access this ticket");
                   }
                 },
                 () -> {
@@ -332,17 +366,25 @@ public class TicketChatService {
   }
 
   private TicketMessageDTO mapToDTO(TicketMessage message) {
-    String senderName =
-        userRepository
-            .findById(message.getSenderId())
-            .map(User::getName)
-            .orElse("Unknown");
+    User sender = userRepository.findById(message.getSenderId()).orElse(null);
+    String senderName = sender != null && sender.getName() != null && !sender.getName().isBlank()
+        ? sender.getName()
+        : "Unknown";
+    String senderRole = null;
+    if (sender != null) {
+      if (sender.getRoles() != null && !sender.getRoles().isEmpty()) {
+        senderRole = sender.getRoles().iterator().next().name();
+      } else if (sender.getLoggedInRole() != null) {
+        senderRole = sender.getLoggedInRole();
+      }
+    }
 
     return new TicketMessageDTO(
         message.getId(),
         message.getConversationId(),
         message.getSenderId(),
         senderName,
+        senderRole,
         message.getMessageText(),
         message.getMessageType(),
         message.getStatus(),

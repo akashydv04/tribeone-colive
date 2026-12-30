@@ -1,5 +1,6 @@
 package com.tribe.onecolive.dto.chat;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tribe.onecolive.model.enums.MessageStatus;
 import com.tribe.onecolive.model.enums.MessageType;
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ public class TicketMessageDTO {
   private Long conversationId;
   private Long senderId;
   private String senderName;
+  private String senderRole;
   private String messageText;
   private MessageType messageType;
   private MessageStatus status;
@@ -23,6 +25,7 @@ public class TicketMessageDTO {
       Long conversationId,
       Long senderId,
       String senderName,
+      String senderRole,
       String messageText,
       MessageType messageType,
       MessageStatus status,
@@ -32,6 +35,7 @@ public class TicketMessageDTO {
     this.conversationId = conversationId;
     this.senderId = senderId;
     this.senderName = senderName;
+    this.senderRole = senderRole;
     this.messageText = messageText;
     this.messageType = messageType;
     this.status = status;
@@ -71,7 +75,20 @@ public class TicketMessageDTO {
     this.senderName = senderName;
   }
 
+  public String getSenderRole() {
+    return senderRole;
+  }
+
+  public void setSenderRole(String senderRole) {
+    this.senderRole = senderRole;
+  }
+
   public String getMessageText() {
+    return messageText;
+  }
+
+  @JsonProperty("content")
+  public String getContent() {
     return messageText;
   }
 
